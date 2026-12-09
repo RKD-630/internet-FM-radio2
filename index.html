@@ -200,7 +200,7 @@
                 <!-- Hero Drag Volume Percentage Orange Circle HUD -->
                 <div id="hero-volume-overlay" class="hero-volume-overlay">
                     <div class="volume-circle-hud">
-                        <span id="hero-volume-text" class="volume-text-num">30%</span>
+                        <span id="hero-volume-text" class="volume-text-num">100%</span>
                         <span class="volume-hud-label">VOLUME</span>
                     </div>
                 </div>
@@ -213,6 +213,7 @@
                             <img id="current-station-info-img" src="rkd_white_logo.png" alt="Station Logo" title="Click to save to playlist" loading="eager" fetchpriority="high" onerror="this.onerror=null; this.src='rkd_white_logo.png';">
                             <div class="center-spindle"></div>
                         </div>
+                        <canvas id="station-eq-canvas" class="station-eq-canvas" aria-hidden="true"></canvas>
                         <button id="add-to-playlist-btn" class="fav-heart-btn" title="Save to Playlist">
                             <i data-lucide="heart" id="fav-heart-icon"></i>
                         </button>
@@ -256,8 +257,8 @@
                         <span>3D Surround</span>
                     </button>
                     
-                    <div class="vol-boost-check" title="Toggle Volume Boost">
-                        <input type="checkbox" id="vol-boost-check-input">
+                    <div class="vol-boost-check active" title="Toggle Volume Boost">
+                        <input type="checkbox" id="vol-boost-check-input" checked>
                         <label for="vol-boost-check-input">Vol Boost</label>
                     </div>
                 </div>
