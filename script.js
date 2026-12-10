@@ -1004,6 +1004,15 @@ const CUSTOM_GLOBAL_POP_STATIONS = [
 
 const CUSTOM_NEWS_STATIONS = [
     {
+        stationuuid: 'custom-aaj-tak-radio',
+        name: 'Aaj Tak Radio',
+        url_resolved: 'https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/2/28/Aaj_tak_logo.png',
+        country: 'India',
+        tags: 'news, tv, hindi, aaj tak, aaj tak radio',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-republic-bharat-tv',
         name: 'Republic Bharat TV',
         url_resolved: 'https://streams.tangotv.in/REPUBLICBHARAT/ORIGIN/index.m3u8',
@@ -1019,24 +1028,6 @@ const CUSTOM_NEWS_STATIONS = [
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Zee_News_logo.svg/512px-Zee_News_logo.svg.png',
         country: 'India',
         tags: 'news, tv, hindi, zee news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'dd-national',
-        name: 'DD National HD',
-        url_resolved: 'https://mumt01.tangotv.in/O5aw8Zn3DDNATIONALHD/index.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/DD_National.svg/512px-DD_National.svg.png',
-        country: 'India',
-        tags: 'tv, doordarshan, hindi, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'dd-news',
-        name: 'DD News',
-        url_resolved: 'https://cdn-2.pishow.tv/live/12/master.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/DD_News_Logo.svg/512px-DD_News_Logo.svg.png',
-        country: 'India',
-        tags: 'tv, doordarshan, hindi, news',
         lastcheckok: 1
     },
     {
@@ -2197,11 +2188,16 @@ function getInitialPlaylist() {
     return saved;
 }
 
-let currentPlaylist = getInitialPlaylist().filter(s => {
-    const name = (s.name || '').toLowerCase();
-    const tags = (s.tags || '').toLowerCase();
-    return !name.includes('jesus') && !tags.includes('jesus');
-});
+function isPermanentlyExcludedStation(station) {
+    if (!station) return true;
+    const name = (station.name || '').toLowerCase();
+    const tags = (station.tags || '').toLowerCase();
+    if (name.includes('jesus') || tags.includes('jesus')) return true;
+    if (name.includes('dd news') || name.includes('dd national')) return true;
+    return false;
+}
+
+let currentPlaylist = getInitialPlaylist().filter(s => !isPermanentlyExcludedStation(s));
 let currentStationIndex = -1;
 let currentSource = 'search';
 let currentMode = 'India';
@@ -2575,17 +2571,15 @@ function setupHeroVolumeDrag() {
     heroSec.addEventListener('touchcancel', endTouch);
 }
 
-// Mobile Landscape Dynamic Deck Layout Manager
+// Landscape Dynamic Deck Layout Manager (Mobile & PC Landscape)
 let isLandscapeDeckActive = false;
 
-function isMobileLandscapeMode() {
-    const isLandscape = window.innerWidth > window.innerHeight;
-    const isCompact = window.innerWidth <= 1024 || window.innerHeight <= 560;
-    return isLandscape && isCompact;
+function isLandscapeDeckMode() {
+    return window.innerWidth > window.innerHeight;
 }
 
 function updateLandscapeLayout() {
-    const shouldBeLandscape = isMobileLandscapeMode();
+    const shouldBeLandscape = isLandscapeDeckMode();
     if (shouldBeLandscape === isLandscapeDeckActive) return;
 
     const appContainer = document.querySelector('.app-container');
@@ -2674,7 +2668,7 @@ function updateLandscapeLayout() {
 
 // In landscape mode: smooth scroll station list down (Next) or up (Previous)
 function scrollStationInLandscape(direction = 'down') {
-    if (!isMobileLandscapeMode() && !document.body.classList.contains('mobile-landscape')) return;
+    if (!isLandscapeDeckMode() && !document.body.classList.contains('mobile-landscape')) return;
 
     requestAnimationFrame(() => {
         const isPlaylist = currentSource === 'playlist';
@@ -2714,8 +2708,11 @@ function init() {
     setupStationAudioAura();
     setupHeroVolumeDrag();
     setupBlockRadioModal();
+    setupHowToPlayModal();
     setAutoScanDuration(autoScanDuration, false);
     loadTheme();
+    if (indiaCats) indiaCats.style.display = currentMode === 'India' ? 'flex' : 'none';
+    if (globalCats) globalCats.style.display = currentMode === 'Global' ? 'flex' : 'none';
     fetchStations('', 'India', '', true);
     updatePlaylistDeleteUI();
     renderPlaylist();
@@ -2814,6 +2811,7 @@ function setupEventListeners() {
             fetchStations('', 'India');
             showToast('Switched to India Mode', 'flag');
         }
+        resetRegionalDropdownUI();
         updateActiveCat('All');
         if (categoriesBar) categoriesBar.scrollLeft = 0;
         switchView('discovery');
@@ -2933,8 +2931,11 @@ function setupEventListeners() {
         const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
         const fsIcon = document.getElementById('fullscreen-icon');
         const fsLabel = document.getElementById('fullscreen-label');
+        document.documentElement.classList.toggle('is-fullscreen', isFS);
         if (isFS) {
             document.body.classList.add('is-fullscreen');
+            const regionalMenu = document.getElementById('regional-dropdown-menu');
+            if (regionalMenu) regionalMenu.style.display = 'none';
             if (fsIcon) fsIcon.setAttribute('data-lucide', 'minimize');
             if (fsLabel) fsLabel.textContent = 'On';
         } else {
@@ -3028,8 +3029,9 @@ function setupEventListeners() {
 
     // Playlist Add / Heart Button
     addToPlaylistBtn.addEventListener('click', () => {
-        if (currentStationIndex >= 0 && currentStations[currentStationIndex]) {
-            togglePlaylistStation(currentStations[currentStationIndex]);
+        const activeStation = getActiveStation();
+        if (activeStation) {
+            togglePlaylistStation(activeStation);
         }
     });
 
@@ -3500,6 +3502,26 @@ function organizeIndiaStationsBySeries(stations) {
     return deduped.sort((a, b) => getIndiaSeriesRank(a) - getIndiaSeriesRank(b));
 }
 
+async function fetchRadioBrowserJson(pathAndQuery) {
+    for (let attempt = 0; attempt < API_ENDPOINTS.length; attempt++) {
+        const endpointIndex = (currentApiIndex + attempt) % API_ENDPOINTS.length;
+        const base = API_ENDPOINTS[endpointIndex];
+        try {
+            const resp = await fetch(`${base}${pathAndQuery}`);
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            if (Array.isArray(data)) {
+                currentApiIndex = endpointIndex;
+                API_BASE = base;
+                return data;
+            }
+        } catch (err) {
+            console.warn(`Radio API mirror failed (${base}):`, err);
+        }
+    }
+    return null;
+}
+
 async function fetchStations(query = '', country = '', tag = '', autoPlay = false) {
     lastQuery = query;
     lastCountry = country;
@@ -3508,10 +3530,11 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
     mainLoader.style.display = 'flex';
     stationsGrid.innerHTML = '';
 
-    let url = `${API_BASE}/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true`;
-    if (country) url += `&country=${encodeURIComponent(country)}`;
-    if (tag) url += `&tag=${encodeURIComponent(tag)}`;
-    if (query) url += `&name=${encodeURIComponent(query)}`;
+    let queryPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true`;
+    if (country) queryPath += `&country=${encodeURIComponent(country)}`;
+    if (tag) queryPath += `&tag=${encodeURIComponent(tag)}`;
+    if (query) queryPath += `&name=${encodeURIComponent(query)}`;
+    const indiaFallbackPath = '/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true';
 
     try {
         const lowerTag = tag.toLowerCase();
@@ -3520,38 +3543,38 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
         if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
             currentStations = [...CUSTOM_GHAZAL_STATIONS];
         } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
         } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_BHAKTI_STATIONS, ...resp];
         } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
             if (country === 'India' || currentMode === 'India') {
                 currentStations = [...CUSTOM_NEWS_STATIONS];
             } else {
-                const resp = await fetch(url).then(r => r.json()).catch(() => []);
+                const resp = (await fetchRadioBrowserJson(queryPath)) || [];
                 currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
             }
         } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_BANGLA_STATIONS, ...resp];
         } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_BHOJPURI_STATIONS, ...resp];
         } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_PUNJABI_STATIONS, ...resp];
         } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_TAMIL_STATIONS, ...resp];
         } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_TELUGU_STATIONS, ...resp];
         } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
-            const resp = await fetch(`${API_BASE}/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true`).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
             currentStations = [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
         } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
-            const resp = await fetch(`${API_BASE}/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true`).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
             currentStations = [
                 ...CUSTOM_TAMIL_STATIONS,
                 ...CUSTOM_TELUGU_STATIONS,
@@ -3562,13 +3585,13 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
                 ...resp
             ];
         } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
         } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
         } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya') || lowerQuery.includes('sad songs')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_SINGER_STATIONS, ...resp];
         } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
             const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
@@ -3577,7 +3600,7 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
                 const t = s.tags.toLowerCase();
                 return t.includes('classic') || t.includes('old') || t.includes('retro');
             });
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...classicCustom, ...resp];
         } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
             const allCustom = [
@@ -3597,7 +3620,7 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
                 const t = s.tags.toLowerCase();
                 return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
             });
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
             if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
                 const qWords = lowerQuery.split(/\s+/).filter(Boolean);
@@ -3612,29 +3635,32 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
             }
             currentStations = combined;
         } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
         } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
         } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_US_NEWS_STATIONS, ...resp];
         } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
         } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
         } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
         } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
-            const resp = await fetch(url).then(r => r.json()).catch(() => []);
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
         } else {
-            const response = await fetch(url);
-            const apiRes = await response.json().catch(() => []);
+            const rawApiRes = await fetchRadioBrowserJson(queryPath);
+            if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
+                throw new Error('All Radio Browser API endpoints unreachable');
+            }
+            const apiRes = rawApiRes || [];
             if (country === 'India' || currentMode === 'India') {
                 // Stations strictly in the requested series:
                 // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
@@ -3687,8 +3713,8 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
 
             const rawName = station.name || '';
             const rawTags = station.tags || '';
-            // Block Jesus Radio and any Jesus-related stations
-            if (rawName.toLowerCase().includes('jesus') || rawTags.toLowerCase().includes('jesus')) {
+            // Exclude permanently blocked stations (Jesus, DD News, DD National HD)
+            if (isPermanentlyExcludedStation(station)) {
                 return false;
             }
 
@@ -3877,7 +3903,11 @@ function movePlaylistItem(index, direction) {
         showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
         return;
     }
-    reorderPlaylist(index, index + direction);
+    let targetIndex = index + direction;
+    while (targetIndex >= 0 && targetIndex < currentPlaylist.length && isNameBlocked(currentPlaylist[targetIndex]?.name)) {
+        targetIndex += direction;
+    }
+    reorderPlaylist(index, targetIndex);
 }
 
 function handlePlaylistDragStart(e, index) {
@@ -3933,11 +3963,13 @@ function handlePlaylistDragEnd(e) {
 }
 
 function renderPlaylist() {
-    const visiblePlaylist = currentPlaylist.filter(s => !isNameBlocked(s.name));
-    const isFavEmpty = visiblePlaylist.length === 0;
+    const visibleItems = currentPlaylist
+        .map((station, origIndex) => ({ station, origIndex }))
+        .filter(({ station }) => !isNameBlocked(station.name));
+    const isFavEmpty = visibleItems.length === 0;
     const playlistHTML = isFavEmpty
         ? `<div class="empty-state"><i data-lucide="list-music"></i><p>No favorite stations saved</p></div>`
-        : visiblePlaylist.map((station, index) => {
+        : visibleItems.map(({ station, origIndex }, visibleIdx) => {
             const rawName = station.name || 'Custom Station';
             const nameUpperEscaped = escapeHtml(rawName.toUpperCase());
             const safeNameAttr = escapeHtml(rawName);
@@ -3945,27 +3977,27 @@ function renderPlaylist() {
             const safeStreamUrl = escapeHtml(sanitizeUrl(station.url_resolved || station.url || ''));
             const safeFavicon = escapeHtml(sanitizeUrl(station.favicon) || getDefaultLogo());
             const safeCountry = escapeHtml(station.country || 'Custom Station');
-            const isActive = isStationActive(station, index, 'playlist');
+            const isActive = isStationActive(station, origIndex, 'playlist');
             return `
             <div class="station-item ${isActive ? 'active' : ''} ${isPlaylistDeleteAllowed ? 'reorderable' : ''}"
                 draggable="${isPlaylistDeleteAllowed ? 'true' : 'false'}"
                 data-source="playlist"
-                data-index="${index}"
+                data-index="${origIndex}"
                 data-uuid="${safeUuid}"
                 data-url="${safeStreamUrl}"
                 data-name="${safeNameAttr}"
                 ${isPlaylistDeleteAllowed ? `
-                ondragstart="handlePlaylistDragStart(event, ${index})"
-                ondragover="handlePlaylistDragOver(event, ${index})"
+                ondragstart="handlePlaylistDragStart(event, ${origIndex})"
+                ondragover="handlePlaylistDragOver(event, ${origIndex})"
                 ondragleave="handlePlaylistDragLeave(event)"
-                ondrop="handlePlaylistDrop(event, ${index})"
+                ondrop="handlePlaylistDrop(event, ${origIndex})"
                 ondragend="handlePlaylistDragEnd(event)"
                 ` : ''}
-                onclick="playStation(${index}, 'playlist', this)">
+                onclick="playStation(${origIndex}, 'playlist', this)">
                 
                 ${isBlockRadioModeActive ? `
                 <div class="station-block-checkbox-wrap" onclick="event.stopPropagation();" title="Check to block ${nameUpperEscaped}">
-                    <input type="checkbox" class="station-block-checkbox" id="block-chk-pl-${index}" onchange="handleStationBlockCheckbox(event, this.closest('.station-item').dataset.name)" />
+                    <input type="checkbox" class="station-block-checkbox" id="block-chk-pl-${origIndex}" onchange="handleStationBlockCheckbox(event, this.closest('.station-item').dataset.name)" />
                 </div>
                 ` : ''}
                 
@@ -3980,13 +4012,13 @@ function renderPlaylist() {
                 </div>
                 <div class="item-actions">
                     ${isPlaylistDeleteAllowed ? `
-                    <button class="icon-btn reorder-btn" ${index === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${index}, -1)" title="Move Up">
+                    <button class="icon-btn reorder-btn" ${visibleIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${origIndex}, -1)" title="Move Up">
                         <i data-lucide="chevron-up"></i>
                     </button>
-                    <button class="icon-btn reorder-btn" ${index === currentPlaylist.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${index}, 1)" title="Move Down">
+                    <button class="icon-btn reorder-btn" ${visibleIdx === visibleItems.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${origIndex}, 1)" title="Move Down">
                         <i data-lucide="chevron-down"></i>
                     </button>
-                    <button class="icon-btn" onclick="event.stopPropagation(); removeFromPlaylist(${index})" title="Delete Station">
+                    <button class="icon-btn" onclick="event.stopPropagation(); removeFromPlaylist(${origIndex})" title="Delete Station">
                         <i data-lucide="trash-2" style="color: var(--accent-color)"></i>
                     </button>
                     ` : `
@@ -4037,7 +4069,7 @@ function switchView(target) {
     if (window.lucide) {
         lucide.createIcons();
     }
-    if (isMobileLandscapeMode() || document.body.classList.contains('mobile-landscape')) {
+    if (isLandscapeDeckMode() || document.body.classList.contains('mobile-landscape')) {
         setTimeout(() => scrollStationInLandscape('down'), 80);
     }
 }
@@ -4180,6 +4212,18 @@ function playStation(index, source = 'search', element = null) {
 }
 
 
+function findAdjacentStationIndex(list, baseIndex, direction, skipBlocked = false) {
+    if (!list || list.length === 0) return -1;
+    let idx = (baseIndex + direction + list.length) % list.length;
+    if (!skipBlocked) return idx;
+    let attempts = 0;
+    while (attempts < list.length && isNameBlocked(list[idx]?.name)) {
+        idx = (idx + direction + list.length) % list.length;
+        attempts++;
+    }
+    return attempts < list.length ? idx : -1;
+}
+
 function updateQueueInfo() {
     const queuePrevItem = document.getElementById('queue-prev-item');
     const queueNextItem = document.getElementById('queue-next-item');
@@ -4194,11 +4238,12 @@ function updateQueueInfo() {
     }
 
     const idx = (currentStationIndex >= 0 && currentStationIndex < list.length) ? currentStationIndex : 0;
-    const prevIndex = (idx - 1 + list.length) % list.length;
-    const nextIndex = (idx + 1) % list.length;
+    const skipBlocked = currentSource === 'playlist';
+    const prevIndex = findAdjacentStationIndex(list, idx, -1, skipBlocked);
+    const nextIndex = findAdjacentStationIndex(list, idx, 1, skipBlocked);
 
-    const prevStation = list[prevIndex];
-    const nextStation = list[nextIndex];
+    const prevStation = prevIndex >= 0 ? list[prevIndex] : null;
+    const nextStation = nextIndex >= 0 ? list[nextIndex] : null;
 
     if (queuePrevName) queuePrevName.textContent = prevStation ? prevStation.name.toUpperCase() : '--';
     if (queueNextName) queueNextName.textContent = nextStation ? nextStation.name.toUpperCase() : '--';
@@ -4283,25 +4328,38 @@ function togglePlay() {
     } else {
         const list = currentSource === 'search' ? currentStations : currentPlaylist;
         if (list.length > 0) {
-            playStation(currentStationIndex, currentSource);
+            let targetIndex = (currentStationIndex >= 0 && currentStationIndex < list.length) ? currentStationIndex : 0;
+            if (currentSource === 'playlist') {
+                targetIndex = list.findIndex((s, i) => i >= targetIndex && !isNameBlocked(s?.name));
+                if (targetIndex === -1) {
+                    targetIndex = list.findIndex(s => !isNameBlocked(s?.name));
+                }
+                if (targetIndex === -1) return;
+            }
+            playStation(targetIndex, currentSource);
         }
     }
 }
 
-function playNext() {
+function stepStation(direction) {
     const list = currentSource === 'search' ? currentStations : currentPlaylist;
-    if (list.length === 0) return;
-    currentStationIndex = (currentStationIndex + 1) % list.length;
+    if (!list || list.length === 0) return;
+    const baseIndex = (currentStationIndex >= 0 && currentStationIndex < list.length)
+        ? currentStationIndex
+        : (direction > 0 ? -1 : 0);
+    const nextIdx = findAdjacentStationIndex(list, baseIndex, direction, currentSource === 'playlist');
+    if (nextIdx === -1) return;
+    currentStationIndex = nextIdx;
     playStation(currentStationIndex, currentSource);
-    scrollStationInLandscape('down');
+    scrollStationInLandscape(direction > 0 ? 'down' : 'up');
+}
+
+function playNext() {
+    stepStation(1);
 }
 
 function playPrevious() {
-    const list = currentSource === 'search' ? currentStations : currentPlaylist;
-    if (list.length === 0) return;
-    currentStationIndex = (currentStationIndex - 1 + list.length) % list.length;
-    playStation(currentStationIndex, currentSource);
-    scrollStationInLandscape('up');
+    stepStation(-1);
 }
 
 // Volume Controls
@@ -4314,11 +4372,23 @@ function updateVolume(value, showHUD = false) {
     }
 }
 
+function syncPlaylistActiveIndexAfterRemoval(removedIndex) {
+    if (currentSource !== 'playlist') return;
+    if (currentPlaylist.length === 0) {
+        currentStationIndex = -1;
+    } else if (removedIndex < currentStationIndex) {
+        currentStationIndex--;
+    } else if (removedIndex === currentStationIndex) {
+        currentStationIndex = Math.min(currentStationIndex, currentPlaylist.length - 1);
+    }
+}
+
 // Playlist Functions
 function togglePlaylistStation(station) {
     const index = currentPlaylist.findIndex(s => s.stationuuid === station.stationuuid);
     if (index > -1) {
         currentPlaylist.splice(index, 1);
+        syncPlaylistActiveIndexAfterRemoval(index);
         showToast('Removed from Favorites', 'trash-2');
     } else {
         currentPlaylist.push(station);
@@ -4359,7 +4429,9 @@ function removeFromPlaylist(index) {
         showToast('Playlist delete is OFF in Deck Settings', 'lock');
         return;
     }
+    if (index < 0 || index >= currentPlaylist.length) return;
     currentPlaylist.splice(index, 1);
+    syncPlaylistActiveIndexAfterRemoval(index);
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
     showToast('Removed from Favorites', 'trash-2');
@@ -4401,6 +4473,9 @@ function setupRegionalCategoryDropdown() {
     if (!toggleBtn || !menu) return;
 
     function openMenu() {
+        if (menu.parentElement !== document.body) {
+            document.body.appendChild(menu);
+        }
         const rect = toggleBtn.getBoundingClientRect();
         menu.style.display = 'flex';
         menu.style.position = 'fixed';
@@ -5024,7 +5099,6 @@ function toggleBothSections(btn) {
 }
 
 // Start
-setupBlockRadioModal();
 init();
 
 // ==========================================================================
@@ -5214,6 +5288,38 @@ function setupBlockRadioModal() {
 
     updateBlockRadioUI();
     updateBlockedBadge();
+}
+
+function setupHowToPlayModal() {
+    const infoBtn = document.getElementById('header-info-btn');
+    const modal = document.getElementById('how-to-play-modal');
+    const closeBtn = document.getElementById('close-how-to-play-modal');
+    const doneBtn = document.getElementById('how-to-play-done-btn');
+
+    if (!infoBtn || !modal) return;
+
+    const openModal = () => {
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+    };
+
+    const closeModal = () => {
+        modal.classList.add('hidden');
+    };
+
+    infoBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (doneBtn) doneBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+        }
+    });
 }
 
 

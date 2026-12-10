@@ -54,6 +54,11 @@
 
             <div class="header-controls">
 
+                <!-- How to Play / Info Button (shown before theme button) -->
+                <button id="header-info-btn" class="icon-btn theme-header-btn info-header-btn" title="How to Play FM Radio" aria-label="How to Play FM Radio">
+                    <i data-lucide="info" id="header-info-icon"></i>
+                </button>
+
                 <!-- Theme Toggle Button in Header (shown after search button) -->
                 <button id="header-theme-btn" class="icon-btn theme-header-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
                     <i data-lucide="sun" id="header-theme-icon"></i>
@@ -465,6 +470,68 @@
                     <span>Unblock All</span>
                 </button>
                 <button id="block-modal-done-btn" class="primary-btn">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Play FM Radio Modal -->
+    <div id="how-to-play-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title">
+        <div class="modal-content glass how-to-play-modal-content">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <i data-lucide="info" class="modal-title-icon info-modal-icon"></i>
+                    <h3 id="how-to-play-title">How to Play RKD FM</h3>
+                </div>
+                <button id="close-how-to-play-modal" class="close-btn" title="Close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Quick guide to tuning stations, adjusting audio, and managing your FM Cyber Radio Deck:</p>
+                <div class="info-guide-list">
+                    <div class="info-guide-item">
+                        <div class="info-guide-icon"><i data-lucide="radio"></i></div>
+                        <div class="info-guide-text">
+                            <strong>1. Tune &amp; Play Stations</strong>
+                            <span>Click any station card in <b>Discover</b> or <b>Playlist</b> to start streaming. Use the bottom bar buttons for <b>Previous</b>, <b>Play / Pause</b>, and <b>Next</b>.</span>
+                        </div>
+                    </div>
+                    <div class="info-guide-item">
+                        <div class="info-guide-icon"><i data-lucide="compass"></i></div>
+                        <div class="info-guide-text">
+                            <strong>2. India / Global &amp; Search</strong>
+                            <span>Click the <b>India / Global</b> pill to switch between Indian and World stations, pick a genre tab or <b>Regional Languages</b>, or search by station name, city, or genre.</span>
+                        </div>
+                    </div>
+                    <div class="info-guide-item">
+                        <div class="info-guide-icon"><i data-lucide="volume-2"></i></div>
+                        <div class="info-guide-text">
+                            <strong>3. Volume &amp; Audio FX</strong>
+                            <span>Drag left or right on the <b>Now Playing</b> card (or press <b>Up / Down</b> arrows) to adjust volume. Toggle <b>HD / EQ</b>, <b>DJ Boost</b>, <b>3D Surround</b>, or <b>Vol Boost</b> anytime.</span>
+                        </div>
+                    </div>
+                    <div class="info-guide-item">
+                        <div class="info-guide-icon"><i data-lucide="heart"></i></div>
+                        <div class="info-guide-text">
+                            <strong>4. Save &amp; Reorder Favorites</strong>
+                            <span>Click the <b>Heart</b> icon on the player artwork or the <b>+</b> button on a station card to save it to <b>Playlist</b>. Drag items or use the arrows to reorder.</span>
+                        </div>
+                    </div>
+                    <div class="info-guide-item">
+                        <div class="info-guide-icon"><i data-lucide="zap"></i></div>
+                        <div class="info-guide-text">
+                            <strong>5. Auto Scan, Sleep Timer &amp; Fullscreen</strong>
+                            <span>Use <b>Auto Scan</b> to preview stations automatically, configure scan speed, <b>Sleep Timer</b>, or <b>Block Radio</b> in <b>Deck Settings</b>, and <b>double-click</b> the deck for fullscreen mode.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-guide-shortcuts">
+                    <span class="shortcut-pill"><kbd>Space</kbd> Play / Pause</span>
+                    <span class="shortcut-pill"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Prev / Next</span>
+                    <span class="shortcut-pill"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Volume</span>
+                    <span class="shortcut-pill"><kbd>Double-Click</kbd> Fullscreen</span>
+                </div>
+            </div>
+            <div class="modal-footer info-modal-footer">
+                <button id="how-to-play-done-btn" class="primary-btn">Got It</button>
             </div>
         </div>
     </div>
