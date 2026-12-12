@@ -3524,8 +3524,12 @@ function renderStationLogoHTML(station) {
 
 function applyOriginalStationLogo(imgElement, stationObj = null) {
     if (!imgElement) return;
+    imgElement.style.display = 'block';
+    const logoAttemptId = (imgElement._logoAttemptId || 0) + 1;
+    imgElement._logoAttemptId = logoAttemptId;
 
     const useDefault = () => {
+        if (imgElement._logoAttemptId !== logoAttemptId) return;
         imgElement.onload = null;
         imgElement.onerror = null;
         imgElement.src = DEFAULT_STATION_LOGO;
@@ -3539,17 +3543,20 @@ function applyOriginalStationLogo(imgElement, stationObj = null) {
 
     let idx = 0;
     const tryNext = () => {
+        if (imgElement._logoAttemptId !== logoAttemptId) return;
         if (idx >= candidates.length) {
             useDefault();
             return;
         }
         const url = candidates[idx++];
         imgElement.onload = () => {
+            if (imgElement._logoAttemptId !== logoAttemptId) return;
             if (imgElement.naturalWidth === 0) {
                 tryNext();
             }
         };
         imgElement.onerror = () => {
+            if (imgElement._logoAttemptId !== logoAttemptId) return;
             tryNext();
         };
         imgElement.src = url;
