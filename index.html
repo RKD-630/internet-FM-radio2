@@ -1,26 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src * blob: data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src * blob: data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
     <title>RKD FM | Next-Gen Internet Radio Discovery</title>
-    <meta name="description" content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite stations with futuristic audio visualizers.">
-    
+    <meta name="description"
+        content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite stations with futuristic audio visualizers.">
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+
     <!-- Icons & HLS Stream Player (Pinned with Subresource Integrity) -->
-    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" integrity="sha384-9v3HcdYrO3D+OPDTjZ40RXocgE4GtXVCd3/mCS62JsM93JXgI1afJVuwjFvsu6ni" crossorigin="anonymous"></script>
-    
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
+        integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"
+        integrity="sha384-9v3HcdYrO3D+OPDTjZ40RXocgE4GtXVCd3/mCS62JsM93JXgI1afJVuwjFvsu6ni"
+        crossorigin="anonymous"></script>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body data-theme="light" data-font-size="normal">
     <script>
-        (function() {
+        (function () {
             var savedTheme = localStorage.getItem('fm_theme') || 'light';
             document.body.setAttribute('data-theme', savedTheme);
             var savedFontSize = localStorage.getItem('fm_font_size') || 'normal';
@@ -38,7 +48,7 @@
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
         <div class="cyber-grid-overlay"></div>
-        
+
         <!-- Top App Header -->
         <header id="main-header">
             <div class="logo">
@@ -55,12 +65,14 @@
             <div class="header-controls">
 
                 <!-- How to Play / Info Button (shown before theme button) -->
-                <button id="header-info-btn" class="icon-btn theme-header-btn info-header-btn" title="How to Play FM Radio" aria-label="How to Play FM Radio">
+                <button id="header-info-btn" class="icon-btn theme-header-btn info-header-btn"
+                    title="How to Play FM Radio" aria-label="How to Play FM Radio">
                     <i data-lucide="info" id="header-info-icon"></i>
                 </button>
 
                 <!-- Theme Toggle Button in Header (shown after search button) -->
-                <button id="header-theme-btn" class="icon-btn theme-header-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+                <button id="header-theme-btn" class="icon-btn theme-header-btn" title="Toggle Light / Dark Theme"
+                    aria-label="Toggle Theme">
                     <i data-lucide="sun" id="header-theme-icon"></i>
                 </button>
 
@@ -69,7 +81,7 @@
                         <i data-lucide="sliders-horizontal" id="quick-controls-icon"></i>
                         <span id="timer-badge" class="timer-badge" style="display: none;">OFF</span>
                     </button>
-                    
+
                     <div id="quick-controls-menu" class="quick-controls-menu glass" style="display: none;">
                         <div class="quick-menu-header">
                             <span>Deck Settings</span>
@@ -90,7 +102,9 @@
                                 <i data-lucide="type"></i>
                                 <span>Font Size</span>
                             </div>
-                            <select id="font-size-select" class="quick-menu-select font-size-select" title="Application Font Size: Normal / Min / Min- / Minext" aria-label="Application Font Size">
+                            <select id="font-size-select" class="quick-menu-select font-size-select"
+                                title="Application Font Size: Normal / Min / Min- / Minext"
+                                aria-label="Application Font Size">
                                 <option value="normal" selected>Normal</option>
                                 <option value="min">Min</option>
                                 <option value="min-">Min-</option>
@@ -99,7 +113,8 @@
                         </div>
 
                         <!-- Playlist Edit / Delete Toggle -->
-                        <button id="playlist-delete-toggle" class="quick-menu-item" title="Toggle Station Reordering & Deletion in Playlist">
+                        <button id="playlist-delete-toggle" class="quick-menu-item"
+                            title="Toggle Station Reordering & Deletion in Playlist">
                             <div class="quick-menu-item-left">
                                 <i data-lucide="trash-2" id="playlist-delete-icon"></i>
                                 <span>Playlist Reorder & Delete</span>
@@ -108,15 +123,20 @@
                         </button>
 
                         <!-- Block Radio Button -->
-                        <button id="block-radio-setting-btn" class="quick-menu-item" title="Toggle Block Radio Checkboxes in Station List">
+                        <button id="block-radio-setting-btn" class="quick-menu-item"
+                            title="Toggle Block Radio Checkboxes in Station List">
                             <div class="quick-menu-item-left">
                                 <i data-lucide="shield-alert" id="block-radio-icon"></i>
                                 <span>Block Radio</span>
                             </div>
-                            <div class="quick-menu-item-right" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div class="quick-menu-item-right"
+                                style="display: flex; align-items: center; gap: 0.45rem;">
                                 <span id="block-radio-mode-label" class="quick-menu-value">OFF</span>
-                                <span id="open-block-list-modal-btn" class="quick-menu-icon-btn" title="Manage Block List" onclick="event.stopPropagation(); openBlockRadioModal();">
+                                <span id="open-block-list-modal-btn" class="quick-menu-icon-btn"
+                                    title="Manage Block List" onclick="event.stopPropagation(); openBlockRadioModal();">
                                     <i data-lucide="list" style="width: 15px; height: 15px;"></i>
+                                    <span id="blocked-count-badge" class="blocked-count-badge"
+                                        style="display: none;">0</span>
                                 </span>
                             </div>
                         </button>
@@ -127,7 +147,8 @@
                                 <i data-lucide="clock"></i>
                                 <span>Sleep Timer</span>
                             </div>
-                            <select id="sleep-timer-select" class="quick-menu-select" title="Select Sleep Timer Duration">
+                            <select id="sleep-timer-select" class="quick-menu-select"
+                                title="Select Sleep Timer Duration">
                                 <option value="0" selected>Off</option>
                                 <option value="5">05 Min</option>
                                 <option value="10">10 Min</option>
@@ -145,7 +166,8 @@
                                 <i data-lucide="timer"></i>
                                 <span>Auto Scan Speed</span>
                             </div>
-                            <select id="auto-scan-speed-menu-select" class="quick-menu-select" title="Select Auto Scan Duration per Station">
+                            <select id="auto-scan-speed-menu-select" class="quick-menu-select"
+                                title="Select Auto Scan Duration per Station">
                                 <option value="7" selected>07 Sec</option>
                                 <option value="12">12 Sec</option>
                                 <option value="18">18 Sec</option>
@@ -164,7 +186,7 @@
                 <i data-lucide="zap"></i>
                 <span>Auto Scan</span>
             </button>
-            
+
             <button class="tab-btn active" data-tab="discovery">
                 <i data-lucide="compass"></i>
                 <span>Discover</span>
@@ -175,12 +197,12 @@
                 <span>Playlist</span>
                 <span id="playlist-count-badge" class="pill-count">0</span>
             </button>
-            
+
             <button class="tab-btn action-btn" id="tab-refresh-btn" title="Reload Stations">
                 <i data-lucide="refresh-cw"></i>
                 <span>Refresh</span>
             </button>
-            
+
             <div class="search-bar main-search-bar" id="main-search-bar">
                 <i data-lucide="search" class="search-input-icon"></i>
                 <input type="text" id="station-search" placeholder="Search station, genre, city..." autocomplete="off">
@@ -205,7 +227,7 @@
                 <!-- Hero Drag Volume Percentage Orange Circle HUD -->
                 <div id="hero-volume-overlay" class="hero-volume-overlay">
                     <div class="volume-circle-hud">
-                        <span id="hero-volume-text" class="volume-text-num">100%</span>
+                        <span id="hero-volume-text" class="volume-text-num">30%</span>
                         <span class="volume-hud-label">VOLUME</span>
                     </div>
                 </div>
@@ -215,7 +237,17 @@
                         <div class="station-audio-aura" id="station-audio-aura"></div>
                         <div class="vinyl-wrapper" id="vinyl-wrapper">
                             <div class="vinyl-groove"></div>
-                            <img id="current-station-info-img" src="rkd_white_logo.png" alt="Station Logo" title="Click to save to playlist" loading="eager" fetchpriority="high" onerror="this.onerror=null; this.src='rkd_white_logo.png';">
+                            <img id="current-station-info-img" alt="Station Logo" title="Click to save to playlist"
+                                loading="eager" fetchpriority="high" referrerpolicy="no-referrer"
+                                style="display: none;">
+                            <div id="hero-logo-fallback" class="station-logo-fallback hero-logo-fallback"
+                                aria-hidden="true">
+                                <i data-lucide="radio"></i>
+                                <span id="hero-logo-initials">FM</span>
+                            </div>
+                            <img id="current-station-info-img" src="logo.png" alt="Station Logo"
+                                title="Click to save to playlist" loading="eager" fetchpriority="high"
+                                referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='logo.png';">
                             <div class="center-spindle"></div>
                         </div>
                         <canvas id="station-eq-canvas" class="station-eq-canvas" aria-hidden="true"></canvas>
@@ -223,15 +255,15 @@
                             <i data-lucide="heart" id="fav-heart-icon"></i>
                         </button>
                     </div>
-                    
+
                     <div class="station-details">
                         <div class="lcd-meta-row">
                             <span class="status-badge" id="player-status">Ready</span>
                         </div>
-                        
+
                         <h1 id="current-station-name">Choose a Station</h1>
                         <p id="current-station-meta">Select a station to start broadcasting</p>
-                        
+
                         <div id="queue-text-info">
                             <span class="queue-text-item next-text-item" id="queue-next-item">
                                 <span class="queue-label">NEXT:</span>
@@ -251,17 +283,17 @@
                         <span class="fx-led"></span>
                         <span>HD / EQ</span>
                     </button>
-                    
+
                     <button id="dj-boost-btn" class="control-btn fx-btn" title="Toggle DJ Beats & Dynamic Bass Boost">
                         <span class="fx-led"></span>
                         <span>DJ Boost</span>
                     </button>
-                    
+
                     <button id="3d-surround-btn" class="control-btn fx-btn" title="Toggle 3D Surround Spatial Audio">
                         <span class="fx-led"></span>
                         <span>3D Surround</span>
                     </button>
-                    
+
                     <div class="vol-boost-check active" title="Toggle Volume Boost">
                         <input type="checkbox" id="vol-boost-check-input" checked>
                         <label for="vol-boost-check-input">Vol Boost</label>
@@ -269,149 +301,206 @@
                 </div>
             </section>
 
-        <div id="discovery-view">
-            <!-- Category Selector Bar -->
-            <nav class="category-nav glass" id="categories-nav">
-                <button id="mode-toggle-btn" class="tab-btn action-btn india-active mode-pill-btn">
-                    <span id="mode-toggle-icon" class="flag-icon">🇮🇳</span>
-                    <span id="mode-toggle-text">India</span>
-                </button>
-                
-                <div class="cats-wrapper" id="categories-bar">
-                    <div class="cat-scroll" id="india-cats">
-                        <button class="cat-btn active" data-tag="">ALL</button>
-                        <button class="cat-btn" data-tag="hindi">HINDI</button>
-                        <button class="cat-btn" data-tag="bhakti">BHAKTI</button>
-                        <button class="cat-btn" data-tag="news">NEWS</button>
-                        <button class="cat-btn" data-tag="bangla">BANGLA</button>
-                        <button class="cat-btn" data-tag="bhojpuri">BHOJPURI</button>
-                        <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
-                        <button class="cat-btn" data-tag="classic">CLASSIC</button>
-                        <button class="cat-btn" data-tag="dj remix">DJ - REMIX</button>
-                        <button class="cat-btn" data-tag="singer">SINGER</button>
-                        <button class="cat-btn" data-tag="gazal">GAZAL</button>
-                        <button class="cat-btn" data-tag="music">MUSIC</button>
-                        <button class="cat-btn" data-tag="punjabi">PANJABI</button>
+            <div id="discovery-view">
+                <!-- Category Selector Bar -->
+                <nav class="category-nav glass" id="categories-nav">
+                    <button id="mode-toggle-btn" class="tab-btn action-btn india-active mode-pill-btn">
+                        <span id="mode-toggle-icon" class="flag-icon">🇮🇳</span>
+                        <span id="mode-toggle-text">India</span>
+                    </button>
 
-                        <!-- Regional Languages Dropdown -->
-                        <div class="cat-dropdown-wrap" id="regional-cat-dropdown">
-                            <button type="button" class="cat-btn cat-dropdown-toggle" id="regional-dropdown-btn" aria-haspopup="true" aria-expanded="false" title="Regional Languages (AIR, Tamil, Telugu, Regional, Other)">
-                                <span id="regional-dropdown-label">REGIONAL LANGUAGES</span>
-                                <i data-lucide="chevron-down" class="dropdown-chevron-icon"></i>
-                            </button>
-                            <div class="cat-dropdown-menu glass" id="regional-dropdown-menu" style="display: none;">
-                                <button type="button" class="cat-dropdown-item" data-tag="air" data-label="AIR">
-                                    <i data-lucide="radio" style="width: 14px; height: 14px;"></i>
-                                    <span>AIR</span>
+                    <div class="cats-wrapper" id="categories-bar">
+                        <div class="cat-scroll" id="india-cats">
+                            <button class="cat-btn active" data-tag="">ALL</button>
+                            <button class="cat-btn" data-tag="hindi">HINDI</button>
+                            <button class="cat-btn" data-tag="bhakti">BHAKTI</button>
+                            <button class="cat-btn" data-tag="news">NEWS</button>
+                            <button class="cat-btn" data-tag="bangla">BANGLA</button>
+                            <button class="cat-btn" data-tag="bhojpuri">BHOJPURI</button>
+                            <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
+                            <button class="cat-btn" data-tag="classic">CLASSIC</button>
+                            <button class="cat-btn" data-tag="dj remix">DJ - REMIX</button>
+                            <button class="cat-btn" data-tag="singer">SINGER</button>
+                            <button class="cat-btn" data-tag="gazal">GAZAL</button>
+                            <button class="cat-btn" data-tag="music">MUSIC</button>
+                            <button class="cat-btn" data-tag="punjabi">PANJABI</button>
+
+                            <!-- Regional Languages Dropdown -->
+                            <div class="cat-dropdown-wrap" id="regional-cat-dropdown">
+                                <button type="button" class="cat-btn cat-dropdown-toggle" id="regional-dropdown-btn"
+                                    aria-haspopup="true" aria-expanded="false"
+                                    title="Regional Languages (AIR, Tamil, Telugu, Regional, Other)">
+                                    <span id="regional-dropdown-label">REGIONAL LANGUAGES</span>
+                                    <i data-lucide="chevron-down" class="dropdown-chevron-icon"></i>
                                 </button>
-                                <button type="button" class="cat-dropdown-item" data-tag="tamil" data-label="TAMIL">
-                                    <i data-lucide="music-2" style="width: 14px; height: 14px;"></i>
-                                    <span>TAMIL</span>
-                                </button>
-                                <button type="button" class="cat-dropdown-item" data-tag="telugu" data-label="TELUGU">
-                                    <i data-lucide="music-2" style="width: 14px; height: 14px;"></i>
-                                    <span>TELUGU</span>
-                                </button>
-                                <button type="button" class="cat-dropdown-item" data-tag="regional" data-label="REGIONAL">
-                                    <i data-lucide="globe" style="width: 14px; height: 14px;"></i>
-                                    <span>REGIONAL</span>
-                                </button>
-                                <button type="button" class="cat-dropdown-item" data-tag="other" data-label="OTHER LANGUAGES">
-                                    <i data-lucide="languages" style="width: 14px; height: 14px;"></i>
-                                    <span>OTHER LANGUAGES</span>
+                                <div class="cat-dropdown-menu glass" id="regional-dropdown-menu" style="display: none;">
+                                    <button type="button" class="cat-dropdown-item" data-tag="air" data-label="AIR">
+                                        <i data-lucide="radio" style="width: 14px; height: 14px;"></i>
+                                        <span>AIR</span>
+                                    </button>
+                                    <button type="button" class="cat-dropdown-item" data-tag="tamil" data-label="TAMIL">
+                                        <i data-lucide="music-2" style="width: 14px; height: 14px;"></i>
+                                        <span>TAMIL</span>
+                                    </button>
+                                    <button type="button" class="cat-dropdown-item" data-tag="telugu"
+                                        data-label="TELUGU">
+                                        <i data-lucide="music-2" style="width: 14px; height: 14px;"></i>
+                                        <span>TELUGU</span>
+                                    </button>
+                                    <button type="button" class="cat-dropdown-item" data-tag="regional"
+                                        data-label="REGIONAL">
+                                        <i data-lucide="globe" style="width: 14px; height: 14px;"></i>
+                                        <span>REGIONAL</span>
+                                    </button>
+                                    <button type="button" class="cat-dropdown-item" data-tag="other"
+                                        data-label="OTHER LANGUAGES">
+                                        <i data-lucide="languages" style="width: 14px; height: 14px;"></i>
+                                        <span>OTHER LANGUAGES</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cat-scroll" id="global-cats" style="display: none;">
+                            <button class="cat-btn active" data-tag="">ALL</button>
+                            <button class="cat-btn" data-tag="hindi">HINDI</button>
+                            <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
+                            <button class="cat-btn" data-tag="australia news">AUSTRALIA NEWS</button>
+                            <button class="cat-btn" data-tag="euro news">EURO NEWS</button>
+                            <button class="cat-btn" data-tag="bbc news">BBC NEWS</button>
+                            <button class="cat-btn" data-tag="usa">USA</button>
+                            <button class="cat-btn" data-tag="world news">WORLD NEWS</button>
+                            <button class="cat-btn" data-tag="russian news">RUSSIAN NEWS</button>
+                            <button class="cat-btn" data-tag="pop">POP</button>
+                            <button class="cat-btn" data-tag="rock">ROCK</button>
+                            <button class="cat-btn" data-tag="jazz">JAZZ</button>
+                            <button class="cat-btn" data-tag="classical">CLASSICAL</button>
+                            <button class="cat-btn" data-tag="hip hop">HIP HOP</button>
+                            <button class="cat-btn" data-tag="electronic">ELECTRONIC</button>
+                            <button class="cat-btn" data-tag="ambient">AMBIENT</button>
+                            <button class="cat-btn" data-tag="dance music">DANCE MUSIC</button>
+                            <button class="cat-btn" data-tag="educational">EDUCATIONAL</button>
+                            <button class="cat-btn" data-tag="sports">SPORTS</button>
+                            <button class="cat-btn" data-tag="talk">TALK</button>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Discovered Stations Grid & Quick Playlist -->
+                <section class="content-grid" id="discovery-grid">
+                    <div class="stations-column">
+                        <div class="section-header">
+                            <div class="section-title-group">
+                                <h2>Discovered Stations</h2>
+                                <span id="results-count" class="results-badge">0 stations found</span>
+                            </div>
+
+                            <div class="section-tools">
+                                <div class="view-mode-toggle desktop-only">
+                                    <button id="grid-view-btn" class="view-btn active" title="Grid View">
+                                        <i data-lucide="grid"></i>
+                                    </button>
+                                    <button id="list-view-btn" class="view-btn" title="List View">
+                                        <i data-lucide="list"></i>
+                                    </button>
+                                </div>
+
+                                <button class="icon-btn collapse-toggle-btn" onclick="toggleBothSections(this)"
+                                    title="Toggle View Sections">
+                                    <i data-lucide="chevron-down"></i>
                                 </button>
                             </div>
                         </div>
-                    </div>
-                    
-                    <div class="cat-scroll" id="global-cats" style="display: none;">
-                        <button class="cat-btn active" data-tag="">ALL</button>
-                        <button class="cat-btn" data-tag="hindi">HINDI</button>
-                        <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
-                        <button class="cat-btn" data-tag="australia news">AUSTRALIA NEWS</button>
-                        <button class="cat-btn" data-tag="euro news">EURO NEWS</button>
-                        <button class="cat-btn" data-tag="bbc news">BBC NEWS</button>
-                        <button class="cat-btn" data-tag="usa">USA</button>
-                        <button class="cat-btn" data-tag="world news">WORLD NEWS</button>
-                        <button class="cat-btn" data-tag="russian news">RUSSIAN NEWS</button>
-                        <button class="cat-btn" data-tag="pop">POP</button>
-                        <button class="cat-btn" data-tag="rock">ROCK</button>
-                        <button class="cat-btn" data-tag="jazz">JAZZ</button>
-                        <button class="cat-btn" data-tag="classical">CLASSICAL</button>
-                        <button class="cat-btn" data-tag="hip hop">HIP HOP</button>
-                        <button class="cat-btn" data-tag="electronic">ELECTRONIC</button>
-                        <button class="cat-btn" data-tag="ambient">AMBIENT</button>
-                        <button class="cat-btn" data-tag="dance music">DANCE MUSIC</button>
-                        <button class="cat-btn" data-tag="educational">EDUCATIONAL</button>
-                        <button class="cat-btn" data-tag="sports">SPORTS</button>
-                        <button class="cat-btn" data-tag="talk">TALK</button>
-                    </div>
-                </div>
-            </nav>
 
-            <!-- Discovered Stations Grid & Quick Playlist -->
-            <section class="content-grid" id="discovery-grid">
-                <div class="stations-column">
-                    <div class="section-header">
-                        <div class="section-title-group">
-                            <h2>Discovered Stations</h2>
-                            <span id="results-count" class="results-badge">0 stations found</span>
-                        </div>
-                        
-                        <div class="section-tools">
-                            <div class="view-mode-toggle desktop-only">
-                                <button id="grid-view-btn" class="view-btn active" title="Grid View">
-                                    <i data-lucide="grid"></i>
+                        <div id="discovery-block-banner" class="block-mode-banner" style="display: none;">
+                            <div class="block-mode-banner-left">
+                                <i data-lucide="shield-alert"></i>
+                                <span>Block Radio ON — Click checkbox to block station</span>
+                            </div>
+                            <div class="block-mode-banner-actions">
+                                <button type="button" class="block-banner-btn" onclick="openBlockRadioModal()"
+                                    title="View &amp; Unblock Stations">
+                                    <span>Blocked (<span class="block-banner-count">0</span>)</span>
                                 </button>
-                                <button id="list-view-btn" class="view-btn" title="List View">
-                                    <i data-lucide="list"></i>
+                                <button type="button" class="block-banner-btn block-banner-off-btn"
+                                    onclick="toggleBlockRadioMode()" title="Turn Off Block Radio Mode">
+                                    <span>Done</span>
                                 </button>
                             </div>
+                        </div>
 
-                            <button class="icon-btn collapse-toggle-btn" onclick="toggleBothSections(this)" title="Toggle View Sections">
-                                <i data-lucide="chevron-down"></i>
+                        <div id="stations-grid" class="stations-list grid-layout">
+                            <!-- Stations will be injected here -->
+                        </div>
+
+                        <div class="loader-container" id="main-loader" style="display: none;">
+                            <div class="loader-cyber">
+                                <div class="spinner"></div>
+                                <span>Scanning Frequencies...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Sidebar Playlist -->
+                    <aside class="playlist-column desktop-playlist">
+                        <div class="section-header">
+                            <h2>Quick Favorites</h2>
+                            <span class="playlist-pill-info" id="quick-fav-count">0 items</span>
+                        </div>
+
+                        <div id="quick-playlist-block-banner" class="block-mode-banner block-mode-banner-compact"
+                            style="display: none;">
+                            <div class="block-mode-banner-left">
+                                <i data-lucide="shield-alert"></i>
+                                <span>Check to block</span>
+                            </div>
+                            <div class="block-mode-banner-actions">
+                                <button type="button" class="block-banner-btn" onclick="openBlockRadioModal()"
+                                    title="View &amp; Unblock Stations">
+                                    <span>List (<span class="block-banner-count">0</span>)</span>
+                                </button>
+                                <button type="button" class="block-banner-btn block-banner-off-btn"
+                                    onclick="toggleBlockRadioMode()" title="Turn Off Block Radio Mode">
+                                    <span>Done</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="quick-playlist-list" class="stations-list">
+                            <!-- Playlist items will be injected here -->
+                        </div>
+                    </aside>
+                </section>
+            </div>
+
+            <!-- Full Playlist View -->
+            <div id="playlist-view" style="display: none;">
+                <section class="content-grid-single">
+                    <div class="section-header">
+                        <h2>Your Saved Stations Playlist</h2>
+                    </div>
+                    <div id="playlist-block-banner" class="block-mode-banner" style="display: none;">
+                        <div class="block-mode-banner-left">
+                            <i data-lucide="shield-alert"></i>
+                            <span>Block Radio ON — Click checkbox to block station</span>
+                        </div>
+                        <div class="block-mode-banner-actions">
+                            <button type="button" class="block-banner-btn" onclick="openBlockRadioModal()"
+                                title="View &amp; Unblock Stations">
+                                <span>Blocked (<span class="block-banner-count">0</span>)</span>
+                            </button>
+                            <button type="button" class="block-banner-btn block-banner-off-btn"
+                                onclick="toggleBlockRadioMode()" title="Turn Off Block Radio Mode">
+                                <span>Done</span>
                             </button>
                         </div>
                     </div>
-                    
-                    <div id="stations-grid" class="stations-list grid-layout">
-                        <!-- Stations will be injected here -->
+                    <div id="full-playlist-list" class="stations-list">
+                        <!-- Playlist will be rendered here -->
                     </div>
-                    
-                    <div class="loader-container" id="main-loader" style="display: none;">
-                        <div class="loader-cyber">
-                            <div class="spinner"></div>
-                            <span>Scanning Frequencies...</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Desktop Sidebar Playlist -->
-                <aside class="playlist-column desktop-playlist">
-                    <div class="section-header">
-                        <h2>Quick Favorites</h2>
-                        <span class="playlist-pill-info" id="quick-fav-count">0 items</span>
-                    </div>
-                    
-                    <div id="quick-playlist-list" class="stations-list">
-                        <!-- Playlist items will be injected here -->
-                    </div>
-                </aside>
-            </section>
-        </div>
-
-        <!-- Full Playlist View -->
-        <div id="playlist-view" style="display: none;">
-            <section class="content-grid-single">
-                <div class="section-header">
-                    <h2>Your Saved Stations Playlist</h2>
-                </div>
-                <div id="full-playlist-list" class="stations-list">
-                    <!-- Playlist will be rendered here -->
-                </div>
-            </section>
-        </div>
-    </main>
+                </section>
+            </div>
+        </main>
 
         <!-- Fixed Bottom Floating Deck Controls -->
         <footer class="player-controls glass">
@@ -419,11 +508,11 @@
                 <button id="prev-btn" class="control-btn nav-ctrl-btn" title="Previous Station">
                     <i data-lucide="skip-back"></i>
                 </button>
-                
+
                 <button id="play-pause-btn" class="control-btn play-btn" title="Play/Pause">
                     <i data-lucide="play" id="play-icon"></i>
                 </button>
-                
+
                 <button id="next-btn" class="control-btn nav-ctrl-btn" title="Next Station">
                     <i data-lucide="skip-forward"></i>
                 </button>
@@ -433,7 +522,8 @@
         <!-- Hidden Audio Element -->
         <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous"></audio>
         <!-- Keep-Alive Audio for Background Playback -->
-        <audio id="keep-alive-audio" loop preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
+        <audio id="keep-alive-audio" loop preload="auto"
+            src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
     </div>
 
     <!-- Block Radio Modal -->
@@ -447,9 +537,11 @@
                 <button id="close-block-radio-modal" class="close-btn" title="Close">&times;</button>
             </div>
             <div class="modal-body">
-                <p class="modal-description">Enter station name to block. Blocked stations will not show in any category or search list.</p>
+                <p class="modal-description">Enter station name to block. Blocked stations will not show in any category
+                    or search list.</p>
                 <div class="block-input-group">
-                    <input type="text" id="block-station-name-input" placeholder="Enter station name..." autocomplete="off" />
+                    <input type="text" id="block-station-name-input" placeholder="Enter station name..."
+                        autocomplete="off" />
                     <button id="submit-block-name-btn" class="action-btn block-submit-btn">
                         <i data-lucide="plus"></i>
                         <span>Block</span>
@@ -475,7 +567,8 @@
     </div>
 
     <!-- How to Play FM Radio Modal -->
-    <div id="how-to-play-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title">
+    <div id="how-to-play-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="how-to-play-title">
         <div class="modal-content glass how-to-play-modal-content">
             <div class="modal-header">
                 <div class="modal-title-wrap">
@@ -485,41 +578,50 @@
                 <button id="close-how-to-play-modal" class="close-btn" title="Close" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
-                <p class="modal-description">Quick guide to tuning stations, adjusting audio, and managing your FM Cyber Radio Deck:</p>
+                <p class="modal-description">Quick guide to tuning stations, adjusting audio, and managing your FM Cyber
+                    Radio Deck:</p>
                 <div class="info-guide-list">
                     <div class="info-guide-item">
                         <div class="info-guide-icon"><i data-lucide="radio"></i></div>
                         <div class="info-guide-text">
                             <strong>1. Tune &amp; Play Stations</strong>
-                            <span>Click any station card in <b>Discover</b> or <b>Playlist</b> to start streaming. Use the bottom bar buttons for <b>Previous</b>, <b>Play / Pause</b>, and <b>Next</b>.</span>
+                            <span>Click any station card in <b>Discover</b> or <b>Playlist</b> to start streaming. Use
+                                the bottom bar buttons for <b>Previous</b>, <b>Play / Pause</b>, and <b>Next</b>.</span>
                         </div>
                     </div>
                     <div class="info-guide-item">
                         <div class="info-guide-icon"><i data-lucide="compass"></i></div>
                         <div class="info-guide-text">
                             <strong>2. India / Global &amp; Search</strong>
-                            <span>Click the <b>India / Global</b> pill to switch between Indian and World stations, pick a genre tab or <b>Regional Languages</b>, or search by station name, city, or genre.</span>
+                            <span>Click the <b>India / Global</b> pill to switch between Indian and World stations, pick
+                                a genre tab or <b>Regional Languages</b>, or search by station name, city, or
+                                genre.</span>
                         </div>
                     </div>
                     <div class="info-guide-item">
                         <div class="info-guide-icon"><i data-lucide="volume-2"></i></div>
                         <div class="info-guide-text">
                             <strong>3. Volume &amp; Audio FX</strong>
-                            <span>Drag left or right on the <b>Now Playing</b> card (or press <b>Up / Down</b> arrows) to adjust volume. Toggle <b>HD / EQ</b>, <b>DJ Boost</b>, <b>3D Surround</b>, or <b>Vol Boost</b> anytime.</span>
+                            <span>Drag left or right on the <b>Now Playing</b> card (or press <b>Up / Down</b> arrows)
+                                to adjust volume. Toggle <b>HD / EQ</b>, <b>DJ Boost</b>, <b>3D Surround</b>, or <b>Vol
+                                    Boost</b> anytime.</span>
                         </div>
                     </div>
                     <div class="info-guide-item">
                         <div class="info-guide-icon"><i data-lucide="heart"></i></div>
                         <div class="info-guide-text">
                             <strong>4. Save &amp; Reorder Favorites</strong>
-                            <span>Click the <b>Heart</b> icon on the player artwork or the <b>+</b> button on a station card to save it to <b>Playlist</b>. Drag items or use the arrows to reorder.</span>
+                            <span>Click the <b>Heart</b> icon on the player artwork or the <b>+</b> button on a station
+                                card to save it to <b>Playlist</b>. Drag items or use the arrows to reorder.</span>
                         </div>
                     </div>
                     <div class="info-guide-item">
                         <div class="info-guide-icon"><i data-lucide="zap"></i></div>
                         <div class="info-guide-text">
                             <strong>5. Auto Scan, Sleep Timer &amp; Fullscreen</strong>
-                            <span>Use <b>Auto Scan</b> to preview stations automatically, configure scan speed, <b>Sleep Timer</b>, or <b>Block Radio</b> in <b>Deck Settings</b>, and <b>double-click</b> the deck for fullscreen mode.</span>
+                            <span>Use <b>Auto Scan</b> to preview stations automatically, configure scan speed, <b>Sleep
+                                    Timer</b>, or <b>Block Radio</b> in <b>Deck Settings</b>, and <b>double-click</b>
+                                the deck for fullscreen mode.</span>
                         </div>
                     </div>
                 </div>
@@ -545,16 +647,16 @@
         document.addEventListener('mousemove', (e) => {
             const x = e.clientX;
             const y = e.clientY;
-            
+
             const blob1 = document.querySelector('.blob-1');
             const blob2 = document.querySelector('.blob-2');
             const blob3 = document.querySelector('.blob-3');
-            
+
             if (blob1 && blob2 && blob3) {
                 const moveX1 = (x - window.innerWidth / 2) * 0.04;
                 const moveY1 = (y - window.innerHeight / 2) * 0.04;
                 blob1.style.transform = `translate(${moveX1}px, ${moveY1}px)`;
-                
+
                 const moveX2 = (x - window.innerWidth / 2) * -0.04;
                 const moveY2 = (y - window.innerHeight / 2) * -0.04;
                 blob2.style.transform = `translate(${moveX2}px, ${moveY2}px)`;
@@ -566,5 +668,5 @@
         });
     </script>
 </body>
-</html>
 
+</html>
