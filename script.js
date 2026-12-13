@@ -14,6 +14,32 @@ let API_BASE = API_ENDPOINTS[currentApiIndex];
 
 const DEFAULT_LIMIT = 200;
 const DEFAULT_STATION_LOGO = 'logo.png';
+const AIR_AKASHVANI_LOGO = 'air_akashvani_logo.jpg';
+const FM_RAINBOW_LOGO = 'fm_rainbow_logo.jpg';
+const VIVIDH_BHARTI_LOGO = 'vividh_bharti_logo.png';
+
+function isFmRainbowName(name) {
+    if (!name || typeof name !== 'string') return false;
+    return /fm[\s-]*rainbow/i.test(name);
+}
+
+function isVividhBhartiName(name) {
+    if (!name || typeof name !== 'string') return false;
+    return /vividh[\s-]*bhar(?:at[hi]?|ti)/i.test(name);
+}
+
+function isAirOrAkashvaniName(name) {
+    if (!name || typeof name !== 'string') return false;
+    return /\bair\b/i.test(name)
+        || /akash\s*[vw]ani|aakash\s*[vw]ani|all\s+india\s+radio/i.test(name);
+}
+
+function getStationBrandLogo(name) {
+    if (isFmRainbowName(name)) return FM_RAINBOW_LOGO;
+    if (isVividhBhartiName(name)) return VIVIDH_BHARTI_LOGO;
+    if (isAirOrAkashvaniName(name)) return AIR_AKASHVANI_LOGO;
+    return '';
+}
 
 function isDefaultLogo(url) {
     if (!url || typeof url !== 'string') return true;
@@ -40,6 +66,9 @@ function sanitizeUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
     if (/^(https?:|\/|\.\/)/i.test(trimmed)) {
+        return trimmed;
+    }
+    if (/^[a-z0-9][a-z0-9._/-]*\.(png|jpe?g|webp|gif|svg|ico)(\?[^#\s]*)?$/i.test(trimmed)) {
         return trimmed;
     }
     return '';
@@ -395,7 +424,7 @@ const CUSTOM_HINDI_STATIONS = [
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, kanpur, hindi, entertainment',
         lastcheckok: 1
@@ -404,7 +433,7 @@ const CUSTOM_HINDI_STATIONS = [
         stationuuid: 'custom-air-rainbow-lucknow',
         name: 'AIR FM Rainbow Lucknow',
         url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, lucknow, hindi, entertainment',
         lastcheckok: 1
@@ -416,6 +445,19 @@ const CUSTOM_HINDI_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
         country: 'India',
         tags: 'hindi, mirchi, lucknow, bollywood',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -540,7 +582,7 @@ const CUSTOM_HINDI_STATIONS = [
         name: 'Vividh Bharati AIR',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
         fallbackUrls: ['https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8'],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/vividh-bharati.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'hindi, air, doordarshan, news, oldies',
         lastcheckok: 1
@@ -553,7 +595,7 @@ const CUSTOM_HINDI_STATIONS = [
             'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
             'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
         ],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-gold.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'hindi, air gold, fm gold, classics, bollywood',
         lastcheckok: 1
@@ -1082,7 +1124,7 @@ const CUSTOM_NEWS_STATIONS = [
             'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
             'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
         ],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-gold.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'news, air, delhi, fm gold',
         lastcheckok: 1
@@ -1092,7 +1134,7 @@ const CUSTOM_NEWS_STATIONS = [
         name: 'AIR News 24/7',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi01/air001_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/air-live.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'news, news on air, air, 24/7, live news',
         lastcheckok: 1
@@ -1104,7 +1146,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, kanpur, hindi, entertainment',
         lastcheckok: 1
@@ -1113,9 +1155,22 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-lucknow',
         name: 'AIR FM Rainbow Lucknow',
         url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, lucknow, hindi, entertainment',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -1126,7 +1181,7 @@ const CUSTOM_AIR_STATIONS = [
             'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
             'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
         ],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-gold.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, delhi, fm gold, news, hindi',
         lastcheckok: 1
@@ -1136,7 +1191,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'AIR News 24/7',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi01/air001_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/air-live.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, news on air, 24/7, live news, national',
         lastcheckok: 1
@@ -1146,7 +1201,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'AIR DELHI INDRAPRASTHA',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi06/air006_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_435004.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, delhi, indraprastha, hindi',
         lastcheckok: 1
@@ -1156,7 +1211,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'AIR Vividh Bharati',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
         fallbackUrls: ['https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8'],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/vividh-bharati.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, akashvani, vividh bharati, hindi, entertainment, retro',
         lastcheckok: 1
@@ -1170,7 +1225,7 @@ const CUSTOM_AIR_STATIONS = [
             'https://radio.wavespb.com/live/af6f533f997d4ae1/af6f533f997d4ae1.m3u8',
             'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8'
         ],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, delhi, hindi, entertainment',
         lastcheckok: 1
@@ -1179,7 +1234,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-ranchi',
         name: 'AIR FM Rainbow Ranchi',
         url_resolved: 'https://radio.wavespb.com/live/af6f533f997d4ae1/af6f533f997d4ae1.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, ranchi, hindi, entertainment',
         lastcheckok: 1
@@ -1189,7 +1244,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'AIR FM Rainbow Mumbai',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum02/air050_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/rainmumbai.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, mumbai, marathi, hindi',
         lastcheckok: 1
@@ -1199,7 +1254,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'AIR FM Gold Mumbai',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum01/air049_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/goldmumbai.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, fm gold, mumbai, classics, hindi, marathi',
         lastcheckok: 1
@@ -1209,7 +1264,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'Akashvani Mumbai',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum05/air053_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/goldmumbai.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, mumbai, marathi, hindi, asmita',
         lastcheckok: 1
@@ -1219,7 +1274,7 @@ const CUSTOM_AIR_STATIONS = [
         name: 'Akashvani Asmita Mumbai',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum04/air052_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airmumbaiasmita.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, mumbai, asmita, marathi, regional',
         lastcheckok: 1
@@ -1228,7 +1283,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-chennai',
         name: 'AIR FM Rainbow Chennai',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio022/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, chennai, tamil',
         lastcheckok: 1
@@ -1237,7 +1292,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-gold-chennai',
         name: 'AIR FM Gold Chennai',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, fm gold, chennai, tamil, classics',
         lastcheckok: 1
@@ -1246,7 +1301,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-chennai',
         name: 'Akashvani Chennai',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, chennai, tamil, regional',
         lastcheckok: 1
@@ -1255,7 +1310,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-bengaluru',
         name: 'AIR FM Rainbow Bengaluru',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, bengaluru, kannada',
         lastcheckok: 1
@@ -1264,7 +1319,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-bengaluru',
         name: 'Akashvani Bengaluru',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio030/hlspbaudio030_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, bengaluru, kannada, regional',
         lastcheckok: 1
@@ -1273,7 +1328,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-amruthavarshini-bengaluru',
         name: 'AIR Amruthavarshini Classical',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, amruthavarshini, carnatic, classical, bengaluru',
         lastcheckok: 1
@@ -1282,7 +1337,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-hyderabad',
         name: 'AIR FM Rainbow Hyderabad',
         url_resolved: 'https://radio.wavespb.com/live/3a02c5c035815bb9/3a02c5c035815bb9.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, hyderabad, telugu',
         lastcheckok: 1
@@ -1291,7 +1346,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-hyderabad',
         name: 'Akashvani Hyderabad',
         url_resolved: 'https://radio.wavespb.com/live/1c701f7b70df2568/1c701f7b70df2568.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, hyderabad, telugu, regional',
         lastcheckok: 1
@@ -1300,7 +1355,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-hyderabad-a',
         name: 'AIR Hyderabad A',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio032/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, hyderabad, telugu, regional',
         lastcheckok: 1
@@ -1309,7 +1364,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-warangal',
         name: 'Akashvani Warangal',
         url_resolved: 'https://radio.wavespb.com/live/deae7120a205bfff/deae7120a205bfff.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'akashvani, warangal, regional, air',
         lastcheckok: 1
@@ -1318,7 +1373,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-anantapur',
         name: 'Akashvani Anantapur',
         url_resolved: 'https://radio.wavespb.com/live/3bcd83926d6c3cca/3bcd83926d6c3cca.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'akashvani, anantapur, regional, air',
         lastcheckok: 1
@@ -1327,7 +1382,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-nizamabad',
         name: 'Akashvani Nizamabad',
         url_resolved: 'https://radio.wavespb.com/live/5d9989b5189a8f4a/5d9989b5189a8f4a.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'akashvani, nizamabad, regional, air',
         lastcheckok: 1
@@ -1336,7 +1391,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-tirupati',
         name: 'Akashvani Tirupati',
         url_resolved: 'https://radio.wavespb.com/live/1119aa26b4e9f653/1119aa26b4e9f653.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, tirupati, telugu, regional',
         lastcheckok: 1
@@ -1345,7 +1400,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-kothagudem',
         name: 'Akashvani Kothagudem',
         url_resolved: 'https://radio.wavespb.com/live/8416764ec0889597/8416764ec0889597.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, kothagudem, telugu, regional',
         lastcheckok: 1
@@ -1354,7 +1409,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-kadapa',
         name: 'Akashvani Kadapa',
         url_resolved: 'https://radio.wavespb.com/live/26ec521ec4f7c684/26ec521ec4f7c684.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, kadapa, telugu, regional',
         lastcheckok: 1
@@ -1363,7 +1418,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-visakhapatnam',
         name: 'Akashvani Visakhapatnam',
         url_resolved: 'https://radio.wavespb.com/live/8362d532bd498fd0/8362d532bd498fd0.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, visakhapatnam, telugu, regional',
         lastcheckok: 1
@@ -1372,7 +1427,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-rainbow-visakhapatnam',
         name: 'AIR FM Rainbow Visakhapatnam',
         url_resolved: 'https://radio.wavespb.com/live/147314c8aedf4389/147314c8aedf4389.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow, visakhapatnam, telugu, entertainment',
         lastcheckok: 1
@@ -1381,7 +1436,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-markapur',
         name: 'Akashvani Markapur',
         url_resolved: 'https://radio.wavespb.com/live/b11784e3b37b7620/b11784e3b37b7620.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, markapur, telugu, regional',
         lastcheckok: 1
@@ -1390,7 +1445,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-fm-gold-kolkata',
         name: 'AIR FM Gold Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
         lastcheckok: 1
@@ -1399,7 +1454,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-kolkata-geetanjali',
         name: 'AIR Kolkata Geetanjali',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio055/hlspbaudio05564kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, kolkata, geetanjali, air, all india radio, news, music',
         lastcheckok: 1
@@ -1408,7 +1463,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
         name: 'Akashvani FM Rainbow Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment, air',
         lastcheckok: 1
@@ -1417,7 +1472,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-akashvani-maitree-kolkata',
         name: 'AIR Akashvani Maitree Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, maitree, kolkata, air, news, culture',
         lastcheckok: 1
@@ -1426,7 +1481,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-akashvani-pune',
         name: 'Akashvani Pune',
         url_resolved: 'https://radio.wavespb.com/live/39d650ca0476a1fe/39d650ca0476a1fe.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, pune, marathi, regional',
         lastcheckok: 1
@@ -1435,7 +1490,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-kolhapur',
         name: 'AIR Kolhapur',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio063/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, kolhapur, marathi, regional',
         lastcheckok: 1
@@ -1444,7 +1499,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-raagam',
         name: 'AIR Raagam Classical',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudioragam/hlspbaudioragam_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, ragam, classical, carnatic, hindustani',
         lastcheckok: 1
@@ -1453,7 +1508,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-kodai-fm',
         name: 'AIR Kodai FM',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio051/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, kodaikanal, tamil, fm rainbow',
         lastcheckok: 1
@@ -1462,7 +1517,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-punjabi',
         name: 'AIR Punjabi',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio138/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, punjabi, regional, news, music',
         lastcheckok: 1
@@ -1471,7 +1526,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-tamil',
         name: 'AIR Tamil Primary',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, tamil, chennai, regional',
         lastcheckok: 1
@@ -1480,7 +1535,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-nagercoil',
         name: 'AIR Nagercoil FM',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio129/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, nagercoil, tamil, regional, fm',
         lastcheckok: 1
@@ -1489,7 +1544,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-malayalam',
         name: 'AIR Malayalam Ananthapuri',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio229/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, malayalam, kerala, ananthapuri fm',
         lastcheckok: 1
@@ -1498,7 +1553,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-vbs-hyderabad',
         name: 'AIR Vividh Bharati Hyderabad',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio034/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, hyderabad, hindi, telugu',
         lastcheckok: 1
@@ -1507,7 +1562,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-vbs-bengaluru',
         name: 'AIR Vividh Bharati Bengaluru',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, bengaluru, hindi, kannada',
         lastcheckok: 1
@@ -1516,7 +1571,7 @@ const CUSTOM_AIR_STATIONS = [
         stationuuid: 'custom-air-vbs-chennai',
         name: 'AIR Vividh Bharati Chennai',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio024/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, chennai, hindi, tamil',
         lastcheckok: 1
@@ -1555,7 +1610,7 @@ const CUSTOM_BANGLA_STATIONS = [
         stationuuid: 'custom-air-kolkata-geetanjali',
         name: 'AIR Kolkata Geetanjali',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio055/hlspbaudio05564kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, kolkata, geetanjali, air, all india radio, news, music',
         lastcheckok: 1
@@ -1564,7 +1619,7 @@ const CUSTOM_BANGLA_STATIONS = [
         stationuuid: 'custom-air-fm-gold-kolkata',
         name: 'AIR FM Gold Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
         lastcheckok: 1
@@ -1573,7 +1628,7 @@ const CUSTOM_BANGLA_STATIONS = [
         stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
         name: 'Akashvani FM Rainbow Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment',
         lastcheckok: 1
@@ -1591,7 +1646,7 @@ const CUSTOM_BANGLA_STATIONS = [
         stationuuid: 'custom-air-akashvani-maitree-kolkata',
         name: 'AIR Akashvani Maitree Kolkata',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, maitree, kolkata, air, news, culture',
         lastcheckok: 1
@@ -1600,7 +1655,7 @@ const CUSTOM_BANGLA_STATIONS = [
         stationuuid: 'custom-akashvani-siliguri',
         name: 'Akashvani Siliguri',
         url_resolved: 'https://radio.wavespb.com/live/165856ba98ca031a/165856ba98ca031a.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_229808.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, siliguri, akashvani, regional, news, music',
         lastcheckok: 1
@@ -1745,7 +1800,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-air-rainbow-chennai',
         name: 'AIR FM Rainbow Chennai',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio022/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, chennai, tamil',
         lastcheckok: 1
@@ -1754,7 +1809,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-air-gold-chennai',
         name: 'AIR FM Gold Chennai',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, fm gold, chennai, tamil, classics',
         lastcheckok: 1
@@ -1763,7 +1818,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-akashvani-chennai',
         name: 'Akashvani Chennai',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, chennai, tamil, regional',
         lastcheckok: 1
@@ -1772,7 +1827,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-air-kodai-fm',
         name: 'AIR Kodai FM',
         url_resolved: 'https://radio.wavespb.com/live/eef8fc0421c2cc48/eef8fc0421c2cc48.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airkodaikanal.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, kodaikanal, tamil, fm rainbow',
         lastcheckok: 1
@@ -1781,7 +1836,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-air-tamil-primary',
         name: 'AIR Tamil Primary',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, tamil, chennai, regional',
         lastcheckok: 1
@@ -1790,7 +1845,7 @@ const CUSTOM_TAMIL_STATIONS = [
         stationuuid: 'custom-air-nagercoil-fm',
         name: 'AIR Nagercoil FM',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, nagercoil, tamil, regional, fm',
         lastcheckok: 1
@@ -1800,7 +1855,7 @@ const CUSTOM_TAMIL_STATIONS = [
         name: 'AIR Vividh Bharati Chennai',
         url_resolved: 'https://radio.wavespb.com/live/f893db91dedcb4ab/f893db91dedcb4ab.m3u8',
         fallbackUrls: ['https://air.pc.cdn.bitgravity.com/air/live/pbaudio024/chunklist.m3u8'],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/vividh-bharati.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, chennai, hindi, tamil',
         lastcheckok: 1
@@ -1812,7 +1867,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-air-rainbow-hyderabad',
         name: 'AIR FM Rainbow Hyderabad',
         url_resolved: 'https://radio.wavespb.com/live/3a02c5c035815bb9/3a02c5c035815bb9.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_212042.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, hyderabad, telugu',
         lastcheckok: 1
@@ -1821,7 +1876,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-hyderabad',
         name: 'Akashvani Hyderabad',
         url_resolved: 'https://radio.wavespb.com/live/1c701f7b70df2568/1c701f7b70df2568.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/vividh-bharati.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, hyderabad, telugu, regional',
         lastcheckok: 1
@@ -1830,7 +1885,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-tirupati',
         name: 'Akashvani Tirupati',
         url_resolved: 'https://radio.wavespb.com/live/1119aa26b4e9f653/1119aa26b4e9f653.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airtirupati.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, tirupati, telugu, regional',
         lastcheckok: 1
@@ -1839,7 +1894,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-visakhapatnam',
         name: 'Akashvani Visakhapatnam',
         url_resolved: 'https://radio.wavespb.com/live/8362d532bd498fd0/8362d532bd498fd0.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airvisakhapc.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, visakhapatnam, telugu, regional',
         lastcheckok: 1
@@ -1848,7 +1903,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-air-rainbow-visakhapatnam',
         name: 'AIR FM Rainbow Visakhapatnam',
         url_resolved: 'https://radio.wavespb.com/live/147314c8aedf4389/147314c8aedf4389.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airvisakhafm.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow, visakhapatnam, telugu, entertainment',
         lastcheckok: 1
@@ -1857,7 +1912,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-kothagudem',
         name: 'Akashvani Kothagudem',
         url_resolved: 'https://radio.wavespb.com/live/8416764ec0889597/8416764ec0889597.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_509111.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, kothagudem, telugu, regional',
         lastcheckok: 1
@@ -1866,7 +1921,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-kadapa',
         name: 'Akashvani Kadapa',
         url_resolved: 'https://radio.wavespb.com/live/26ec521ec4f7c684/26ec521ec4f7c684.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/aircuddapah.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, kadapa, telugu, regional',
         lastcheckok: 1
@@ -1875,7 +1930,7 @@ const CUSTOM_TELUGU_STATIONS = [
         stationuuid: 'custom-akashvani-markapur',
         name: 'Akashvani Markapur',
         url_resolved: 'https://radio.wavespb.com/live/b11784e3b37b7620/b11784e3b37b7620.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_789049.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, markapur, telugu, regional',
         lastcheckok: 1
@@ -1885,7 +1940,7 @@ const CUSTOM_TELUGU_STATIONS = [
         name: 'AIR Vividh Bharati Hyderabad',
         url_resolved: 'https://radio.wavespb.com/live/89969ad91f106dde/89969ad91f106dde.m3u8',
         fallbackUrls: ['https://air.pc.cdn.bitgravity.com/air/live/pbaudio034/playlist.m3u8'],
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_444750.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, hyderabad, hindi, telugu',
         lastcheckok: 1
@@ -1907,7 +1962,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         name: 'Akashvani Mumbai (Marathi)',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum05/air053_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/goldmumbai.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, marathi, regional, mumbai',
         lastcheckok: 1
@@ -1917,7 +1972,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         name: 'Akashvani Asmita Mumbai (Marathi)',
         url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum04/air052_Auto.m3u8',
         corsRestricted: true,
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airmumbaiasmita.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, mumbai, asmita, marathi, regional',
         lastcheckok: 1
@@ -1926,7 +1981,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-air-rainbow-bengaluru',
         name: 'AIR FM Rainbow Bengaluru (Kannada)',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, bengaluru, kannada',
         lastcheckok: 1
@@ -1935,7 +1990,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-akashvani-bengaluru',
         name: 'Akashvani Bengaluru (Kannada)',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio030/hlspbaudio030_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, akashvani, bengaluru, kannada, regional',
         lastcheckok: 1
@@ -1944,7 +1999,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-air-amruthavarshini',
         name: 'AIR Amruthavarshini (Classical)',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/raagam.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, amruthavarshini, carnatic, classical, kannada',
         lastcheckok: 1
@@ -1953,7 +2008,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-air-ananthapuri-fm',
         name: 'AIR Ananthapuri FM (Malayalam)',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, ananthapuri fm, kerala, malayalam, regional',
         lastcheckok: 1
@@ -1962,7 +2017,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-air-manjeri-fm',
         name: 'AIR FM Manjeri (Malayalam)',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio029/hlspbaudio029_Auto.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, manjeri, malayalam, kerala, regional',
         lastcheckok: 1
@@ -1971,7 +2026,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
         stationuuid: 'custom-akashvani-pune',
         name: 'Akashvani Pune (Marathi)',
         url_resolved: 'https://radio.wavespb.com/live/39d650ca0476a1fe/39d650ca0476a1fe.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/airpune.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, pune, marathi, regional',
         lastcheckok: 1
@@ -2111,7 +2166,7 @@ const DEFAULT_PLAYLIST = [
         stationuuid: 'custom-vividh-bharati',
         name: 'VIVIDH BHARATI AIR',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/02/vividh-bharati.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'hindi, vividh bharati, air, bollywood, oldies',
         lastcheckok: 1
@@ -2201,7 +2256,7 @@ const DEFAULT_PLAYLIST = [
         stationuuid: 'custom-air-fm-gold-kolkata',
         name: 'AIR FM GOLD KOLKATA',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
         lastcheckok: 1
@@ -2210,7 +2265,7 @@ const DEFAULT_PLAYLIST = [
         stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
         name: 'AKASHVANI FM RAINBOW KOLKATA',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment',
         lastcheckok: 1
@@ -2228,7 +2283,7 @@ const DEFAULT_PLAYLIST = [
         stationuuid: 'custom-air-akashvani-maitree-kolkata',
         name: 'AIR AKASHVANI MAITREE KOLKATA',
         url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/All_India_Radio_logo.svg/512px-All_India_Radio_logo.svg.png',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, maitree, kolkata, air, news, culture',
         lastcheckok: 1
@@ -2237,7 +2292,7 @@ const DEFAULT_PLAYLIST = [
         stationuuid: 'custom-akashvani-siliguri',
         name: 'AKASHVANI SILIGURI',
         url_resolved: 'https://radio.wavespb.com/live/165856ba98ca031a/165856ba98ca031a.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/RADIO_229808.jpg',
+        favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'bangla, siliguri, akashvani, regional, news, music',
         lastcheckok: 1
@@ -2327,7 +2382,13 @@ function repairPlaylistLogos(playlist) {
 
         let updated = station;
         const currentFav = station.favicon || '';
-        if (isBrokenCustomLogoUrl(currentFav)) {
+        const brandLogo = getStationBrandLogo(station.name);
+        if (brandLogo) {
+            if (currentFav !== brandLogo) {
+                updated = { ...updated, favicon: brandLogo };
+                changed = true;
+            }
+        } else if (isBrokenCustomLogoUrl(currentFav)) {
             const nextFav = (match && !isBrokenCustomLogoUrl(match.favicon)) ? match.favicon : '';
             if (nextFav !== currentFav) {
                 updated = { ...updated, favicon: nextFav };
@@ -2445,6 +2506,24 @@ function initAudioEngine() {
         if (!AudioContextClass) return;
 
         audioCtx = new AudioContextClass();
+        lastAudioCtxState = audioCtx.state || '';
+        audioCtx.addEventListener('statechange', () => {
+            const prevState = lastAudioCtxState;
+            const nextState = audioCtx ? audioCtx.state : '';
+            lastAudioCtxState = nextState;
+
+            if (nextState === 'interrupted') {
+                if (isRadioDesiredOn) {
+                    pauseForExternalMedia();
+                }
+            } else if (prevState === 'interrupted' && nextState !== 'interrupted') {
+                if (isRadioDesiredOn && isPausedByExternalMedia) {
+                    resumeRadioAfterExternalMedia('audiocontext-resumed');
+                }
+            } else if (nextState === 'suspended' && isRadioDesiredOn && !isPausedByExternalMedia && audioPlayer && !audioPlayer.paused) {
+                audioCtx.resume().catch(() => {});
+            }
+        });
 
         // 1. Media Element Source Node
         sourceNode = audioCtx.createMediaElementSource(audioPlayer);
@@ -2518,14 +2597,17 @@ function initAudioEngine() {
 
 let userHasInteracted = false;
 function markUserInteraction() {
-    if (!userHasInteracted) {
-        userHasInteracted = true;
-        ensureAudioContextResumed();
-        applyAudioFXSettings();
+    userHasInteracted = true;
+    ensureAudioContextResumed();
+    applyAudioFXSettings();
+    if (audioCtx && audioCtx.state === 'running') {
+        ['click', 'touchend', 'keydown'].forEach(evt => {
+            document.removeEventListener(evt, markUserInteraction, true);
+        });
     }
 }
-['click', 'touchstart', 'keydown'].forEach(evt => {
-    document.addEventListener(evt, markUserInteraction, { capture: true, once: true });
+['click', 'touchend', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, markUserInteraction, { capture: true });
 });
 
 function ensureAudioContextResumed() {
@@ -2583,6 +2665,17 @@ let hlsInstance = null;
 let activePlaybackToken = 0;
 let activeStreamFallbackHandler = null;
 let suppressPauseStatus = false;
+let isRadioDesiredOn = false;
+let isPausedByExternalMedia = false;
+let externalPauseTimestamp = 0;
+let isExplicitMediaSessionPause = false;
+let isSwitchingStation = false;
+let isResumingFromInterruption = false;
+let lastAudioCtxState = '';
+let resumeInterruptionDebounceTimer = null;
+let lastAutoResumeAttemptTs = 0;
+const activeExternalInPageMedia = new Set();
+let backgroundListenersInitialized = false;
 const keepAliveAudio = document.getElementById('keep-alive-audio');
 const stationsGrid = document.getElementById('stations-grid');
 const searchInput = document.getElementById('station-search');
@@ -2934,6 +3027,7 @@ function init() {
     updateVolume(30);
     loadFontSize();
     setupStatusObserver();
+    setupBackgroundAndAudioFocusListeners();
     updateLandscapeLayout();
 }
 
@@ -3306,23 +3400,25 @@ function setupEventListeners() {
     audioPlayer.onplay = () => {
         ensureAudioContextResumed();
         applyAudioFXSettings();
-        playPauseBtn.innerHTML = '<i data-lucide="pause" id="play-icon"></i>';
-        lucide.createIcons();
-        playerStatus.textContent = 'Playing';
-        if (nowPlayingCard) nowPlayingCard.classList.add('playing');
-        requestWakeLock();
-        if (keepAliveAudio) keepAliveAudio.play().catch(e => console.log(e));
+        isRadioDesiredOn = true;
+        isPausedByExternalMedia = false;
+        externalPauseTimestamp = 0;
+        isExplicitMediaSessionPause = false;
+        applyRadioPlayingUI();
     };
 
     audioPlayer.onplaying = () => {
         consecutiveErrors = 0;
         activeStreamFallbackHandler = null;
+        isSwitchingStation = false;
+        isRadioDesiredOn = true;
+        isPausedByExternalMedia = false;
+        externalPauseTimestamp = 0;
         if (playCheckTimeout) {
             clearTimeout(playCheckTimeout);
             playCheckTimeout = null;
         }
-        if (nowPlayingCard) nowPlayingCard.classList.add('playing');
-        playerStatus.textContent = 'Playing';
+        applyRadioPlayingUI();
     };
 
     audioPlayer.onpause = () => {
@@ -3334,18 +3430,32 @@ function setupEventListeners() {
             suppressPauseStatus = false;
             return;
         }
-        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-        lucide.createIcons();
-        playerStatus.textContent = 'Paused';
-        if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-        releaseWakeLock();
-        if (keepAliveAudio) keepAliveAudio.pause();
+        if (isExplicitMediaSessionPause) {
+            isExplicitMediaSessionPause = false;
+            isRadioDesiredOn = false;
+            isPausedByExternalMedia = false;
+            externalPauseTimestamp = 0;
+            applyRadioPausedUI('Paused', true);
+            return;
+        }
+        if (isSwitchingStation) {
+            return;
+        }
+        const hasLoadedStream = !!(audioPlayer.currentSrc || audioPlayer.src || hlsInstance);
+        if (isRadioDesiredOn && hasLoadedStream && !audioPlayer.error && !audioPlayer.ended) {
+            enterExternalMediaPauseState(false);
+            return;
+        }
+        applyRadioPausedUI('Paused');
     };
 
     audioPlayer.onerror = () => {
         if (playCheckTimeout) {
             clearTimeout(playCheckTimeout);
             playCheckTimeout = null;
+        }
+        if (!isRadioDesiredOn || isPausedByExternalMedia) {
+            return;
         }
         if (typeof activeStreamFallbackHandler === 'function') {
             const fallbackFn = activeStreamFallbackHandler;
@@ -3355,10 +3465,14 @@ function setupEventListeners() {
         consecutiveErrors++;
         if (consecutiveErrors < 8) {
             playerStatus.textContent = 'Stream Error - Auto reconnecting...';
-            setTimeout(() => playNext(), 1500);
+            setTimeout(() => {
+                if (isRadioDesiredOn && !isPausedByExternalMedia) {
+                    playNext();
+                }
+            }, 1500);
         } else {
-            playerStatus.textContent = 'Playback Error';
-            if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
+            clearRadioPlaybackDesiredState();
+            applyRadioPausedUI('Playback Error');
             consecutiveErrors = 0;
         }
     };
@@ -3380,7 +3494,12 @@ function normalizeLogoLookupUrl(url) {
 
 function addCandidateLogoUrl(list, rawUrl) {
     const clean = sanitizeUrl(rawUrl);
-    if (!clean || !/^https?:\/\//i.test(clean) || isDefaultLogo(clean)) {
+    if (!clean || isDefaultLogo(clean)) {
+        return;
+    }
+    const isHttp = /^https?:\/\//i.test(clean);
+    const isSafeRelative = !/^[a-z]+:/i.test(clean);
+    if (!isHttp && !isSafeRelative) {
         return;
     }
     const pushUnique = (u) => {
@@ -3428,6 +3547,14 @@ function enrichStationsWithOriginalLogos(stations) {
     let updatedAny = false;
     stations.forEach(station => {
         if (!station) return;
+        const brandLogo = getStationBrandLogo(station.name);
+        if (brandLogo) {
+            if (station.favicon !== brandLogo) {
+                station.favicon = brandLogo;
+                updatedAny = true;
+            }
+            return;
+        }
         const uKey = normalizeLogoLookupUrl(station.url_resolved || station.url);
         const nKey = normalizeLogoLookupName(station.name);
         const match = (uKey && apiLogoByUrl.get(uKey)) || (nKey && apiLogoByName.get(nKey));
@@ -3449,6 +3576,10 @@ function enrichStationsWithOriginalLogos(stations) {
 function getOriginalLogoCandidates(station) {
     const candidates = [];
     if (!station) return candidates;
+    const brandLogo = getStationBrandLogo(station.name);
+    if (brandLogo) {
+        return [brandLogo];
+    }
 
     const uKey = normalizeLogoLookupUrl(station.url_resolved || station.url);
     const nKey = normalizeLogoLookupName(station.name);
@@ -3566,35 +3697,469 @@ function applyOriginalStationLogo(imgElement, stationObj = null) {
 }
 
 
+function setMediaSessionPlaybackState(state) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+        navigator.mediaSession.playbackState = state;
+    } catch (e) {}
+}
+
+function getResolvedMediaSessionArtworkUrl(station) {
+    const brandLogo = getStationBrandLogo(station?.name || '');
+    const candidate = brandLogo || sanitizeUrl(station?.favicon || '') || DEFAULT_STATION_LOGO;
+    try {
+        return new URL(candidate, window.location.href).href;
+    } catch (e) {
+        return DEFAULT_STATION_LOGO;
+    }
+}
+
+function getArtworkMimeType(url) {
+    const cleanUrl = String(url || '').split('?')[0].toLowerCase();
+    if (cleanUrl.endsWith('.png')) return 'image/png';
+    if (cleanUrl.endsWith('.webp')) return 'image/webp';
+    if (cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')) return 'image/jpeg';
+    return undefined;
+}
+
+function updateMediaSessionMetadata(station) {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata !== 'function' || !station) return;
+    try {
+        const artworkUrl = getResolvedMediaSessionArtworkUrl(station);
+        const artworkType = getArtworkMimeType(artworkUrl);
+        const subtitle = [station.country || 'India', station.tags ? station.tags.split(',')[0].trim() : 'FM Radio']
+            .filter(Boolean)
+            .join(' • ');
+        const artworkList = artworkUrl ? ['96x96', '128x128', '192x192', '256x256', '512x512'].map(sizes => {
+            const entry = { src: artworkUrl, sizes };
+            if (artworkType) entry.type = artworkType;
+            return entry;
+        }) : [];
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: station.name || 'FM Radio',
+            artist: subtitle || 'Live FM Radio',
+            album: 'RKD FM Live Radio',
+            artwork: artworkList
+        });
+        if (typeof navigator.mediaSession.setPositionState === 'function') {
+            try {
+                navigator.mediaSession.setPositionState();
+            } catch (e) {}
+        }
+    } catch (e) {}
+}
+
+function applyRadioPlayingUI() {
+    if (playPauseBtn) {
+        playPauseBtn.innerHTML = '<i data-lucide="pause" id="play-icon"></i>';
+        if (window.lucide) lucide.createIcons();
+    }
+    if (playerStatus) playerStatus.textContent = 'Playing';
+    if (nowPlayingCard) nowPlayingCard.classList.add('playing');
+    requestWakeLock();
+    if (keepAliveAudio) keepAliveAudio.play().catch(() => {});
+    setMediaSessionPlaybackState('playing');
+}
+
+function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls = false) {
+    if (playPauseBtn) {
+        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
+        if (window.lucide) lucide.createIcons();
+    }
+    if (playerStatus && statusText) playerStatus.textContent = statusText;
+    if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
+    releaseWakeLock();
+    if (keepAliveAudio) keepAliveAudio.pause();
+    setMediaSessionPlaybackState((isRadioDesiredOn || preserveMediaSessionControls) ? 'paused' : 'none');
+}
+
+function clearRadioPlaybackDesiredState() {
+    isRadioDesiredOn = false;
+    isPausedByExternalMedia = false;
+    externalPauseTimestamp = 0;
+    isSwitchingStation = false;
+    isResumingFromInterruption = false;
+    if (resumeInterruptionDebounceTimer) {
+        clearTimeout(resumeInterruptionDebounceTimer);
+        resumeInterruptionDebounceTimer = null;
+    }
+    setMediaSessionPlaybackState('none');
+}
+
+function handleStreamPlayNotAllowed(options = null) {
+    if (playCheckTimeout) {
+        clearTimeout(playCheckTimeout);
+        playCheckTimeout = null;
+    }
+    isSwitchingStation = false;
+    if (!options || !options.isResumeRefresh) {
+        isRadioDesiredOn = false;
+        isPausedByExternalMedia = false;
+        externalPauseTimestamp = 0;
+    } else {
+        isPausedByExternalMedia = true;
+    }
+    applyRadioPausedUI('Tap to Play', Boolean(isRadioDesiredOn));
+    attachUserInteractionAutoResume();
+}
+
+function getResumeStationTarget() {
+    const activeList = currentSource === 'playlist' ? currentPlaylist : currentStations;
+    if (activeList && activeList.length > 0 && currentStationIndex >= 0 && currentStationIndex < activeList.length) {
+        return { index: currentStationIndex, source: currentSource };
+    }
+    if (currentStations && currentStations.length > 0) {
+        return { index: 0, source: 'search' };
+    }
+    if (currentPlaylist && currentPlaylist.length > 0) {
+        return { index: 0, source: 'playlist' };
+    }
+    return null;
+}
+
+function hasOtherActiveInPageMedia() {
+    for (const el of Array.from(activeExternalInPageMedia)) {
+        if (!el || !el.isConnected || el.paused || el.ended) {
+            activeExternalInPageMedia.delete(el);
+        }
+    }
+    if (activeExternalInPageMedia.size > 0) return true;
+    const mediaEls = document.querySelectorAll('audio, video');
+    for (const el of mediaEls) {
+        if (el !== audioPlayer && el !== keepAliveAudio && !el.paused && !el.ended) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function enterExternalMediaPauseState(pauseMediaElement = true) {
+    if (!isRadioDesiredOn) return false;
+    if (playCheckTimeout) {
+        clearTimeout(playCheckTimeout);
+        playCheckTimeout = null;
+    }
+    isPausedByExternalMedia = true;
+    if (!externalPauseTimestamp) externalPauseTimestamp = Date.now();
+    if (keepAliveAudio && !keepAliveAudio.paused) {
+        keepAliveAudio.pause();
+    }
+    if (hlsInstance && typeof hlsInstance.stopLoad === 'function') {
+        try {
+            hlsInstance.stopLoad();
+        } catch (e) {}
+    }
+    if (pauseMediaElement && audioPlayer && !audioPlayer.paused) {
+        suppressPauseStatus = true;
+        setTimeout(() => { suppressPauseStatus = false; }, 150);
+        audioPlayer.pause();
+    }
+    applyRadioPausedUI('Paused');
+    return true;
+}
+
+function pauseForExternalMedia() {
+    return enterExternalMediaPauseState(true);
+}
+
+async function resumeRadioAfterExternalMedia(reason = 'external-ended', resumeOpts = {}) {
+    if (!isRadioDesiredOn || !isPausedByExternalMedia || isResumingFromInterruption) return false;
+    if (hasOtherActiveInPageMedia()) return false;
+    if (audioCtx && audioCtx.state === 'interrupted') return false;
+
+    const now = Date.now();
+    if (!resumeOpts.bypassCooldown && (now - lastAutoResumeAttemptTs) < 450) {
+        return false;
+    }
+    lastAutoResumeAttemptTs = now;
+    isResumingFromInterruption = true;
+    const pauseDurationMs = externalPauseTimestamp ? (now - externalPauseTimestamp) : 999999;
+
+    try {
+        // Call resume() synchronously in foreground/interruption turn before any awaits (vital for Mobile Safari/Chrome)
+        initAudioEngine();
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+        applyAudioFXSettings();
+
+        const hasActiveSrc = Boolean(audioPlayer && (audioPlayer.currentSrc || audioPlayer.src));
+        const canReuseUnlockedHls = Boolean(hlsInstance && pauseDurationMs <= 30000 && hasActiveSrc);
+        const canReuseUnlockedDirect = Boolean(!hlsInstance && pauseDurationMs <= 8000 && hasActiveSrc && audioPlayer.readyState >= 1);
+
+        if (canReuseUnlockedHls || canReuseUnlockedDirect) {
+            isPausedByExternalMedia = false;
+            externalPauseTimestamp = 0;
+            try {
+                if (canReuseUnlockedHls && typeof hlsInstance.startLoad === 'function') {
+                    hlsInstance.startLoad(-1);
+                }
+                await audioPlayer.play();
+                applyRadioPlayingUI();
+                return true;
+            } catch (err) {
+                if (err && err.name === 'NotAllowedError') {
+                    isPausedByExternalMedia = true;
+                    applyRadioPausedUI('Tap to Play', true);
+                    attachUserInteractionAutoResume();
+                    return false;
+                }
+            }
+        }
+
+        const target = getResumeStationTarget();
+        if (!target) {
+            isPausedByExternalMedia = false;
+            externalPauseTimestamp = 0;
+            return false;
+        }
+
+        isPausedByExternalMedia = false;
+        externalPauseTimestamp = 0;
+        playStation(target.index, target.source, null, { isResumeRefresh: true });
+        return true;
+    } finally {
+        isResumingFromInterruption = false;
+    }
+}
+
+function scheduleResumeRadioAfterExternalMedia(reason = 'external-ended', delayMs = 140) {
+    if (!isRadioDesiredOn || !isPausedByExternalMedia) return;
+    if (resumeInterruptionDebounceTimer) {
+        clearTimeout(resumeInterruptionDebounceTimer);
+        resumeInterruptionDebounceTimer = null;
+    }
+    if (delayMs <= 0) {
+        resumeRadioAfterExternalMedia(reason);
+        return;
+    }
+    resumeInterruptionDebounceTimer = setTimeout(() => {
+        resumeInterruptionDebounceTimer = null;
+        resumeRadioAfterExternalMedia(reason);
+    }, delayMs);
+}
+
+function setupBackgroundAndAudioFocusListeners() {
+    if (backgroundListenersInitialized) return;
+    backgroundListenersInitialized = true;
+
+    // Declare continuous media playback session on iOS/WebKit browsers so background, screen-off, and folder/image switching keep playing
+    if ('audioSession' in navigator) {
+        try {
+            navigator.audioSession.type = 'playback';
+        } catch (e) {}
+    }
+
+    if ('mediaSession' in navigator) {
+        const safeSetActionHandler = (action, handler) => {
+            try {
+                navigator.mediaSession.setActionHandler(action, handler);
+            } catch (e) {}
+        };
+        safeSetActionHandler('play', () => {
+            ensureAudioContextResumed();
+            if (isRadioDesiredOn && isPausedByExternalMedia) {
+                resumeRadioAfterExternalMedia('mediasession-play', { bypassCooldown: true });
+                return;
+            }
+            if (audioPlayer && audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
+                isRadioDesiredOn = true;
+                isPausedByExternalMedia = false;
+                if (hlsInstance && typeof hlsInstance.startLoad === 'function') {
+                    try { hlsInstance.startLoad(-1); } catch (e) {}
+                }
+                audioPlayer.play().then(() => {
+                    applyRadioPlayingUI();
+                }).catch(() => {
+                    const target = getResumeStationTarget();
+                    if (target) playStation(target.index, target.source);
+                });
+                return;
+            }
+            const target = getResumeStationTarget();
+            if (target) {
+                playStation(target.index, target.source);
+            }
+        });
+        safeSetActionHandler('pause', () => {
+            // Preserve station & paused MediaSession notification so mobile lock screen Play button remains usable
+            isExplicitMediaSessionPause = true;
+            isRadioDesiredOn = false;
+            isPausedByExternalMedia = false;
+            externalPauseTimestamp = 0;
+            if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
+            if (audioPlayer && !audioPlayer.paused) {
+                audioPlayer.pause();
+            } else {
+                isExplicitMediaSessionPause = false;
+                applyRadioPausedUI('Paused', true);
+            }
+            setTimeout(() => { isExplicitMediaSessionPause = false; }, 160);
+        });
+        safeSetActionHandler('stop', () => {
+            isExplicitMediaSessionPause = true;
+            try {
+                stopRadioStream();
+            } finally {
+                setTimeout(() => { isExplicitMediaSessionPause = false; }, 160);
+            }
+        });
+        safeSetActionHandler('previoustrack', () => stepStation(-1));
+        safeSetActionHandler('nexttrack', () => stepStation(1));
+    }
+
+    // Do NOT pause on visibilitychange:hidden, window:blur, or pagehide so opening mobile folders, gallery images, or switching apps keeps FM playing.
+    // On returning to foreground (or Chromium Android Page Lifecycle 'resume'), keep AudioContext & wake lock active or auto-resume after external media.
+    const handleForegroundReturn = (sourceEvt) => {
+        if (document.visibilityState && document.visibilityState !== 'visible') return;
+        if (!isRadioDesiredOn) return;
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+
+        if (isPausedByExternalMedia || (audioPlayer && audioPlayer.paused && !isSwitchingStation && !audioPlayer.error && !hasOtherActiveInPageMedia())) {
+            isPausedByExternalMedia = true;
+            resumeRadioAfterExternalMedia(sourceEvt);
+            return;
+        }
+
+        if (audioPlayer && !audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
+            ensureAudioContextResumed();
+            applyAudioFXSettings();
+            requestWakeLock();
+            setMediaSessionPlaybackState('playing');
+        }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            handleForegroundReturn('visibilitychange');
+        }
+    });
+    document.addEventListener('resume', () => handleForegroundReturn('page-resume'));
+    window.addEventListener('focus', () => handleForegroundReturn('window-focus'));
+    window.addEventListener('pageshow', () => handleForegroundReturn('pageshow'));
+
+    // Coordinate with any other in-page <audio> or <video> elements (using capture because media events do not bubble)
+    document.addEventListener('play', (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLMediaElement)) return;
+        if (target === audioPlayer || target === keepAliveAudio) return;
+
+        activeExternalInPageMedia.add(target);
+        if (isRadioDesiredOn) {
+            pauseForExternalMedia();
+        }
+    }, true);
+
+    const handleExternalInPageMediaStop = (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLMediaElement)) return;
+        if (target === audioPlayer || target === keepAliveAudio) return;
+
+        const wasTracked = activeExternalInPageMedia.has(target);
+        if ((e.type === 'emptied' || e.type === 'abort') && !wasTracked) return;
+        activeExternalInPageMedia.delete(target);
+
+        if (isRadioDesiredOn && isPausedByExternalMedia && !hasOtherActiveInPageMedia()) {
+            scheduleResumeRadioAfterExternalMedia(`in-page-${e.type}`, 100);
+        }
+    };
+    document.addEventListener('pause', handleExternalInPageMediaStop, true);
+    document.addEventListener('ended', handleExternalInPageMediaStop, true);
+    document.addEventListener('emptied', handleExternalInPageMediaStop, true);
+    document.addEventListener('abort', handleExternalInPageMediaStop, true);
+
+    // Optional DOM event listeners for mobile Android WebView / Capacitor / Cordova wrappers
+    window.addEventListener('externalmediapause', () => window.handleExternalMediaEvent('pause'));
+    window.addEventListener('externalmediaresume', () => window.handleExternalMediaEvent('resume'));
+    window.addEventListener('audiofocuschange', (e) => {
+        if (e && e.detail !== undefined) {
+            window.handleAudioFocusChange(e.detail);
+        }
+    });
+}
+
+// Optional hooks for native Android/Desktop WebView wrappers to forward OS AudioFocus / external player state
+window.handleExternalMediaEvent = function(action) {
+    const normalized = String(action || '').trim().toLowerCase();
+    if (normalized === 'pause' || normalized === 'start' || normalized === 'playing' || normalized === 'interrupted' || normalized === 'loss' || normalized === 'loss_transient') {
+        return isRadioDesiredOn ? pauseForExternalMedia() : false;
+    }
+    if (normalized === 'resume' || normalized === 'stop' || normalized === 'ended' || normalized === 'exit' || normalized === 'gain') {
+        if (isRadioDesiredOn && isPausedByExternalMedia) {
+            resumeRadioAfterExternalMedia(`bridge-${normalized}`, { bypassCooldown: true });
+            return true;
+        }
+        return false;
+    }
+    return false;
+};
+
+window.handleAudioFocusChange = function(focusChange) {
+    if (focusChange === -1 || focusChange === -2) {
+        return window.handleExternalMediaEvent('loss');
+    }
+    if (focusChange === -3) {
+        if (isRadioDesiredOn && masterGainNode && audioCtx) {
+            masterGainNode.gain.setTargetAtTime(Math.min(0.15, (currentVolumeLevel / 100) * 0.35), audioCtx.currentTime, 0.05);
+        }
+        return true;
+    }
+    if (focusChange === 1) {
+        applyAudioFXSettings();
+        return window.handleExternalMediaEvent('gain');
+    }
+    return window.handleExternalMediaEvent(focusChange);
+};
+
 let userInteractionListenerActive = false;
 function attachUserInteractionAutoResume() {
     if (userInteractionListenerActive) return;
     userInteractionListenerActive = true;
 
-    const resumeOnGesture = () => {
+    const cleanup = () => {
         document.removeEventListener('click', resumeOnGesture);
+        document.removeEventListener('touchend', resumeOnGesture);
         document.removeEventListener('keydown', resumeOnGesture);
-        document.removeEventListener('touchstart', resumeOnGesture);
         userInteractionListenerActive = false;
+    };
 
-        if (audioPlayer.paused && audioPlayer.src) {
+    const resumeOnGesture = (e) => {
+        // Skip if user already tapped an explicit player/station control directly
+        if (e && e.target && e.target.closest && e.target.closest('.station-item, .playlist-item, #play-pause-btn, #prev-btn, #next-btn')) {
+            cleanup();
+            return;
+        }
+        cleanup();
+
+        if (isRadioDesiredOn && isPausedByExternalMedia) {
+            ensureAudioContextResumed();
+            resumeRadioAfterExternalMedia('user-gesture', { bypassCooldown: true });
+            return;
+        }
+
+        if (audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
             ensureAudioContextResumed();
             audioPlayer.play().then(() => {
-                if (nowPlayingCard) nowPlayingCard.classList.add('playing');
-                if (playPauseBtn) {
-                    playPauseBtn.innerHTML = '<i data-lucide="pause" id="play-icon"></i>';
-                    if (window.lucide) lucide.createIcons();
-                }
-                if (playerStatus) playerStatus.textContent = 'Playing';
+                isRadioDesiredOn = true;
+                isPausedByExternalMedia = false;
+                externalPauseTimestamp = 0;
+                isSwitchingStation = false;
+                applyRadioPlayingUI();
             }).catch(err => {
                 console.warn('Playback error on user gesture:', err);
+                if (err && err.name === 'NotAllowedError') {
+                    attachUserInteractionAutoResume();
+                }
             });
         }
     };
 
     document.addEventListener('click', resumeOnGesture, { once: true });
+    document.addEventListener('touchend', resumeOnGesture, { once: true });
     document.addEventListener('keydown', resumeOnGesture, { once: true });
-    document.addEventListener('touchstart', resumeOnGesture, { once: true });
 }
 
 // Fetch Stations
@@ -3605,7 +4170,7 @@ const TOP_INDIA_FEATURED_STATIONS = [
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, kanpur, hindi, entertainment',
         lastcheckok: 1
@@ -3614,7 +4179,7 @@ const TOP_INDIA_FEATURED_STATIONS = [
         stationuuid: 'custom-air-rainbow-lucknow',
         name: 'AIR FM Rainbow Lucknow',
         url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'https://dt89je83l7epy.cloudfront.net/images/fm-rainbow.jpg',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, lucknow, hindi, entertainment',
         lastcheckok: 1
@@ -3626,6 +4191,19 @@ const TOP_INDIA_FEATURED_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
         country: 'India',
         tags: 'hindi, mirchi, lucknow, bollywood',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -3713,7 +4291,7 @@ const TOP_INDIA_FEATURED_STATIONS = [
         stationuuid: 'custom-vividh-bharati',
         name: 'VIVIDH BHARATI AIR',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/02/vividh-bharati.jpg',
+        favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'hindi, vividh bharati, air, bollywood, oldies',
         lastcheckok: 1
@@ -4443,6 +5021,7 @@ function getStationStreamCandidates(station) {
 }
 
 function resetMediaElementForErrorState(statusText) {
+    clearRadioPlaybackDesiredState();
     if (playCheckTimeout) {
         clearTimeout(playCheckTimeout);
         playCheckTimeout = null;
@@ -4474,10 +5053,23 @@ function resetMediaElementForErrorState(statusText) {
 // Playback Engine - Instant Super Fast Radio Playback
 function playStation(index, source = 'search', element = null, options = {}) {
     ensureAudioContextResumed();
-    currentSource = source;
     const list = source === 'search' ? currentStations : currentPlaylist;
     const station = list[index];
     if (!station) return;
+
+    currentSource = source;
+    const shouldMarkDesiredOn = Boolean(userHasInteracted || (options && options.isResumeRefresh));
+    if (shouldMarkDesiredOn) {
+        isRadioDesiredOn = true;
+    }
+    isPausedByExternalMedia = false;
+    externalPauseTimestamp = 0;
+    isExplicitMediaSessionPause = false;
+    isSwitchingStation = true;
+    if (resumeInterruptionDebounceTimer) {
+        clearTimeout(resumeInterruptionDebounceTimer);
+        resumeInterruptionDebounceTimer = null;
+    }
 
     currentStationIndex = index;
     updatePlayerUI(station);
@@ -4599,23 +5191,14 @@ function playStation(index, source = 'search', element = null, options = {}) {
                     if (attemptToken !== activePlaybackToken) return;
                     console.warn('Autoplay error:', e);
                     if (e && e.name === 'NotAllowedError') {
-                        if (playCheckTimeout) {
-                            clearTimeout(playCheckTimeout);
-                            playCheckTimeout = null;
-                        }
-                        if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-                        if (playPauseBtn) {
-                            playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-                            if (window.lucide) lucide.createIcons();
-                        }
-                        if (playerStatus) playerStatus.textContent = 'Tap to Play';
-                        attachUserInteractionAutoResume();
+                        handleStreamPlayNotAllowed(options);
                     }
                 });
             });
             hlsInstance.on(Hls.Events.ERROR, (event, data) => {
                 if (attemptToken !== activePlaybackToken || handledFatal) return;
                 if (!data || !data.fatal) return;
+                if (!isRadioDesiredOn || isPausedByExternalMedia) return;
 
                 switch (data.type) {
                     case Hls.ErrorTypes.NETWORK_ERROR: {
@@ -4652,17 +5235,7 @@ function playStation(index, source = 'search', element = null, options = {}) {
                 if (attemptToken !== activePlaybackToken) return;
                 console.warn('Autoplay blocked:', e);
                 if (e && e.name === 'NotAllowedError') {
-                    if (playCheckTimeout) {
-                        clearTimeout(playCheckTimeout);
-                        playCheckTimeout = null;
-                    }
-                    if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-                    if (playPauseBtn) {
-                        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-                        if (window.lucide) lucide.createIcons();
-                    }
-                    if (playerStatus) playerStatus.textContent = 'Tap to Play';
-                    attachUserInteractionAutoResume();
+                    handleStreamPlayNotAllowed(options);
                 } else if (e && e.name !== 'AbortError') {
                     if (playerStatus) playerStatus.textContent = 'Click Play to Listen';
                 }
@@ -4754,10 +5327,12 @@ function updatePlayerUI(station) {
     }
     updateQueueInfo();
     highlightActiveStation();
+    updateMediaSessionMetadata(station);
     lucide.createIcons();
 }
 
 function stopRadioStream() {
+    clearRadioPlaybackDesiredState();
     activePlaybackToken++;
     activeStreamFallbackHandler = null;
     if (playCheckTimeout) {
@@ -5208,6 +5783,7 @@ function setSleepTimer(minutes) {
 
 // Wake Lock
 async function requestWakeLock() {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
     try {
         if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
     } catch (e) { console.log(e); }
@@ -5397,6 +5973,7 @@ function setupStationAudioAura() {
 
     function animateAura() {
         requestAnimationFrame(animateAura);
+        if (document.hidden) return;
 
         const isLight = document.body.getAttribute('data-theme') === 'light';
         if (isLight) {

@@ -3,7 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RKD FM">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo.png">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src * blob: data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
     <title>RKD FM | Next-Gen Internet Radio Discovery</title>
@@ -512,9 +519,9 @@
         </footer>
 
         <!-- Hidden Audio Element -->
-        <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous"></audio>
+        <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
         <!-- Keep-Alive Audio for Background Playback -->
-        <audio id="keep-alive-audio" loop preload="auto"
+        <audio id="keep-alive-audio" loop preload="auto" playsinline webkit-playsinline
             src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
     </div>
 
