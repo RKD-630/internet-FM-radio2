@@ -157,15 +157,6 @@ const CUSTOM_SINGER_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-retro-bollywood-70s',
-        name: 'Retro Bollywood 70s Special',
-        url_resolved: 'https://stream.zeno.fm/v2zfmxef798uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'singer, 70s, retro, bollywood, classic, oldies',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-kumar-sanu-radio',
         name: 'Kumar Sanu Radio',
         url_resolved: 'https://stream.zeno.fm/shxt7qxapy8uv',
@@ -181,15 +172,6 @@ const CUSTOM_SINGER_STATIONS = [
         favicon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ66MM3RZ5xdPsuBvPado92t7nUnihr81Pnu9AbonIGDg&s',
         country: 'India',
         tags: 'singer, mohammed aziz, mohanned aziz, aziz, 80s, 90s, hindi, classics, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-sad-songs',
-        name: 'Bollywood Sad Songs',
-        url_resolved: 'https://stream.zeno.fm/yvqymrxdxi7vv',
-        favicon: 'https://indiaradio.in/images/stations/1782725236_bollywood-sad-songs-live-radio.webp',
-        country: 'India',
-        tags: 'singer, bollywood, sad songs, hindi, melodies, emotional',
         lastcheckok: 1
     },
     {
@@ -1128,16 +1110,6 @@ const CUSTOM_NEWS_STATIONS = [
         country: 'India',
         tags: 'news, air, delhi, fm gold',
         lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-news-247',
-        name: 'AIR News 24/7',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi01/air001_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'news, news on air, air, 24/7, live news',
-        lastcheckok: 1
     }
 ];
 
@@ -1187,26 +1159,6 @@ const CUSTOM_AIR_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-air-news-247',
-        name: 'AIR News 24/7',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi01/air001_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, news on air, 24/7, live news, national',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-delhi-indraprastha',
-        name: 'AIR DELHI INDRAPRASTHA',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi06/air006_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, delhi, indraprastha, hindi',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-air-vividh-bharati',
         name: 'AIR Vividh Bharati',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
@@ -1247,36 +1199,6 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, mumbai, marathi, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-gold-mumbai',
-        name: 'AIR FM Gold Mumbai',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum01/air049_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, fm gold, mumbai, classics, hindi, marathi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-mumbai',
-        name: 'Akashvani Mumbai',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum05/air053_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, mumbai, marathi, hindi, asmita',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-asmita-mumbai',
-        name: 'Akashvani Asmita Mumbai',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum04/air052_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, mumbai, asmita, marathi, regional',
         lastcheckok: 1
     },
     {
@@ -1958,26 +1880,6 @@ const CUSTOM_TELUGU_STATIONS = [
 
 const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     {
-        stationuuid: 'custom-akashvani-mumbai',
-        name: 'Akashvani Mumbai (Marathi)',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum05/air053_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, marathi, regional, mumbai',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-asmita-mumbai',
-        name: 'Akashvani Asmita Mumbai (Marathi)',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum04/air052_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, mumbai, asmita, marathi, regional',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-air-rainbow-bengaluru',
         name: 'AIR FM Rainbow Bengaluru (Kannada)',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8',
@@ -2489,8 +2391,20 @@ function isPermanentlyExcludedStation(station) {
     if (!station) return true;
     const name = (station.name || '').toLowerCase();
     const tags = (station.tags || '').toLowerCase();
+    const uuid = (station.stationuuid || '').toLowerCase();
     if (name.includes('jesus') || tags.includes('jesus')) return true;
     if (name.includes('dd news') || name.includes('dd national')) return true;
+    if (uuid === 'custom-air-news-247' || /air\s*news\s*24\s*[/x]?\s*7/i.test(name)) return true;
+    if (
+        uuid === 'custom-air-delhi-indraprastha'
+        || uuid === 'custom-air-gold-mumbai'
+        || uuid === 'custom-akashvani-mumbai'
+        || uuid === 'custom-akashvani-asmita-mumbai'
+        || /indraprasth/i.test(name)
+        || /fm\s*gold\s*mumbai/i.test(name)
+        || /asmita\s*mumbai/i.test(name)
+        || /akash\s*[vw]ani\s*mumbai/i.test(name)
+    ) return true;
     return false;
 }
 
@@ -2790,15 +2704,32 @@ const listViewBtn = document.getElementById('list-view-btn');
 // Hero Volume Drag Overlay DOM Elements & State
 const heroVolOverlay = document.getElementById('hero-volume-overlay');
 const heroVolText = document.getElementById('hero-volume-text');
+const heroVolLabel = document.getElementById('hero-volume-label');
+const appMuteIndicator = document.getElementById('app-mute-indicator');
 
 let isDraggingHeroVol = false;
 let volDragStartX = 0;
 let volDragStartValue = 30;
 let volHudTimeout = null;
 
+function syncVolumeMuteUIState(level) {
+    const isZero = level <= 0;
+    isMuted = isZero;
+    if (heroVolOverlay) {
+        heroVolOverlay.classList.toggle('is-muted', isZero);
+    }
+    if (heroVolLabel) {
+        heroVolLabel.textContent = isZero ? 'MUTED' : 'VOLUME';
+    }
+    if (appMuteIndicator) {
+        appMuteIndicator.classList.toggle('visible', isZero);
+    }
+}
+
 function showHeroVolumeHUD(value) {
     if (!heroVolOverlay || !heroVolText) return;
-    heroVolText.textContent = `${value}%`;
+    heroVolText.textContent = `${value}`;
+    syncVolumeMuteUIState(value);
     heroVolOverlay.classList.add('visible');
 
     clearTimeout(volHudTimeout);
@@ -3418,6 +3349,12 @@ function setupEventListeners() {
         });
     });
 
+    if (appMuteIndicator) {
+        appMuteIndicator.addEventListener('click', () => {
+            updateVolume(lastVolume > 0 ? lastVolume : 30, true);
+        });
+    }
+
     if (sleepTimerMenu) {
         const timerOpts = sleepTimerMenu.querySelectorAll('.timer-opt');
         timerOpts.forEach(opt => {
@@ -3446,6 +3383,10 @@ function setupEventListeners() {
             case 'ArrowDown': e.preventDefault(); updateVolume(Math.max(0, currentVolumeLevel - 5), true); break;
             case 'ArrowLeft': e.preventDefault(); playPrevious(); break;
             case 'ArrowRight': e.preventDefault(); playNext(); break;
+            case 'KeyM':
+                e.preventDefault();
+                updateVolume(currentVolumeLevel > 0 ? 0 : (lastVolume > 0 ? lastVolume : 30), true);
+                break;
         }
     });
 
@@ -4649,9 +4590,13 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
         } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
             const resp = (await fetchRadioBrowserJson(queryPath)) || [];
             currentStations = [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
-        } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya') || lowerQuery.includes('sad songs')) {
+        } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
             const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_SINGER_STATIONS, ...resp];
+            const filteredSingerResp = resp.filter(s => {
+                const sName = (s && s.name ? s.name : '').toLowerCase();
+                return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
+            });
+            currentStations = [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
         } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
             const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
             const classicCustom = allCustom.filter(s => {
@@ -5491,12 +5436,16 @@ function playPrevious() {
 // Volume Controls
 function updateVolume(value, showHUD = false) {
     currentVolumeLevel = Math.min(100, Math.max(0, parseInt(value) || 0));
+    if (currentVolumeLevel > 0) {
+        lastVolume = currentVolumeLevel;
+    }
     applyAudioFXSettings();
+    syncVolumeMuteUIState(currentVolumeLevel);
 
     if (showHUD && typeof showHeroVolumeHUD === 'function') {
         showHeroVolumeHUD(currentVolumeLevel);
     } else if (heroVolText) {
-        heroVolText.textContent = `${currentVolumeLevel}%`;
+        heroVolText.textContent = `${currentVolumeLevel}`;
     }
 }
 
@@ -5737,7 +5686,11 @@ function normalizeFontSize(val) {
     return 'normal';
 }
 
-function setAppFontSize(size, notify = false) {
+function getDefaultAppFontSize() {
+    return isMobilePlaybackEnvironment() ? 'min' : 'normal';
+}
+
+function setAppFontSize(size, notify = false, persist = true) {
     const normalized = normalizeFontSize(size);
     const config = FONT_SCALES[normalized] || FONT_SCALES['normal'];
 
@@ -5745,7 +5698,9 @@ function setAppFontSize(size, notify = false) {
     document.body.setAttribute('data-font-size', normalized);
     document.documentElement.style.fontSize = config.scale;
 
-    localStorage.setItem('fm_font_size', normalized);
+    if (persist) {
+        localStorage.setItem('fm_font_size', normalized);
+    }
 
     const selects = document.querySelectorAll('.font-size-select');
     selects.forEach(sel => {
@@ -5758,8 +5713,12 @@ function setAppFontSize(size, notify = false) {
 }
 
 function loadFontSize() {
-    const saved = localStorage.getItem('fm_font_size') || 'normal';
-    setAppFontSize(saved, false);
+    const saved = localStorage.getItem('fm_font_size');
+    if (saved) {
+        setAppFontSize(saved, false, false);
+    } else {
+        setAppFontSize(getDefaultAppFontSize(), false, false);
+    }
 }
 
 // FX Toggles with Sound Effect Boost Pipeline

@@ -40,7 +40,11 @@
         (function () {
             var savedTheme = localStorage.getItem('fm_theme') || 'light';
             document.body.setAttribute('data-theme', savedTheme);
-            var savedFontSize = localStorage.getItem('fm_font_size') || 'normal';
+            var isMobileViewport = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '')
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+                || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024);
+            var defaultFontSize = isMobileViewport ? 'min' : 'normal';
+            var savedFontSize = localStorage.getItem('fm_font_size') || defaultFontSize;
             document.documentElement.setAttribute('data-font-size', savedFontSize);
             document.body.setAttribute('data-font-size', savedFontSize);
             if (savedFontSize === 'normal') document.documentElement.style.fontSize = '100%';
@@ -63,7 +67,7 @@
                     <img src="logo.png" alt="RKD Logo" class="header-logo-img">
                     <div class="logo-text-inner">
                         <span class="logo-title">RKD FM</span>
-                        <span class="logo-sub">CYBER RADIO DECK</span>
+                        <span class="logo-sub">RADIO DECK</span>
                     </div>
                 </div>
             </div>
@@ -234,8 +238,11 @@
                 <!-- Hero Drag Volume Percentage Orange Circle HUD -->
                 <div id="hero-volume-overlay" class="hero-volume-overlay">
                     <div class="volume-circle-hud">
+                        <span id="hero-volume-mute-icon" class="volume-mute-hud-icon" aria-hidden="true">
+                            <i data-lucide="volume-x"></i>
+                        </span>
                         <span id="hero-volume-text" class="volume-text-num">30%</span>
-                        <span class="volume-hud-label">VOLUME</span>
+                        <span class="volume-hud-label" id="hero-volume-label">VOLUME</span>
                     </div>
                 </div>
 
@@ -258,6 +265,12 @@
                     <div class="station-details">
                         <div class="lcd-meta-row">
                             <span class="status-badge" id="player-status">Ready</span>
+                            <button type="button" id="app-mute-indicator" class="app-mute-indicator"
+                                title="Volume is 0% (Muted) — Click to Unmute"
+                                aria-label="FM Radio Muted — Click to Unmute">
+                                <i data-lucide="volume-x"></i>
+                                <span>MUTED</span>
+                            </button>
                         </div>
 
                         <h1 id="current-station-name">Choose a Station</h1>
