@@ -421,6 +421,19 @@ const CUSTOM_BHAKTI_STATIONS = [
 
 const CUSTOM_HINDI_STATIONS = [
     {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
@@ -445,19 +458,6 @@ const CUSTOM_HINDI_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
         country: 'India',
         tags: 'hindi, mirchi, lucknow, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -1143,6 +1143,19 @@ const CUSTOM_NEWS_STATIONS = [
 
 const CUSTOM_AIR_STATIONS = [
     {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
@@ -1158,19 +1171,6 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -2079,8 +2079,48 @@ function isNameBlocked(stationName) {
     });
 }
 
-// Default Pre-Loaded Cyber Deck Playlist (26 Curated Stations)
+// Default Pre-Loaded Cyber Deck Playlist (29 Curated Stations)
 const DEFAULT_PLAYLIST = [
+    {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-air-rainbow-kanpur',
+        name: 'AIR FM Rainbow Kanpur',
+        url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
+        favicon: 'fm_rainbow_logo.jpg',
+        country: 'India',
+        tags: 'air, rainbow fm, kanpur, hindi, entertainment',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-air-rainbow-lucknow',
+        name: 'AIR FM Rainbow Lucknow',
+        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
+        favicon: 'fm_rainbow_logo.jpg',
+        country: 'India',
+        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
+        name: 'Radio Mirchi Lucknow',
+        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
+        country: 'India',
+        tags: 'hindi, mirchi, lucknow, bollywood',
+        lastcheckok: 1
+    },
     {
         stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
         name: 'MY CLUB REMIX',
@@ -2232,15 +2272,6 @@ const DEFAULT_PLAYLIST = [
         favicon: 'https://zeno.fm/static/icons/apple-icon-120x120.png',
         country: 'India',
         tags: 'bollywood,mukesh,oldies,classics,goldy',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
-        name: 'RADIO MIRCHI LUCKNOW',
-        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'hindi, mirchi, lucknow, bollywood',
         lastcheckok: 1
     },
     {
@@ -2439,7 +2470,7 @@ function getInitialPlaylist() {
         saved = null;
     }
 
-    const hasSyncedDefault = localStorage.getItem('fm_playlist_v4_top_order_synced');
+    const hasSyncedDefault = localStorage.getItem('fm_playlist_v5_kanpur_lucknow_synced');
     if (!hasSyncedDefault || !Array.isArray(saved) || saved.length === 0) {
         const existingList = Array.isArray(saved) ? saved : [];
         const extraStations = existingList.filter(s => 
@@ -2447,7 +2478,7 @@ function getInitialPlaylist() {
         );
         const merged = repairPlaylistLogos([...DEFAULT_PLAYLIST, ...extraStations]);
         localStorage.setItem('fm_playlist', JSON.stringify(merged));
-        localStorage.setItem('fm_playlist_v4_top_order_synced', 'true');
+        localStorage.setItem('fm_playlist_v5_kanpur_lucknow_synced', 'true');
         return merged;
     }
 
@@ -2596,11 +2627,31 @@ function initAudioEngine() {
 }
 
 let userHasInteracted = false;
+function isMobilePlaybackEnvironment() {
+    const ua = navigator.userAgent || '';
+    const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const isIPadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const isTouchCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024;
+    return Boolean(isMobileUa || isIPadOs || isTouchCoarse);
+}
+
+function needsWebAudioPipeline() {
+    if (audioCtx) return true;
+    if (isHDEQEnabled || isDJBoostEnabled || is3DSurroundEnabled) return true;
+    if (isMobilePlaybackEnvironment()) {
+        // Keep mobile playback on native <audio> hardware pipeline by default so minimizing / screen-off never suspends AudioContext
+        return false;
+    }
+    const baseGain = (currentVolumeLevel / 100);
+    const targetGain = isVolBoostEnabled ? baseGain * 2.2 : baseGain;
+    return targetGain > 1.02;
+}
+
 function markUserInteraction() {
     userHasInteracted = true;
     ensureAudioContextResumed();
     applyAudioFXSettings();
-    if (audioCtx && audioCtx.state === 'running') {
+    if (!needsWebAudioPipeline() || (audioCtx && audioCtx.state === 'running')) {
         ['click', 'touchend', 'keydown'].forEach(evt => {
             document.removeEventListener(evt, markUserInteraction, true);
         });
@@ -2612,7 +2663,9 @@ function markUserInteraction() {
 
 function ensureAudioContextResumed() {
     if (!userHasInteracted) return;
-    initAudioEngine();
+    if (audioCtx || needsWebAudioPipeline()) {
+        initAudioEngine();
+    }
     if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
     }
@@ -3476,6 +3529,14 @@ function setupEventListeners() {
             consecutiveErrors = 0;
         }
     };
+
+    audioPlayer.onended = () => {
+        if (!isRadioDesiredOn || isPausedByExternalMedia || isSwitchingStation) return;
+        const target = getResumeStationTarget();
+        if (target) {
+            playStation(target.index, target.source, null, { isResumeRefresh: true });
+        }
+    };
 }
 
 // ==========================================================================
@@ -3757,7 +3818,8 @@ function applyRadioPlayingUI() {
     if (playerStatus) playerStatus.textContent = 'Playing';
     if (nowPlayingCard) nowPlayingCard.classList.add('playing');
     requestWakeLock();
-    if (keepAliveAudio) keepAliveAudio.play().catch(() => {});
+    // Keep silent keep-alive WAV paused so OS MediaSession binds solely to the live #audio-player stream on mobile minimize
+    if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
     setMediaSessionPlaybackState('playing');
 }
 
@@ -3877,7 +3939,9 @@ async function resumeRadioAfterExternalMedia(reason = 'external-ended', resumeOp
 
     try {
         // Call resume() synchronously in foreground/interruption turn before any awaits (vital for Mobile Safari/Chrome)
-        initAudioEngine();
+        if (audioCtx || needsWebAudioPipeline()) {
+            initAudioEngine();
+        }
         if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume().catch(() => {});
         }
@@ -4032,12 +4096,30 @@ function setupBackgroundAndAudioFocusListeners() {
         }
     };
 
+    const handleBackgroundMinimize = () => {
+        if (!isRadioDesiredOn || isPausedByExternalMedia) return;
+        const activeStation = typeof getActiveStation === 'function' ? getActiveStation() : null;
+        if (activeStation) {
+            updateMediaSessionMetadata(activeStation);
+        }
+        setMediaSessionPlaybackState('playing');
+        if (audioCtx && audioCtx.state === 'suspended' && audioPlayer && !audioPlayer.paused) {
+            audioCtx.resume().catch(() => {});
+        }
+        if (hlsInstance && typeof hlsInstance.startLoad === 'function' && audioPlayer && !audioPlayer.paused) {
+            try { hlsInstance.startLoad(); } catch (e) {}
+        }
+    };
+
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             handleForegroundReturn('visibilitychange');
+        } else if (document.visibilityState === 'hidden') {
+            handleBackgroundMinimize();
         }
     });
     document.addEventListener('resume', () => handleForegroundReturn('page-resume'));
+    window.addEventListener('pagehide', handleBackgroundMinimize);
     window.addEventListener('focus', () => handleForegroundReturn('window-focus'));
     window.addEventListener('pageshow', () => handleForegroundReturn('pageshow'));
 
@@ -4167,6 +4249,19 @@ function attachUserInteractionAutoResume() {
 // Top Featured India Stations explicitly prioritized at the top of the India category list
 const TOP_INDIA_FEATURED_STATIONS = [
     {
+        stationuuid: 'custom-vividh-bharati-kanpur',
+        name: 'Vividh Bharati Kanpur FM',
+        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
+        fallbackUrls: [
+            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
+            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
+        ],
+        favicon: 'vividh_bharti_logo.png',
+        country: 'India',
+        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-air-rainbow-kanpur',
         name: 'AIR FM Rainbow Kanpur',
         url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
@@ -4191,19 +4286,6 @@ const TOP_INDIA_FEATURED_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
         country: 'India',
         tags: 'hindi, mirchi, lucknow, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
         lastcheckok: 1
     },
     {
@@ -5171,12 +5253,12 @@ function playStation(index, source = 'search', element = null, options = {}) {
         if (isHlsStream && typeof Hls !== 'undefined' && Hls.isSupported()) {
             hlsInstance = new Hls({
                 enableWorker: true,
-                lowLatencyMode: true,
-                backBufferLength: 10,
-                maxBufferLength: 6,
-                maxMaxBufferLength: 12,
-                liveSyncDurationCount: 2,
-                liveMaxLatencyDurationCount: 5,
+                lowLatencyMode: false,
+                backBufferLength: 15,
+                maxBufferLength: 16,
+                maxMaxBufferLength: 32,
+                liveSyncDurationCount: 3,
+                liveMaxLatencyDurationCount: 8,
                 startFragPrefetch: true
             });
             let networkRetries = 0;
@@ -5294,6 +5376,7 @@ function updateQueueInfo() {
     // Set 3-second alternating toggle interval
     if (queueTickerInterval) clearInterval(queueTickerInterval);
     queueTickerInterval = setInterval(() => {
+        if (document.hidden) return;
         showingNextInQueue = !showingNextInQueue;
         if (queueNextItem && queuePrevItem) {
             if (showingNextInQueue) {
@@ -5713,6 +5796,7 @@ function toggleVolBoost(e) {
 
 function toggleSmartAutoScan() {
     isSmartScanning = !isSmartScanning;
+    smartAutoScanBtn.classList.toggle('scanning', isSmartScanning);
     if (isSmartScanning) {
         smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
         smartAutoScanBtn.style.background = 'var(--accent-color)';

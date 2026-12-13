@@ -2905,9 +2905,9 @@ body.mobile-landscape .play-btn i {
 
 /* Light Theme in Mobile Landscape */
 [data-theme="light"].mobile-landscape header .search-bar input {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid rgba(0, 0, 0, 0.15) !important;
-    color: #0f172a !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    border: 1px solid rgba(15, 23, 42, 0.25) !important;
+    color: #ffffff !important;
 }
 
 [data-theme="light"].mobile-landscape .theme-header-btn,
@@ -4269,6 +4269,48 @@ body.mobile-landscape .block-banner-btn {
 
 [data-theme="light"] .how-to-play-modal-content .modal-footer {
     border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Light / White Theme Overrides: Auto Scan (Blue), Search Box (White), Volume % (Blue) */
+[data-theme="light"] #smart-auto-scan-btn.auto-scan-glow:not(.scanning) {
+    color: #2563eb !important;
+    background: rgba(37, 99, 235, 0.1) !important;
+    border: 1px solid rgba(37, 99, 235, 0.35) !important;
+}
+
+[data-theme="light"] #smart-auto-scan-btn.auto-scan-glow:not(.scanning):hover {
+    color: #1d4ed8 !important;
+    background: rgba(37, 99, 235, 0.18) !important;
+    box-shadow: 0 0 15px rgba(37, 99, 235, 0.25) !important;
+}
+
+[data-theme="light"] .search-bar input {
+    background: rgba(15, 23, 42, 0.55) !important;
+    border-color: rgba(15, 23, 42, 0.25) !important;
+    color: #ffffff !important;
+    caret-color: #ffffff;
+}
+
+[data-theme="light"] .search-bar input:focus {
+    background: rgba(15, 23, 42, 0.72) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .search-bar input::placeholder {
+    color: rgba(255, 255, 255, 0.78) !important;
+    opacity: 1;
+}
+
+[data-theme="light"] .search-bar .search-input-icon,
+[data-theme="light"] .search-bar .clear-btn {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+[data-theme="light"] .volume-text-num,
+[data-theme="light"] #hero-volume-text {
+    color: #2563eb !important;
+    text-shadow: 0 0 22px rgba(37, 99, 235, 0.65), 0 0 6px rgba(255, 255, 255, 0.85) !important;
 }
 
 
