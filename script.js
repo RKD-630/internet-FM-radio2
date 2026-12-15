@@ -1,6454 +1,5773 @@
-// ==========================================================================
-// RKD FM | CYBER RADIO DECK ENGINE
-// ==========================================================================
+'use strict';
 
-// API Configurations
-const API_ENDPOINTS = [
-    'https://de1.api.radio-browser.info/json',
-    'https://at1.api.radio-browser.info/json',
-    'https://nl1.api.radio-browser.info/json',
-    'https://fr1.api.radio-browser.info/json'
-];
-let currentApiIndex = 0;
-let API_BASE = API_ENDPOINTS[currentApiIndex];
+    // =========================================================================
+    // 1. GLOBAL STATE & CONSTANTS
+    // =========================================================================
+    const FILTER_META = {
+      brightness: { label: 'Brightness', min: 20,   max: 200, def: 100, unit: '%' },
+      contrast:   { label: 'Contrast',   min: 20,   max: 200, def: 100, unit: '%' },
+      darkness:   { label: 'Darkness',   min: 0,    max: 80,  def: 0,   unit: '%' },
+      colour:     { label: 'Colour',     min: 0,    max: 200, def: 100, unit: '%' },
+      hue:        { label: 'Hue',        min: -180, max: 180, def: 0,   unit: '°' },
+      sharpness:  { label: 'Sharpness',  min: 0,    max: 100, def: 0,   unit: '%' }
+    };
 
-const DEFAULT_LIMIT = 200;
-const DEFAULT_STATION_LOGO = 'logo.png';
-const AIR_AKASHVANI_LOGO = 'air_akashvani_logo.jpg';
-const FM_RAINBOW_LOGO = 'fm_rainbow_logo.jpg';
-const VIVIDH_BHARTI_LOGO = 'vividh_bharti_logo.png';
-
-function isFmRainbowName(name) {
-    if (!name || typeof name !== 'string') return false;
-    return /fm[\s-]*rainbow/i.test(name);
-}
-
-function isVividhBhartiName(name) {
-    if (!name || typeof name !== 'string') return false;
-    return /vividh[\s-]*bhar(?:at[hi]?|ti)/i.test(name);
-}
-
-function isAirOrAkashvaniName(name) {
-    if (!name || typeof name !== 'string') return false;
-    return /\bair\b/i.test(name)
-        || /akash\s*[vw]ani|aakash\s*[vw]ani|all\s+india\s+radio/i.test(name);
-}
-
-function getStationBrandLogo(name) {
-    if (isFmRainbowName(name)) return FM_RAINBOW_LOGO;
-    if (isVividhBhartiName(name)) return VIVIDH_BHARTI_LOGO;
-    if (isAirOrAkashvaniName(name)) return AIR_AKASHVANI_LOGO;
-    return '';
-}
-
-function isDefaultLogo(url) {
-    if (!url || typeof url !== 'string') return true;
-    const clean = url.trim().toLowerCase();
-    if (!clean) return true;
-    return ['rkd_white_logo.png', 'rkd_logo.png', 'logo.png'].some(file =>
-        clean === file || clean.endsWith('/' + file) || clean.endsWith('\\' + file)
-    );
-}
-
-// Security: Universal HTML Entity Encoder
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-// Security: Protocol & URL Sanitizer (blocks javascript:, data:, vbscript:)
-function sanitizeUrl(url) {
-    if (!url || typeof url !== 'string') return '';
-    const trimmed = url.trim();
-    if (/^(https?:|\/|\.\/)/i.test(trimmed)) {
-        return trimmed;
-    }
-    if (/^[a-z0-9][a-z0-9._/-]*\.(png|jpe?g|webp|gif|svg|ico)(\?[^#\s]*)?$/i.test(trimmed)) {
-        return trimmed;
-    }
-    return '';
-}
-
-const CUSTOM_SINGER_STATIONS = [
-    {
-        stationuuid: 'custom-mohammed-rafi-radio',
-        name: 'Mohammed Rafi Hits',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'singer, mohammed rafi, hindi, classics, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-arijit-singh-radio',
-        name: 'Arijit Singh Hits',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/arijit-singh.jpg',
-        country: 'India',
-        tags: 'singer, arijit singh, hindi, romantic, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-asha-bhosle-radio',
-        name: 'Asha Bhosle Hits',
-        url_resolved: 'https://stream.zeno.fm/g95zm67prfhvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
-        country: 'India',
-        tags: 'singer, asha bhosle, hindi, classics, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-alka-yagnik-radio',
-        name: 'Alka Yagnik Radio',
-        url_resolved: 'https://stream.zeno.fm/rm4i9pdex3cuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/alka-yagnik.jpg',
-        country: 'India',
-        tags: 'singer, alka yagnik, 90s, hindi, melodies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-sonu-nigam-radio',
-        name: 'Sonu Nigam Special',
-        url_resolved: 'https://streaming.exclusive.radio/uber/bollywoodsonunigam/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sonu-nigam.jpg',
-        country: 'India',
-        tags: 'singer, sonu nigam, hindi, romantic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vishal-shekhar-radio',
-        name: 'Vishal Shekhar Hits',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio?artist=vishalshekhar',
-        favicon: '',
-        country: 'India',
-        tags: 'singer, vishal shekhar, hindi, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-kishore-kumar-radio',
-        name: 'Kishore Kumar Radio Hits',
-        url_resolved: 'https://stream.zeno.fm/0ghtfp8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'singer, kishore kumar, hindi, classics, retro, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-lata-mangeshkar-radio',
-        name: 'Lata Mangeshkar Golden Hits',
-        url_resolved: 'https://stream.zeno.fm/g95zm67prfhvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
-        country: 'India',
-        tags: 'singer, lata mangeshkar, hindi, classics, retro, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-mukesh-radio-hits',
-        name: 'Mukesh Super Hits',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'singer, mukesh, hindi, classics, retro, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-kumar-sanu-radio',
-        name: 'Kumar Sanu Radio',
-        url_resolved: 'https://stream.zeno.fm/shxt7qxapy8uv',
-        favicon: 'https://vividhbharati.in/uploads/kumar-sanu-songs.jpg',
-        country: 'India',
-        tags: 'singer, kumar sanu, kimar sanu, 90s, hindi, bollywood, romantic, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-mohammed-aziz-radio',
-        name: 'Mohammed Aziz Radio',
-        url_resolved: 'https://stream.zeno.fm/p5ny63td1d0uv',
-        favicon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ66MM3RZ5xdPsuBvPado92t7nUnihr81Pnu9AbonIGDg&s',
-        country: 'India',
-        tags: 'singer, mohammed aziz, mohanned aziz, aziz, 80s, 90s, hindi, classics, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-shreya-ghoshal-radio',
-        name: 'Shreya Ghoshal Radio',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodshreyaghosal/icecast.audio',
-        favicon: 'https://radiosindia.com/images/shreyaghosal.jpg',
-        country: 'India',
-        tags: 'singer, shreya ghoshal, shreyaghosal, hindi, romantic, bollywood, melodies',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_GHAZAL_STATIONS = [
-    {
-        stationuuid: 'custom-gazal-radio-london',
-        name: 'Gazal Radio London',
-        url_resolved: 'https://streaming.webhostnepal.com/8018/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/gazal-radio-london-uk.png',
-        country: 'India',
-        tags: 'ghazal, gazal, hindi, poetry, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-gyansthali-896-fm',
-        name: 'Radio Gyansthali 89.6 FM',
-        url_resolved: 'https://streamasiacdn.atc-labs.com/gyansthali.aac',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radiogyansthali.jpg',
-        country: 'India',
-        tags: 'ghazal, gazal, gyansthali, 89.6 fm, hindi',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_PUNJABI_STATIONS = [
-    {
-        stationuuid: 'custom-easy-punjabi-radio',
-        name: 'Easy Punjabi Radio',
-        url_resolved: 'https://ais-sa1.streamon.fm/7676_48k.aac',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'punjabi, easy punjabi, pop, folk, ghazal',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-panjabi-ghazal',
-        name: 'Radio Panjabi Ghazal & Folk',
-        url_resolved: 'https://s20.reliastream.com/stream/8134',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-panjabi.jpg',
-        country: 'India',
-        tags: 'punjabi, ghazal, radio panjabi, folk, poetry',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-harman-radio-punjabi',
-        name: 'Harman Radio Punjabi',
-        url_resolved: 'http://harmanradio.net:8000/channel1_HQ.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/harman-radio.jpg',
-        country: 'Australia',
-        tags: 'punjabi, harman, folk, sikh, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-sher-e-punjab-radio',
-        name: 'Sher E Punjab AM 600',
-        url_resolved: 'https://ais-sa1.streamon.fm/7676_48k.aac',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sher-e-punjab.jpg',
-        country: 'Canada',
-        tags: 'punjabi, sher e punjab, news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akash-radio-punjabi',
-        name: 'Akash Radio Punjabi',
-        url_resolved: 'http://c2.radioboss.fm:8276/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/akash-radio.jpg',
-        country: 'UK',
-        tags: 'punjabi, akash, asian, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akash-radio-london-punjabi',
-        name: 'Akash Radio London Punjabi',
-        url_resolved: 'http://radio.canstream.co.uk:8161/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/akash-london.jpg',
-        country: 'UK',
-        tags: 'punjabi, akash london, asian',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-panj-punjabi',
-        name: 'Radio Panj 1521AM',
-        url_resolved: 'http://s3.voscast.com:11264/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-panj.jpg',
-        country: 'UK',
-        tags: 'punjabi, radio panj, asian, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-myradio-580am-punjabi',
-        name: 'MyRadio 580 AM Punjabi',
-        url_resolved: 'http://ais-sa1.streamon.fm/7681_64k.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/myradio-580.jpg',
-        country: 'Canada',
-        tags: 'punjabi, 580am, hindi, music',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_BHAKTI_STATIONS = [
-    {
-        stationuuid: 'custom-bhaktiworld-bhagavad-gita',
-        name: 'Bhaktiworld Media Bhagavad Gita',
-        url_resolved: 'http://radio2bindia.out.airtime.pro:8000/radio2bindia_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhaktiworld media bhagavad gita, bhagavad gita, gita, bhakti, devotional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhagavad-gita-radio',
-        name: 'Bhagavad Gita Radio',
-        url_resolved: 'https://radio.shaivam.org/listen/shiva-tattvam/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhagavad gita radio, bhagavad gita, gita, devotional, mantra',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-classic-radio-bhakti-sangeet',
-        name: 'Classic Radio Bhakti Sangeet',
-        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-shaiva-lahari',
-        name: 'Shaiva Lahari',
-        url_resolved: 'https://radio.shaivam.org/listen/shiva-tattvam/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, shaiva, shiva, lahari, devotional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2b-radio-sangam-ganesha',
-        name: '2B! Radio Sangam Ganesha',
-        url_resolved: 'http://radio2bindia.out.airtime.pro:8000/radio2bindia_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, ganesha, sangam, devotional, mantra',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2b-radio-sangam-meditation',
-        name: '2B! Radio Sangam Meditation',
-        url_resolved: 'https://streaming.positivity.radio/pr/posimeditation/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, meditation, sangam, spiritual, peace',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-easy-96-radio',
-        name: 'Easy 96 Radio',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhakti, devotional, hindi, easy 96',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhajans-radio-guyana',
-        name: 'Bhajans Radio Guyana',
-        url_resolved: 'https://s3.citrus3.com:8042/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/07/bhajan-radio-guyana.jpg',
-        country: 'India',
-        tags: 'bhakti, bhajans, guyana, devotional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhaktisudha',
-        name: 'Bhaktisudha',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, bhaktisudha, devotional, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2b-radio-sangam-shiva',
-        name: '2B! Radio Sangam Shiva',
-        url_resolved: 'http://hot.out.airtime.pro:8000/hot_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, shiva, sangam, spiritual',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-hanuman',
-        name: 'Bhakti World - Hanuman',
-        url_resolved: 'http://2bhanuman.out.airtime.pro:8000/2bhanuman_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, hanuman, devotional, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-media-shiva',
-        name: 'Bhakti World Media - Shiva',
-        url_resolved: 'https://radio.shaivam.org/listen/shiva-tattvam/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, shiva, mantra, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-krishna',
-        name: 'Bhakti World - Krishna',
-        url_resolved: 'http://millenniumhits.out.airtime.pro:8000/millenniumhits_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, krishna, sangeet, hindi',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_HINDI_STATIONS = [
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-kanpur',
-        name: 'AIR FM Rainbow Kanpur',
-        url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, kanpur, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-lucknow',
-        name: 'AIR FM Rainbow Lucknow',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
-        name: 'Radio Mirchi Lucknow',
-        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'hindi, mirchi, lucknow, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6de7e6da-5c4f-4264-ab2d-bbc731219f7d',
-        name: 'Hits Of Bollywood',
-        url_resolved: 'https://stream.zeno.fm/8ty8szwpwfeuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'hindi, bollywood, india, music, pop, hits of bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radionev-24x-hits',
-        name: 'RadioNev 24x Hits',
-        url_resolved: 'https://a7.asurahosting.com:8140/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-24.jpg',
-        country: 'India',
-        tags: 'hindi, bollywood, top 40, music, radionev',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-instrumental-music-radio',
-        name: 'Instrumental Music Radio',
-        url_resolved: 'https://stream.zeno.fm/yv2k0dp18vzuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'instumental-music-radio, instrumental, hindi, music, relax',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-exclusive-bollywood-hits',
-        name: 'Exclusive Bollywood Hits',
-        url_resolved: 'https://stream.zeno.fm/143d7gty24zuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'exclusivebollywood, bollywood, hindi, exclusive, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-gupshup-fm',
-        name: 'Radio Gupshup FM',
-        url_resolved: 'https://s3.citrus3.com:8042/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'gup shup, gupshup, hindi, talk, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-goldy-mukesh-radio',
-        name: 'Goldy Mukesh Radio',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'goldy mukesh, mukesh, hindi, retro, classic, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-tune-india-radio',
-        name: 'Tune India Radio',
-        url_resolved: 'https://ais-sa1.streamon.fm/7676_48k.aac',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'tune india radio, tune india, hindi, bollywood, australia',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-easy-96-radio',
-        name: 'Easy 96 Radio',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'hindi, easy 96, pop, bollywood, bhakti',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-mirchi-hindi',
-        name: 'Radio Mirchi Hindi',
-        url_resolved: 'https://eu8.fastcast4u.com/proxy/clyedupq/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, bollywood, mirchi, top 40',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-mirchi-love',
-        name: 'Mirchi Love Hindi',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mirchi-love-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, romantic, love, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-red-fm-hindi',
-        name: 'Red FM 93.5',
-        url_resolved: 'https://funasia.streamguys1.com/live9',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/red-fm.jpg',
-        country: 'India',
-        tags: 'hindi, superhits, red fm, bajate raho',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-city-hindi',
-        name: 'Radio City Hindi',
-        url_resolved: 'http://162.244.80.118:9460/stream.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, city, bollywood, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-big-fm-hindi',
-        name: '92.7 BIG FM',
-        url_resolved: 'https://ice10.securenetsystems.net/CKYR',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/big-fm.jpg',
-        country: 'India',
-        tags: 'hindi, big fm, retro, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati',
-        name: 'Vividh Bharati AIR',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        fallbackUrls: ['https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8'],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'hindi, air, doordarshan, news, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-gold-fm',
-        name: 'AIR FM Gold Hindi',
-        url_resolved: 'https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8',
-        fallbackUrls: [
-            'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
-        ],
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'hindi, air gold, fm gold, classics, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-one-hindi',
-        name: '94.3 Radio One Hindi',
-        url_resolved: 'https://streams.radio.co/s8d06d0298/listen',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-one-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, radio one, retro, international',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-fever-104-fm',
-        name: 'Fever 104 FM',
-        url_resolved: 'https://radio.canstream.co.uk:8115/live.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/fever-104-fm.jpg',
-        country: 'India',
-        tags: 'hindi, fever 104, bollywood, pop',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-udaan-hindi',
-        name: 'Radio Udaan Hindi',
-        url_resolved: 'https://stream.radioudaan.com/listen/radio_udaan/radio.mp3',
-        favicon: 'https://radioudaan.com/sites/default/files/Radioudaan%20small%202_0.png',
-        country: 'India',
-        tags: 'hindi, radio udaan, talk, music, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-24-hindi',
-        name: 'Radio 24 Hindi',
-        url_resolved: 'https://s7.everestcast.com:1155/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-24.jpg',
-        country: 'India',
-        tags: 'hindi, radio 24, hits, pop, classics',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-2010s',
-        name: 'Bollywood 2010s Hits',
-        url_resolved: 'https://drive.uber.radio/uber/bollywood2010s/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'hindi, bollywood, 2010s, romantic, pop',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-maharani',
-        name: 'Radio Maharani',
-        url_resolved: 'https://streamasiacdn.atc-labs.com/radiomaharani.aac',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-maharani.jpg',
-        country: 'India',
-        tags: 'hindi, maharani, classic, folk, melodies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-gaane-purane',
-        name: 'Bollywood Gaane Purane',
-        url_resolved: 'https://stream.zeno.fm/6n6ewddtad0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, bollywood gaane purane, purane gaane',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-hindi-gold-radio',
-        name: 'Hindi Gold Radio',
-        url_resolved: 'https://stream.zeno.fm/g95zm67prfhvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, hindi gold radio, gold',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-90s-once-again-radio',
-        name: '90s Once Again Radio',
-        url_resolved: 'https://stream.zeno.fm/rm4i9pdex3cuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, 90s, oldies, 90sonceagainradio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-gaane',
-        name: 'Radio Gaane',
-        url_resolved: 'https://stream.zeno.fm/8ty8szwpwfeuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, radio gaane, oldies, melodies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-nostalgic-bollywood-90s',
-        name: 'Nostalgic Bollywood 90s',
-        url_resolved: 'https://stream.zeno.fm/rm4i9pdex3cuv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, 90s, nostalgic bollywood 90s, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-goldy-evergreen-radio',
-        name: 'Goldy Evergreen Radio',
-        url_resolved: 'https://stream.zeno.fm/0ghtfp8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, goldy evergreen, evergreen',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-hindi-retro-radio',
-        name: 'Hindi Retro Radio',
-        url_resolved: 'https://stream.zeno.fm/v2zfmxef798uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, hindi ratro, vintage',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-madhur-sangeet-radio',
-        name: 'Madhur Sangeet Radio',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mirchi-love-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, madhur sangeet, sangeet',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-divers-fm-classic',
-        name: 'Divers FM Classic',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, divers fm, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-classic-songs',
-        name: 'Bollywood Classic Songs',
-        url_resolved: 'https://stream.zeno.fm/v2zfmxef798uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, bollywood classic songs',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-nev-classic',
-        name: 'Radio Nev Classic',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, radionev, classic radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-60s-forever-hindi',
-        name: '60s Forever Hindi Radio',
-        url_resolved: 'https://stream.zeno.fm/6n6ewddtad0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
-        country: 'India',
-        tags: 'hindi, classic, retro, oldies, 60sforever, 60s',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-abc-news-radio',
-        name: 'ABC NewsRadio Australia',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/PBW/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ABC_NewsRadio_logo.svg/512px-ABC_NewsRadio_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, abc, newsradio, fm, english',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-abc-radio-national',
-        name: 'ABC Radio National (RN)',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2RN/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, politics, culture, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2gb-873-sydney',
-        name: '2GB News Talk 873 AM Sydney',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2GB/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/2GB_logo.svg/512px-2GB_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, sydney, 2gb',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-702-abc-sydney',
-        name: '702 ABC Radio News Sydney',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2BL/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, sydney, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-774-abc-melbourne',
-        name: '774 ABC Radio News Melbourne',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/3LO/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, melbourne, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-612-abc-brisbane',
-        name: '612 ABC Radio News Brisbane',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/4QR/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, brisbane, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-720-abc-perth',
-        name: '720 ABC Radio News Perth',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/6WF/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, perth, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-891-abc-adelaide',
-        name: '891 ABC Radio News Adelaide',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/5AN/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, adelaide, abc',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_EURO_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-france-info-fm',
-        name: 'France Info 105.5 FM',
-        url_resolved: 'https://icecast.radiofrance.fr/franceinfo-midfi.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/France_Info_logo_2016.svg/512px-France_Info_logo_2016.svg.png',
-        country: 'France',
-        tags: 'news, euro news, france, french, 24/7 news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-world-service-euro',
-        name: 'BBC World Service Europe',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/BBC_World_Service_2022.svg/512px-BBC_World_Service_2022.svg.png',
-        country: 'UK',
-        tags: 'news, euro news, bbc, uk, global news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-rai-radio1-italy',
-        name: 'Rai Radio 1 News Italy',
-        url_resolved: 'https://icestreaming.rai.it/1.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Rai_Radio_1_logo.svg/512px-Rai_Radio_1_logo.svg.png',
-        country: 'Italy',
-        tags: 'news, euro news, italy, rai, italian',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-rte-radio1-ireland',
-        name: 'RTÉ Radio 1 News Ireland',
-        url_resolved: 'https://icecast2.rte.ie/radio1',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/RT%C3%89_Radio_1_logo.svg/512px-RT%C3%89_Radio_1_logo.svg.png',
-        country: 'Ireland',
-        tags: 'news, euro news, ireland, english, rte',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_BBC_UK_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-bbc-world-service-uk',
-        name: 'BBC World Service UK',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/BBC_World_Service_2022.svg/512px-BBC_World_Service_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, bbc, news, world service',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-4-news',
-        name: 'BBC Radio 4 News & Speech',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/BBC_Radio_4_2022.svg/512px-BBC_Radio_4_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, radio 4, news, talk, politics',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-5-live',
-        name: 'BBC Radio 5 Live News & Sport',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_five_live',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/BBC_Radio_5_Live_2022.svg/512px-BBC_Radio_5_Live_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, 5 live, news, sport, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-lbc-uk-news-973',
-        name: 'LBC UK News & Talk 97.3 FM',
-        url_resolved: 'https://icecast.globalht.com/LBCUK',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, lbc, london, news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-lbc-news-247',
-        name: 'LBC News 24/7 UK',
-        url_resolved: 'https://icecast.globalht.com/LBCNews',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, lbc news, rolling news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-scotland-news',
-        name: 'BBC Radio Scotland News',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_scotland_fm',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/BBC_Radio_Scotland_2022.svg/512px-BBC_Radio_Scotland_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, scotland, british, news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-wales-news',
-        name: 'BBC Radio Wales News',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_wales_fm',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/BBC_Radio_Wales_2022.svg/512px-BBC_Radio_Wales_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, wales, british, news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-ulster-news',
-        name: 'BBC Radio Ulster News',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_ulster',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/BBC_Radio_Ulster_2022.svg/512px-BBC_Radio_Ulster_2022.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, ulster, ireland, british, news',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_US_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-fox-news-radio-usa',
-        name: 'Fox News Radio USA',
-        url_resolved: 'https://live.amperwave.net/direct/foxnewsradio-foxnewsradioaac-imc?source=fnr.web',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Fox_News_Radio_logo.svg/512px-Fox_News_Radio_logo.svg.png',
-        country: 'USA',
-        tags: 'us news, news, english, fox news, talk, us, politics',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-wamu-news-dc',
-        name: 'WAMU 88.5 FM News Washington',
-        url_resolved: 'https://wamu.cdnstream1.com/wamu.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/NPR_logo.svg/512px-NPR_logo.svg.png',
-        country: 'USA',
-        tags: 'us news, news, english, npr, wamu, washington dc, us',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-houston-public-news',
-        name: 'Houston Public Media News 88.7',
-        url_resolved: 'https://stream.houstonpublicmedia.org/news-aac',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/NPR_logo.svg/512px-NPR_logo.svg.png',
-        country: 'USA',
-        tags: 'us news, news, english, npr, houston, texas, us',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-npr-news-usa',
-        name: 'NPR News & Talk USA',
-        url_resolved: 'https://npr-ice.streamguys1.com/live.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/NPR_logo.svg/512px-NPR_logo.svg.png',
-        country: 'USA',
-        tags: 'us news, npr, talk, american, world news, global news',
-        lastcheckok: 1
-    },
-];
-
-const CUSTOM_WORLD_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-srf-4-news-switzerland',
-        name: 'SRF 4 News Switzerland',
-        url_resolved: 'https://stream.srg-ssr.ch/m/srf4news/mp3_128',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/SRF_4_News_logo.svg/512px-SRF_4_News_logo.svg.png',
-        country: 'Switzerland',
-        tags: 'world news, global news, srf, switzerland, europe, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sweden-news',
-        name: 'Radio Sweden News',
-        url_resolved: 'https://sverigesradio.se/topsy/direkt/sraudio/2562.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Sveriges_Radio_logo.svg/512px-Sveriges_Radio_logo.svg.png',
-        country: 'Sweden',
-        tags: 'world news, global news, radio sweden, sweden, news, english',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_GLOBAL_POP_STATIONS = [
-    {
-        stationuuid: 'custom-heart-fm-uk-pop',
-        name: 'Heart FM UK Pop Hits',
-        url_resolved: 'https://media-ssl.musicradio.com/HeartLondon',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Heart_Radio_logo_2020.svg/512px-Heart_Radio_logo_2020.svg.png',
-        country: 'UK',
-        tags: 'pop, top40, heart fm, uk, global pop, hit music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-smooth-radio-uk',
-        name: 'Smooth Radio UK',
-        url_resolved: 'https://media-ssl.musicradio.com/SmoothUK',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Smooth_Radio_logo_2014.svg/512px-Smooth_Radio_logo_2014.svg.png',
-        country: 'UK',
-        tags: 'pop, smooth, uk, relaxed, soft rock, global pop',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bbc-radio-1-uk',
-        name: 'BBC Radio 1 Pop Hits UK',
-        url_resolved: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BBC_Radio_1_2021.svg/512px-BBC_Radio_1_2021.svg.png',
-        country: 'UK',
-        tags: 'pop, top40, hits, uk, bbc, radio 1',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-capital-fm-london',
-        name: 'Capital FM 95.8 London Pop',
-        url_resolved: 'https://icecast.globalht.com/CapitalUK',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Capital_FM_logo.svg/512px-Capital_FM_logo.svg.png',
-        country: 'UK',
-        tags: 'pop, top40, hit music, london, capital fm',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-1046-rtl-berlin-pop',
-        name: '104.6 RTL Berlin Pop Hits',
-        url_resolved: 'https://stream.104.6rtl.com/rtl-live/mp3-128',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/RTL_Group_logo_2021.svg/512px-RTL_Group_logo_2021.svg.png',
-        country: 'Germany',
-        tags: 'pop, top40, rtl, berlin, germany',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-nova-969-sydney-pop',
-        name: 'Nova 96.9 FM Sydney Pop',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2SYD/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Nova_Entertainment_logo.svg/512px-Nova_Entertainment_logo.svg.png',
-        country: 'Australia',
-        tags: 'pop, top40, nova, sydney, australia',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-aaj-tak-radio',
-        name: 'Aaj Tak Radio',
-        url_resolved: 'https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/2/28/Aaj_tak_logo.png',
-        country: 'India',
-        tags: 'news, tv, hindi, aaj tak, aaj tak radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-republic-bharat-tv',
-        name: 'Republic Bharat TV',
-        url_resolved: 'https://streams.tangotv.in/REPUBLICBHARAT/ORIGIN/index.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Republic_Bharat_Logo.svg/512px-Republic_Bharat_Logo.svg.png',
-        country: 'India',
-        tags: 'news, tv, hindi, republic bharat',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-zee-news',
-        name: 'Zee News',
-        url_resolved: 'https://dknttpxmr0dwf.cloudfront.net/index_57.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Zee_News_logo.svg/512px-Zee_News_logo.svg.png',
-        country: 'India',
-        tags: 'news, tv, hindi, zee news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'dd-india',
-        name: 'DD India',
-        url_resolved: 'https://d2gvyg6lvauoko.cloudfront.net/230226/ddindia/chunks.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/DD_India_logo.svg/512px-DD_India_logo.svg.png',
-        country: 'India',
-        tags: 'tv, doordarshan, hindi, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-wion-live-tv',
-        name: 'WION LIVE TV',
-        url_resolved: 'https://d7x8z4yuq42qn.cloudfront.net/index_3.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/WION_Logo.svg/512px-WION_Logo.svg.png',
-        country: 'India',
-        tags: 'news, tv, english, wion',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-delhi-fm-gold',
-        name: 'AIR Delhi FM Gold',
-        url_resolved: 'https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8',
-        fallbackUrls: [
-            'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
-        ],
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'news, air, delhi, fm gold',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_AIR_STATIONS = [
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-kanpur',
-        name: 'AIR FM Rainbow Kanpur',
-        url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, kanpur, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-lucknow',
-        name: 'AIR FM Rainbow Lucknow',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-delhi-fm-gold',
-        name: 'AIR Delhi FM Gold',
-        url_resolved: 'https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8',
-        fallbackUrls: [
-            'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8'
-        ],
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, delhi, fm gold, news, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vividh-bharati',
-        name: 'AIR Vividh Bharati',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        fallbackUrls: ['https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8'],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, hindi, entertainment, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-delhi',
-        name: 'AIR FM Rainbow Delhi',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-            'https://radio.wavespb.com/live/af6f533f997d4ae1/af6f533f997d4ae1.m3u8',
-            'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8'
-        ],
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, delhi, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-ranchi',
-        name: 'AIR FM Rainbow Ranchi',
-        url_resolved: 'https://radio.wavespb.com/live/af6f533f997d4ae1/af6f533f997d4ae1.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, ranchi, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-mumbai',
-        name: 'AIR FM Rainbow Mumbai',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum02/air050_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, mumbai, marathi, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-chennai',
-        name: 'AIR FM Rainbow Chennai',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio022/chunklist.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, chennai, tamil',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-gold-chennai',
-        name: 'AIR FM Gold Chennai',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, fm gold, chennai, tamil, classics',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-chennai',
-        name: 'Akashvani Chennai',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, chennai, tamil, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-bengaluru',
-        name: 'AIR FM Rainbow Bengaluru',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, bengaluru, kannada',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-bengaluru',
-        name: 'Akashvani Bengaluru',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio030/hlspbaudio030_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, bengaluru, kannada, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-amruthavarshini-bengaluru',
-        name: 'AIR Amruthavarshini Classical',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, amruthavarshini, carnatic, classical, bengaluru',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-hyderabad',
-        name: 'AIR FM Rainbow Hyderabad',
-        url_resolved: 'https://radio.wavespb.com/live/3a02c5c035815bb9/3a02c5c035815bb9.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, hyderabad, telugu',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-hyderabad',
-        name: 'Akashvani Hyderabad',
-        url_resolved: 'https://radio.wavespb.com/live/1c701f7b70df2568/1c701f7b70df2568.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, hyderabad, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-hyderabad-a',
-        name: 'AIR Hyderabad A',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio032/playlist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, hyderabad, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-warangal',
-        name: 'Akashvani Warangal',
-        url_resolved: 'https://radio.wavespb.com/live/deae7120a205bfff/deae7120a205bfff.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'akashvani, warangal, regional, air',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-anantapur',
-        name: 'Akashvani Anantapur',
-        url_resolved: 'https://radio.wavespb.com/live/3bcd83926d6c3cca/3bcd83926d6c3cca.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'akashvani, anantapur, regional, air',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-nizamabad',
-        name: 'Akashvani Nizamabad',
-        url_resolved: 'https://radio.wavespb.com/live/5d9989b5189a8f4a/5d9989b5189a8f4a.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'akashvani, nizamabad, regional, air',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-tirupati',
-        name: 'Akashvani Tirupati',
-        url_resolved: 'https://radio.wavespb.com/live/1119aa26b4e9f653/1119aa26b4e9f653.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, tirupati, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-kothagudem',
-        name: 'Akashvani Kothagudem',
-        url_resolved: 'https://radio.wavespb.com/live/8416764ec0889597/8416764ec0889597.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, kothagudem, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-kadapa',
-        name: 'Akashvani Kadapa',
-        url_resolved: 'https://radio.wavespb.com/live/26ec521ec4f7c684/26ec521ec4f7c684.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, kadapa, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-visakhapatnam',
-        name: 'Akashvani Visakhapatnam',
-        url_resolved: 'https://radio.wavespb.com/live/8362d532bd498fd0/8362d532bd498fd0.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, visakhapatnam, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-visakhapatnam',
-        name: 'AIR FM Rainbow Visakhapatnam',
-        url_resolved: 'https://radio.wavespb.com/live/147314c8aedf4389/147314c8aedf4389.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow, visakhapatnam, telugu, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-markapur',
-        name: 'Akashvani Markapur',
-        url_resolved: 'https://radio.wavespb.com/live/b11784e3b37b7620/b11784e3b37b7620.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, markapur, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-fm-gold-kolkata',
-        name: 'AIR FM Gold Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-kolkata-geetanjali',
-        name: 'AIR Kolkata Geetanjali',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio055/hlspbaudio05564kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, kolkata, geetanjali, air, all india radio, news, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
-        name: 'Akashvani FM Rainbow Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment, air',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-akashvani-maitree-kolkata',
-        name: 'AIR Akashvani Maitree Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, maitree, kolkata, air, news, culture',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-pune',
-        name: 'Akashvani Pune',
-        url_resolved: 'https://radio.wavespb.com/live/39d650ca0476a1fe/39d650ca0476a1fe.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, pune, marathi, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-kolhapur',
-        name: 'AIR Kolhapur',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio063/playlist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, kolhapur, marathi, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-raagam',
-        name: 'AIR Raagam Classical',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudioragam/hlspbaudioragam_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, ragam, classical, carnatic, hindustani',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-kodai-fm',
-        name: 'AIR Kodai FM',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio051/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, kodaikanal, tamil, fm rainbow',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-punjabi',
-        name: 'AIR Punjabi',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio138/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, punjabi, regional, news, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-tamil',
-        name: 'AIR Tamil Primary',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, tamil, chennai, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-nagercoil',
-        name: 'AIR Nagercoil FM',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio129/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, nagercoil, tamil, regional, fm',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-malayalam',
-        name: 'AIR Malayalam Ananthapuri',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio229/playlist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, malayalam, kerala, ananthapuri fm',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vbs-hyderabad',
-        name: 'AIR Vividh Bharati Hyderabad',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio034/playlist.m3u8',
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, vividh bharati, hyderabad, hindi, telugu',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vbs-bengaluru',
-        name: 'AIR Vividh Bharati Bengaluru',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, vividh bharati, bengaluru, hindi, kannada',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vbs-chennai',
-        name: 'AIR Vividh Bharati Chennai',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio024/chunklist.m3u8',
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, vividh bharati, chennai, hindi, tamil',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-spice-fm-uk',
-        name: 'Spice FM UK',
-        url_resolved: 'https://spice988fm.radioca.st/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/spice-fm.jpg',
-        country: 'India',
-        tags: 'spicemuk, spice, hindi, uk, radio, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sangam-uk',
-        name: 'Radio Sangam UK',
-        url_resolved: 'http://dard.out.airtime.pro:8000/dard_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-sangam.jpg',
-        country: 'India',
-        tags: 'radiosangmuk, sangam, hindi, uk, radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-sangeet-radio-usa',
-        name: 'Sangeet Radio USA',
-        url_resolved: 'https://s3.citrus3.com:8236/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sangeet-radio.jpg',
-        country: 'India',
-        tags: 'sangeet radio usa, sangeet, hindi, usa, bollywood',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_BANGLA_STATIONS = [
-    {
-        stationuuid: 'custom-air-kolkata-geetanjali',
-        name: 'AIR Kolkata Geetanjali',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio055/hlspbaudio05564kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, kolkata, geetanjali, air, all india radio, news, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-fm-gold-kolkata',
-        name: 'AIR FM Gold Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
-        name: 'Akashvani FM Rainbow Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-bangla-net',
-        name: 'Radio Bangla Net',
-        url_resolved: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SP_R3563475_SC',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-bangla-net.jpg',
-        country: 'India',
-        tags: 'bangla, radio bangla net, music, kolkata, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-akashvani-maitree-kolkata',
-        name: 'AIR Akashvani Maitree Kolkata',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, maitree, kolkata, air, news, culture',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-siliguri',
-        name: 'Akashvani Siliguri',
-        url_resolved: 'https://radio.wavespb.com/live/165856ba98ca031a/165856ba98ca031a.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, siliguri, akashvani, regional, news, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-mixify-bengali-hits',
-        name: 'Mixify Bengali Hits',
-        url_resolved: 'https://server.mixify.in/listen/bangla/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mixify-bengali.jpg',
-        country: 'India',
-        tags: 'bangla, mixify, bengali, hits, pop, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-hot-now-bangla',
-        name: 'Hot Now Bangla',
-        url_resolved: 'https://stream.radiotreetal.com/listen',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/hot-now-bangla.jpg',
-        country: 'India',
-        tags: 'bangla, hot now, bengali, entertainment, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-bongonet-robichhaya',
-        name: 'Radio BongOnet Robichhaya',
-        url_resolved: 'http://radio.rudeep.ru:8000/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/robichhaya.jpg',
-        country: 'India',
-        tags: 'bangla, rabindra sangeet, robichhaya, bengali, classic',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_DJ_REMIX_STATIONS = [
-    {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
-        country: 'India',
-        tags: 'dj remix, remix, club remix, dance, party, my club remix',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-anbu-fm-hindi',
-        name: 'Anbu FM Hindi',
-        url_resolved: 'https://stream.zeno.fm/u7yaqq493v8uv',
-        fallbackUrls: ['https://stream.zeno.fm/dfeeuq493v8uv'],
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/anbu-fm-hindi.jpg',
-        country: 'India',
-        tags: 'dj remix, remix, anbu fm hindi, hindi, dance, bollywood, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-manpasand',
-        name: 'Radio Manpasand',
-        url_resolved: 'https://c5.radioboss.fm:18125/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/08/radio-manpasand-hindi.jpg',
-        country: 'India',
-        tags: 'dj remix, remix, radio manpasand, hindi, bollywood, dance, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-beyond',
-        name: 'Bollywood Beyond',
-        url_resolved: 'https://s6.yesstreaming.net/proxy/john1237?mp=/live',
-        favicon: 'https://cdn.onlineradiobox.com/img/fblogo/8/24708.v7.png',
-        country: 'India',
-        tags: 'dj remix, remix, bollywood beyond, dance, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bollywood-workout',
-        name: 'Bollywood Workout',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodworkout/icecast.audio',
-        favicon: 'https://manager.uber.radio/static/uploads/station/fa07c5f2-f53d-450c-93ac-db31e477db92.png',
-        country: 'India',
-        tags: 'dj remix, remix, workout, fitness, high energy, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '9a60d09a-a363-4764-90d9-52e7608cc7f9',
-        name: 'MY Radio DJ',
-        url_resolved: 'https://stream.zeno.fm/84h97t3ewg0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/07/my-radio-dj.jpg',
-        country: 'India',
-        tags: 'dj remix, remix, my radio dj, bollywood, hindi, dance, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bombaybeats',
-        name: 'Bombaybeats',
-        url_resolved: 'https://strmreg.1.fm/bombaybeats_mobile_mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/1.FM_Logo.svg/512px-1.FM_Logo.svg.png',
-        country: 'India',
-        tags: 'dj remix, remix, bombaybeats, 1.fm, dance, hits',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_BHOJPURI_STATIONS = [
-    {
-        stationuuid: 'custom-bhojpuri-hits',
-        name: 'Bhojpuri Superhits Radio',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhojpuri, regional, bihar, hits, sangeet',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-kesari-bhojpuri',
-        name: 'Radio Kesari Bhojpuri FM',
-        url_resolved: 'https://stream.zeno.fm/7yhq985hnxhvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhojpuri, bihar, fm, regional, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-badal-bhojpuri',
-        name: 'Radio Badal Bhojpuri',
-        url_resolved: 'https://stream.zeno.fm/nhrtcxg09u8uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhojpuri, regional, folk, bihar',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-rang-bhojpuri',
-        name: 'Radio Rang Bhojpuri',
-        url_resolved: 'http://stream.zeno.fm/44r9x09cqchvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhojpuri, songs, hits, bihar',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_TAMIL_STATIONS = [
-    {
-        stationuuid: 'custom-air-rainbow-chennai',
-        name: 'AIR FM Rainbow Chennai',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio022/chunklist.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, chennai, tamil',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-gold-chennai',
-        name: 'AIR FM Gold Chennai',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio021/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, fm gold, chennai, tamil, classics',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-chennai',
-        name: 'Akashvani Chennai',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, chennai, tamil, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-kodai-fm',
-        name: 'AIR Kodai FM',
-        url_resolved: 'https://radio.wavespb.com/live/eef8fc0421c2cc48/eef8fc0421c2cc48.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, kodaikanal, tamil, fm rainbow',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-tamil-primary',
-        name: 'AIR Tamil Primary',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, tamil, chennai, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-nagercoil-fm',
-        name: 'AIR Nagercoil FM',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, nagercoil, tamil, regional, fm',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vividh-bharati-chennai',
-        name: 'AIR Vividh Bharati Chennai',
-        url_resolved: 'https://radio.wavespb.com/live/f893db91dedcb4ab/f893db91dedcb4ab.m3u8',
-        fallbackUrls: ['https://air.pc.cdn.bitgravity.com/air/live/pbaudio024/chunklist.m3u8'],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, vividh bharati, chennai, hindi, tamil',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_TELUGU_STATIONS = [
-    {
-        stationuuid: 'custom-air-rainbow-hyderabad',
-        name: 'AIR FM Rainbow Hyderabad',
-        url_resolved: 'https://radio.wavespb.com/live/3a02c5c035815bb9/3a02c5c035815bb9.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, hyderabad, telugu',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-hyderabad',
-        name: 'Akashvani Hyderabad',
-        url_resolved: 'https://radio.wavespb.com/live/1c701f7b70df2568/1c701f7b70df2568.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, hyderabad, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-tirupati',
-        name: 'Akashvani Tirupati',
-        url_resolved: 'https://radio.wavespb.com/live/1119aa26b4e9f653/1119aa26b4e9f653.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, tirupati, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-visakhapatnam',
-        name: 'Akashvani Visakhapatnam',
-        url_resolved: 'https://radio.wavespb.com/live/8362d532bd498fd0/8362d532bd498fd0.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, visakhapatnam, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-visakhapatnam',
-        name: 'AIR FM Rainbow Visakhapatnam',
-        url_resolved: 'https://radio.wavespb.com/live/147314c8aedf4389/147314c8aedf4389.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow, visakhapatnam, telugu, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-kothagudem',
-        name: 'Akashvani Kothagudem',
-        url_resolved: 'https://radio.wavespb.com/live/8416764ec0889597/8416764ec0889597.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, kothagudem, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-kadapa',
-        name: 'Akashvani Kadapa',
-        url_resolved: 'https://radio.wavespb.com/live/26ec521ec4f7c684/26ec521ec4f7c684.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, kadapa, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-markapur',
-        name: 'Akashvani Markapur',
-        url_resolved: 'https://radio.wavespb.com/live/b11784e3b37b7620/b11784e3b37b7620.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, markapur, telugu, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-vividh-bharati-hyderabad',
-        name: 'AIR Vividh Bharati Hyderabad',
-        url_resolved: 'https://radio.wavespb.com/live/89969ad91f106dde/89969ad91f106dde.m3u8',
-        fallbackUrls: ['https://air.pc.cdn.bitgravity.com/air/live/pbaudio034/playlist.m3u8'],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, vividh bharati, hyderabad, hindi, telugu',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sai-telugu',
-        name: 'Radio Sai Telugu Stream',
-        url_resolved: 'http://stream.radiosai.net:8020/',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'telugu, devotional, spiritual, radio sai',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_OTHER_LANGUAGES_STATIONS = [
-    {
-        stationuuid: 'custom-air-rainbow-bengaluru',
-        name: 'AIR FM Rainbow Bengaluru (Kannada)',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio031/playlist.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, bengaluru, kannada',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-bengaluru',
-        name: 'Akashvani Bengaluru (Kannada)',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio030/hlspbaudio030_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, akashvani, bengaluru, kannada, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-amruthavarshini',
-        name: 'AIR Amruthavarshini (Classical)',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, amruthavarshini, carnatic, classical, kannada',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-ananthapuri-fm',
-        name: 'AIR Ananthapuri FM (Malayalam)',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, ananthapuri fm, kerala, malayalam, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-manjeri-fm',
-        name: 'AIR FM Manjeri (Malayalam)',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio029/hlspbaudio029_Auto.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, manjeri, malayalam, kerala, regional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-pune',
-        name: 'Akashvani Pune (Marathi)',
-        url_resolved: 'https://radio.wavespb.com/live/39d650ca0476a1fe/39d650ca0476a1fe.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, pune, marathi, regional',
-        lastcheckok: 1
-    }
-];
-
-const CUSTOM_RUSSIAN_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-rt-news-russia',
-        name: 'RT News Russia',
-        url_resolved: 'http://icecast.rt.cdnvideo.ru/rtnews',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/RT_logo.svg',
-        country: 'Russia',
-        tags: 'russian news, news, russia, rt, world news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sputnik-russia',
-        name: 'Radio Sputnik Russia',
-        url_resolved: 'https://voiceofrussia.icecast.mfn.ru/voxru128.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Sputnik_logo.svg/512px-Sputnik_logo.svg.png',
-        country: 'Russia',
-        tags: 'russian news, sputnik, news, russia',
-        lastcheckok: 1
-    }
-];
-
-// Application State
-let currentStations = [];
-let rawFetchedStations = [];
-let blockedStationNames = [];
-try {
-    const rawBlocked = localStorage.getItem('fm_blocked_station_names');
-    if (rawBlocked) blockedStationNames = JSON.parse(rawBlocked);
-    if (!Array.isArray(blockedStationNames)) blockedStationNames = [];
-} catch (e) {
-    blockedStationNames = [];
-}
-let isBlockRadioModeActive = localStorage.getItem('fm_block_radio_mode') === 'true';
-let autoScanDuration = parseInt(localStorage.getItem('fm_auto_scan_duration') || '7', 10);
-if (isNaN(autoScanDuration) || autoScanDuration < 1) autoScanDuration = 7;
-
-function isNameBlocked(stationName) {
-    if (!stationName || typeof stationName !== 'string') return false;
-    const targetName = stationName.trim().toLowerCase();
-    if (!targetName) return false;
-    return blockedStationNames.some(blocked => {
-        const b = (blocked || '').trim().toLowerCase();
-        return b && targetName.includes(b);
-    });
-}
-
-// Default Pre-Loaded Cyber Deck Playlist (29 Curated Stations)
-const DEFAULT_PLAYLIST = [
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-kanpur',
-        name: 'AIR FM Rainbow Kanpur',
-        url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, kanpur, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-lucknow',
-        name: 'AIR FM Rainbow Lucknow',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
-        name: 'Radio Mirchi Lucknow',
-        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'hindi, mirchi, lucknow, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
-        country: 'India',
-        tags: 'dj remix, club remix, dance, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-classic-radio-bhakti-sangeet',
-        name: 'CLASSIC RADIO BHAKTI SANGEET',
-        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'e928bf7b-7de2-4447-87ec-369d1be1b9f5',
-        name: 'BOLLYWOOD GAANE PURANE',
-        url_resolved: 'https://stream.zeno.fm/6n6ewddtad0uv',
-        favicon: 'https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg',
-        country: 'India',
-        tags: 'retro, oldies, bollywood gaane purane, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-hanuman',
-        name: 'BHAKTI WORLD - HANUMAN',
-        url_resolved: 'http://2bhanuman.out.airtime.pro:8000/2bhanuman_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, hanuman, devotional, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-krishna',
-        name: 'BHAKTI WORLD - KRISHNA',
-        url_resolved: 'http://millenniumhits.out.airtime.pro:8000/millenniumhits_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, krishna, sangeet, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2b-radio-sangam-shiva',
-        name: '2B! RADIO SANGAM SHIVA',
-        url_resolved: 'http://hot.out.airtime.pro:8000/hot_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, shiva, sangam, spiritual',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '354a6477-586d-42f9-9d17-b89631882f0c',
-        name: 'RADIO GAANA',
-        url_resolved: 'https://sp14.instainternet.com/8044/stream',
-        favicon: 'https://radiohotstar.com/logo2.png',
-        country: 'India',
-        tags: 'hindi, bollywood, music, gaana, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-gazal-radio-london',
-        name: 'GAZAL RADIO LONDON',
-        url_resolved: 'https://streaming.webhostnepal.com/8018/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/gazal-radio-london-uk.png',
-        country: 'India',
-        tags: 'ghazal, gazal, hindi, poetry, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '333d99b7-cbe5-4555-b372-eef02f1658f0',
-        name: 'Rocker Radio Geetmala',
-        url_resolved: 'https://stream.zeno.fm/du9443htcfhvv',
-        favicon: 'https://zeno.fm/static/icons/apple-icon-120x120.png',
-        country: 'India',
-        tags: 'geetmala, retro, hindi, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati',
-        name: 'VIVIDH BHARATI AIR',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'hindi, vividh bharati, air, bollywood, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'f93276cc-5c5d-4000-8587-2b7a3b89ec9c',
-        name: 'INDIANLINKRADIO',
-        url_resolved: 'https://indianlink1.radioca.st/;',
-        favicon: 'https://radiosindia.com/images/indianlinkradio.jpg',
-        country: 'India',
-        tags: 'indianlink, hindi, radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '5b7687b7-7bef-40ac-b854-81a89c011610',
-        name: 'DIVERSE FM',
-        url_resolved: 'https://carol.epichosts.co.uk:8570/;',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/diverse-fm-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, radio, music, diverse fm',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '7b130d03-6142-4de2-85db-a821b5949468',
-        name: 'LATAMANGESHKARRADIO',
-        url_resolved: 'https://stream.zeno.fm/87xam8pf7tzuv',
-        favicon: 'https://radiosindia.com/images/latamangeshkarradio.jpg',
-        country: 'India',
-        tags: 'singer, lata mangeshkar, hindi, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6124c9b3-024c-4650-9c68-a5de9a7d89eb',
-        name: 'HITS OF LATA MANGESHKAR',
-        url_resolved: 'http://stream.zeno.fm/g95zm67prfhvv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
-        country: 'India',
-        tags: 'bollywood,desi,hindi,indian,lata mangeshkar',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '62a5bcf1-ebc5-4cb6-afeb-d40ac4195ab3',
-        name: 'HITS OF KISHOR KUMAR',
-        url_resolved: 'http://stream.zeno.fm/pg6rqp8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'singer, kishor kumar, hindi, classics, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '37b729d1-4e04-4a51-aea8-f5f517a3d469',
-        name: 'KISHORE KUMAR RADIO',
-        url_resolved: 'https://stream.zeno.fm/0ghtfp8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'singer, kishore kumar, hindi, classics, retro, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '24b4b919-ea81-4e48-8682-ba0fdf9e3a46',
-        name: 'GOLDY MUKESH RADIO',
-        url_resolved: 'https://stream.zeno.fm/t39watus1p8uv',
-        favicon: 'https://zeno.fm/static/icons/apple-icon-120x120.png',
-        country: 'India',
-        tags: 'bollywood,mukesh,oldies,classics,goldy',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-wion-live-tv',
-        name: 'WION LIVE TV',
-        url_resolved: 'https://d7x8z4yuq42qn.cloudfront.net/index_3.m3u8',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/WION_Logo.svg/512px-WION_Logo.svg.png',
-        country: 'India',
-        tags: 'news, tv, english, wion, live tv',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-fm-gold-kolkata',
-        name: 'AIR FM GOLD KOLKATA',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio057/hlspbaudio05764kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, air fm gold, kolkata, classics, oldies, news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-fm-rainbow-kolkata',
-        name: 'AKASHVANI FM RAINBOW KOLKATA',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio058/hlspbaudio05864kbps.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'bangla, fm rainbow, kolkata, music, pop, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-bangla-net',
-        name: 'RADIO BANGLA NET',
-        url_resolved: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SP_R3563475_SC',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-bangla-net.jpg',
-        country: 'India',
-        tags: 'bangla, radio bangla net, music, kolkata, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-akashvani-maitree-kolkata',
-        name: 'AIR AKASHVANI MAITREE KOLKATA',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio245/hlspbaudio24564kbps.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, maitree, kolkata, air, news, culture',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-akashvani-siliguri',
-        name: 'AKASHVANI SILIGURI',
-        url_resolved: 'https://radio.wavespb.com/live/165856ba98ca031a/165856ba98ca031a.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'bangla, siliguri, akashvani, regional, news, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-mixify-bengali-hits',
-        name: 'MIXIFY BENGALI HITS',
-        url_resolved: 'https://server.mixify.in/listen/bangla/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mixify-bengali.jpg',
-        country: 'India',
-        tags: 'bangla, mixify, bengali, hits, pop, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-hot-now-bangla',
-        name: 'HOT NOW BANGLA',
-        url_resolved: 'https://stream.radiotreetal.com/listen',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/hot-now-bangla.jpg',
-        country: 'India',
-        tags: 'bangla, hot now, bengali, entertainment, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-bongonet-robichhaya',
-        name: 'RADIO BONGONET ROBICHHAYA',
-        url_resolved: 'http://radio.rudeep.ru:8000/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/robichhaya.jpg',
-        country: 'India',
-        tags: 'bangla, rabindra sangeet, robichhaya, bengali, classic',
-        lastcheckok: 1
-    }
-];
-
-function isDeprecatedBuiltInStreamUrl(url) {
-    if (!url || typeof url !== 'string') return false;
-    return /airhlspush\.pc\.cdn\.bitgravity\.com\/httppush\/hlspbaudio0(?:0[2-9]|1[0-8]|20|25|32)\//i.test(url)
-        || /air\.pc\.cdn\.bitgravity\.com\/air\/live\/pbaudio(?:138|164|233|251|252|300)\//i.test(url)
-        || /surfernetwork\.com\/.*\?zt=/i.test(url);
-}
-
-function isBrokenCustomLogoUrl(url) {
-    if (!url || typeof url !== 'string') return true;
-    const trimmed = url.trim();
-    if (!trimmed) return true;
-    return isDefaultLogo(trimmed)
-        || trimmed.includes('512px-All_India_Radio_logo.svg.png')
-        || trimmed.includes('/2023/06/bollywood-beyond.jpg')
-        || trimmed.includes('/2023/06/bollywood-workout.jpg');
-}
-
-function repairPlaylistLogos(playlist) {
-    if (!Array.isArray(playlist)) return [];
-    const referenceCatalog = [
-        ...CUSTOM_SINGER_STATIONS,
-        ...CUSTOM_GHAZAL_STATIONS,
-        ...CUSTOM_PUNJABI_STATIONS,
-        ...CUSTOM_BHAKTI_STATIONS,
-        ...CUSTOM_HINDI_STATIONS,
-        ...CUSTOM_AUSTRALIAN_NEWS_STATIONS,
-        ...CUSTOM_EURO_NEWS_STATIONS,
-        ...CUSTOM_BBC_UK_NEWS_STATIONS,
-        ...CUSTOM_US_NEWS_STATIONS,
-        ...CUSTOM_WORLD_NEWS_STATIONS,
-        ...CUSTOM_GLOBAL_POP_STATIONS,
-        ...CUSTOM_NEWS_STATIONS,
-        ...CUSTOM_AIR_STATIONS,
-        ...CUSTOM_BANGLA_STATIONS,
-        ...CUSTOM_DJ_REMIX_STATIONS,
-        ...CUSTOM_BHOJPURI_STATIONS,
-        ...CUSTOM_TAMIL_STATIONS,
-        ...CUSTOM_TELUGU_STATIONS,
-        ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-        ...CUSTOM_RUSSIAN_NEWS_STATIONS,
-        ...DEFAULT_PLAYLIST
+    const PDF_FILTER_TEMPLATES = [
+      { id: 'original',    name: 'Original',     adj: { brightness: 100, contrast: 100, darkness: 0,  colour: 100, hue: 0,   sharpness: 0  } },
+      { id: 'magic',       name: 'Magic Color',  adj: { brightness: 112, contrast: 135, darkness: 0,  colour: 130, hue: 0,   sharpness: 35 } },
+      { id: 'autoscan',    name: 'Doc Scan',     adj: { brightness: 118, contrast: 145, darkness: 0,  colour: 105, hue: 0,   sharpness: 45 } },
+      { id: 'bwcrisp',     name: 'B&W Crisp',    adj: { brightness: 115, contrast: 185, darkness: 0,  colour: 0,   hue: 0,   sharpness: 50 } },
+      { id: 'grayscale',   name: 'Grayscale',    adj: { brightness: 105, contrast: 120, darkness: 0,  colour: 0,   hue: 0,   sharpness: 15 } },
+      { id: 'lighten',     name: 'Lighten',      adj: { brightness: 132, contrast: 110, darkness: 0,  colour: 100, hue: 0,   sharpness: 10 } },
+      { id: 'deepink',     name: 'Deep Ink',     adj: { brightness: 98,  contrast: 165, darkness: 8,  colour: 115, hue: 0,   sharpness: 35 } },
+      { id: 'warmpaper',   name: 'Warm Paper',   adj: { brightness: 106, contrast: 112, darkness: 0,  colour: 125, hue: -12, sharpness: 10 } },
+      { id: 'coolink',     name: 'Cool White',   adj: { brightness: 104, contrast: 118, darkness: 0,  colour: 115, hue: 14,  sharpness: 15 } },
+      { id: 'softdark',    name: 'Soft Dim',     adj: { brightness: 92,  contrast: 115, darkness: 18, colour: 90,  hue: 0,   sharpness: 0  } }
     ];
 
-    let changed = false;
-    const repaired = playlist.map(station => {
-        if (!station) return station;
-        const normName = (station.name || '').trim().toLowerCase();
-        const streamUrl = (station.url_resolved || station.url || '').trim().toLowerCase();
-        const match = referenceCatalog.find(ref =>
-            (ref.stationuuid && station.stationuuid && ref.stationuuid === station.stationuuid) ||
-            (streamUrl && (ref.url_resolved || ref.url || '').trim().toLowerCase() === streamUrl) ||
-            (normName && (ref.name || '').trim().toLowerCase() === normName)
-        );
+    const CROP_RATIOS = {
+      original: null,
+      a4: 210 / 297,
+      letter: 8.5 / 11,
+      '1:1': 1,
+      '4:3': 4 / 3,
+      '3:4': 3 / 4,
+      '16:9': 16 / 9,
+      '9:16': 9 / 16,
+      idcard: 85.6 / 53.98
+    };
 
-        let updated = station;
-        const currentFav = station.favicon || '';
-        const brandLogo = getStationBrandLogo(station.name);
-        if (brandLogo) {
-            if (currentFav !== brandLogo) {
-                updated = { ...updated, favicon: brandLogo };
-                changed = true;
-            }
-        } else if (isBrokenCustomLogoUrl(currentFav)) {
-            const nextFav = (match && !isBrokenCustomLogoUrl(match.favicon)) ? match.favicon : '';
-            if (nextFav !== currentFav) {
-                updated = { ...updated, favicon: nextFav };
-                changed = true;
-            }
+    const DEFAULT_PDF_NAME = 'RK pdf file';
+
+    const state = {
+      pdfName: DEFAULT_PDF_NAME,
+      layoutMode: 'grid',
+      pages: [],
+      activePageIndex: 0,
+      activeFilterKey: 'brightness',
+      exportFormat: 'pdf',
+      exportQuality: 'standard',
+      exportPageFit: 'a4',
+      operationCancelled: false,
+      notificationsEnabled: false,
+      templateTarget: 'front',
+      editingTemplatePageId: null,
+      cameraStream: null,
+      cameraFacing: 'environment',
+      cameraTorchOn: false,
+      cameraGridVisible: false,
+      cameraRatio: 'a4',
+      cameraZoom: 1.0,
+      cameraDigitalZoom: 1.0,
+      cameraFocusMode: 'auto',
+      cameraFocusLevel: 0.5,
+      cameraFocusHwSupported: false,
+      cameraMaxClarityFilter: '',
+      pageNumbers: {
+        enabled: false,
+        position: 'footer',
+        align: 'center',
+        start: 1,
+        format: 'simple',
+        fontSize: 16,
+        skipFront: false,
+        skipLast: false
+      },
+      crop: {
+        sourceImg: null,
+        rawCanvas: null,
+        previewRawCanvas: null,
+        previewCache: {},
+        fromCamera: false,
+        rotation: 0,
+        ratioKey: 'original',
+        aspectRatio: null,
+        enhanceMode: 'crystal',
+        corners: {
+          tl: { x: 0, y: 0 },
+          tr: { x: 1, y: 0 },
+          br: { x: 1, y: 1 },
+          bl: { x: 0, y: 1 }
+        },
+        activeHandle: null,
+        isMovingBox: false,
+        moveStartPtr: null,
+        moveStartCorners: null,
+        startRect: null
+      }
+    };
+
+    const viewerZoomState = {
+      scale: 1,
+      minScale: 1,
+      maxScale: 4,
+      panX: 0,
+      panY: 0
+    };
+
+    const eraserState = {
+      active: false,
+      shape: 'round',
+      size: 28,
+      color: '#ffffff',
+      strokes: [],
+      currentStroke: null,
+      isDrawing: false
+    };
+
+    const textEditState = {
+      text: '',
+      fontFamily: 'Inter, sans-serif',
+      fontSize: 44,
+      bold: false,
+      italic: false,
+      underline: false,
+      color: '#0f172a',
+      bgEnabled: false,
+      bgColor: '#fef08a',
+      x: 0.5,
+      y: 0.5,
+      previewImg: null,
+      dragging: false
+    };
+
+    let sharedThumbCanvas = null;
+    let sharedExportCanvas = null;
+    let activeViewerImgCache = { src: null, img: null };
+    let sharpenDebounceTimer = null;
+    let isDraggingCard = false;
+    let draggedPageId = null;
+
+    function createDefaultAdjustments() {
+      return { brightness: 100, contrast: 100, darkness: 0, colour: 100, hue: 0, sharpness: 0 };
+    }
+
+    function isDefaultAdjustments(adj) {
+      return (
+        adj.brightness === 100 &&
+        adj.contrast === 100 &&
+        adj.darkness === 0 &&
+        adj.colour === 100 &&
+        adj.hue === 0 &&
+        adj.sharpness === 0
+      );
+    }
+
+    function adjustmentsMatch(a, b) {
+      return (
+        a.brightness === b.brightness &&
+        a.contrast === b.contrast &&
+        a.darkness === b.darkness &&
+        a.colour === b.colour &&
+        a.hue === b.hue &&
+        a.sharpness === b.sharpness
+      );
+    }
+
+    function getCssFilterString(adj) {
+      return `brightness(${adj.brightness}%) contrast(${adj.contrast}%) saturate(${adj.colour}%) hue-rotate(${adj.hue}deg)`;
+    }
+
+    // =========================================================================
+    // 2. THEME MANAGEMENT
+    // =========================================================================
+    function initTheme() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('docuscan_theme') || 'light'; } catch (_) {}
+      applyTheme(saved);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('docuscan_theme', next); } catch (_) {}
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const sun = document.getElementById('themeIconSun');
+      const moon = document.getElementById('themeIconMoon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', theme !== 'dark');
+        moon.classList.toggle('hidden', theme === 'dark');
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES, TOAST & PROGRESS OVERLAY
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!state.notificationsEnabled) {
+        clearTimeout(toastTimer);
+        if (toast) {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
         }
+        return;
+      }
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
 
-        const currentUrl = station.url_resolved || station.url || '';
-        const shouldSyncBuiltInStream = Boolean(
-            match &&
-            match.url_resolved &&
-            (isDeprecatedBuiltInStreamUrl(currentUrl) ||
-                (station.stationuuid && String(station.stationuuid).startsWith('custom-') && match.url_resolved !== currentUrl))
-        );
-        if (shouldSyncBuiltInStream) {
-            updated = {
-                ...updated,
-                url_resolved: match.url_resolved,
-                fallbackUrls: Array.isArray(match.fallbackUrls) ? [...match.fallbackUrls] : undefined,
-                corsRestricted: Boolean(match.corsRestricted)
-            };
-            changed = true;
-        } else if (match && Array.isArray(match.fallbackUrls) && !Array.isArray(updated.fallbackUrls)) {
-            updated = {
-                ...updated,
-                fallbackUrls: [...match.fallbackUrls]
-            };
-            changed = true;
-        }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
-        return updated;
-    });
+    function sanitizeFilename(name) {
+      return (name || DEFAULT_PDF_NAME).trim().replace(/[<>:"/\\|?*]+/g, '_') || DEFAULT_PDF_NAME;
+    }
 
-    if (changed) {
+    function yieldToMain() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    function freeCanvas(canvas) {
+      if (!canvas) return;
+      try {
+        canvas.width = 0;
+        canvas.height = 0;
+      } catch (_) {}
+    }
+
+    function isValidImageDataUrl(url) {
+      return typeof url === 'string' && url.startsWith('data:image/') && url.length > 64;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function decodeImageFast(src) {
+      if (typeof createImageBitmap === 'function' && src.startsWith('data:')) {
         try {
-            localStorage.setItem('fm_playlist', JSON.stringify(repaired));
-        } catch (e) {}
-    }
-    return repaired;
-}
-
-function getInitialPlaylist() {
-    let saved = null;
-    try {
-        const raw = localStorage.getItem('fm_playlist');
-        if (raw) saved = JSON.parse(raw);
-    } catch (e) {
-        saved = null;
-    }
-
-    const hasSyncedDefault = localStorage.getItem('fm_playlist_v5_kanpur_lucknow_synced');
-    if (!hasSyncedDefault || !Array.isArray(saved) || saved.length === 0) {
-        const existingList = Array.isArray(saved) ? saved : [];
-        const extraStations = existingList.filter(s => 
-            !DEFAULT_PLAYLIST.some(ds => ds.stationuuid === s.stationuuid || ds.name.trim().toLowerCase() === (s.name || '').trim().toLowerCase())
-        );
-        const merged = repairPlaylistLogos([...DEFAULT_PLAYLIST, ...extraStations]);
-        localStorage.setItem('fm_playlist', JSON.stringify(merged));
-        localStorage.setItem('fm_playlist_v5_kanpur_lucknow_synced', 'true');
-        return merged;
+          const res = await fetch(src);
+          const blob = await res.blob();
+          const bitmap = await createImageBitmap(blob);
+          return {
+            drawable: bitmap,
+            width: bitmap.width,
+            height: bitmap.height,
+            close: () => { try { bitmap.close(); } catch (_) {} }
+          };
+        } catch (_) {}
+      }
+      const img = await loadImage(src);
+      return { drawable: img, width: img.naturalWidth, height: img.naturalHeight, close: null };
     }
 
-    return repairPlaylistLogos(saved);
-}
-
-function isPermanentlyExcludedStation(station) {
-    if (!station) return true;
-    const name = (station.name || '').toLowerCase();
-    const tags = (station.tags || '').toLowerCase();
-    const uuid = (station.stationuuid || '').toLowerCase();
-    if (name.includes('jesus') || tags.includes('jesus')) return true;
-    if (name.includes('dd news') || name.includes('dd national')) return true;
-    if (uuid === 'custom-air-news-247' || /air\s*news\s*24\s*[/x]?\s*7/i.test(name)) return true;
-    if (
-        uuid === 'custom-air-delhi-indraprastha'
-        || uuid === 'custom-air-gold-mumbai'
-        || uuid === 'custom-akashvani-mumbai'
-        || uuid === 'custom-akashvani-asmita-mumbai'
-        || /indraprasth/i.test(name)
-        || /fm\s*gold\s*mumbai/i.test(name)
-        || /asmita\s*mumbai/i.test(name)
-        || /akash\s*[vw]ani\s*mumbai/i.test(name)
-    ) return true;
-    return false;
-}
-
-let currentPlaylist = getInitialPlaylist().filter(s => !isPermanentlyExcludedStation(s));
-let currentStationIndex = -1;
-let currentSource = 'search';
-let currentMode = 'India';
-let isMuted = false;
-let lastVolume = 30;
-let isHDEQEnabled = false;
-let isDJBoostEnabled = false;
-let is3DSurroundEnabled = false;
-let isVolBoostEnabled = true;
-let isSmartScanning = false;
-let smartScanTimeout = null;
-let playCheckTimeout = null;
-let queueTickerInterval = null;
-let showingNextInQueue = true;
-let lastQuery = '';
-let lastCountry = '';
-let lastTag = '';
-let wakeLock = null;
-let consecutiveErrors = 0;
-let sleepTimerId = null;
-let currentVolumeLevel = 30;
-
-// Web Audio API Audio Engine (High-Output Sound Effect Boost Pipeline)
-let audioCtx = null;
-let sourceNode = null;
-let masterGainNode = null;
-let masterLimiterNode = null;
-let djBassFilter = null;
-let eqHdTrebleFilter = null;
-let eqHdMidFilter = null;
-let surroundDelayNode = null;
-let surroundFeedbackGain = null;
-let analyserNode = null;
-let freqDataArray = null;
-
-function initAudioEngine() {
-    if (audioCtx) return;
-    try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-
-        audioCtx = new AudioContextClass();
-        lastAudioCtxState = audioCtx.state || '';
-        audioCtx.addEventListener('statechange', () => {
-            const prevState = lastAudioCtxState;
-            const nextState = audioCtx ? audioCtx.state : '';
-            lastAudioCtxState = nextState;
-
-            if (nextState === 'interrupted') {
-                if (isRadioDesiredOn) {
-                    pauseForExternalMedia();
-                }
-            } else if (prevState === 'interrupted' && nextState !== 'interrupted') {
-                if (isRadioDesiredOn && isPausedByExternalMedia) {
-                    resumeRadioAfterExternalMedia('audiocontext-resumed');
-                }
-            } else if (nextState === 'suspended' && isRadioDesiredOn && !isPausedByExternalMedia && audioPlayer && !audioPlayer.paused) {
-                audioCtx.resume().catch(() => {});
-            }
-        });
-
-        // 1. Media Element Source Node
-        sourceNode = audioCtx.createMediaElementSource(audioPlayer);
-
-        // 2. DJ Boost Node: Low-shelf filter (+8.0 dB = +80% low frequency amplitude boost @ 120Hz)
-        djBassFilter = audioCtx.createBiquadFilter();
-        djBassFilter.type = 'lowshelf';
-        djBassFilter.frequency.value = 120;
-        djBassFilter.gain.value = 0;
-
-        // 3. HD / EQ Nodes: High-shelf filter (+8.0 dB treble shelf) & Peaking filter (+4.5 dB clarity)
-        eqHdTrebleFilter = audioCtx.createBiquadFilter();
-        eqHdTrebleFilter.type = 'highshelf';
-        eqHdTrebleFilter.frequency.value = 3200;
-        eqHdTrebleFilter.gain.value = 0;
-
-        eqHdMidFilter = audioCtx.createBiquadFilter();
-        eqHdMidFilter.type = 'peaking';
-        eqHdMidFilter.frequency.value = 1800;
-        eqHdMidFilter.Q.value = 1.2;
-        eqHdMidFilter.gain.value = 0;
-
-        // 4. 3D Surround Nodes: Spatial Delay line (+80% soundstage width / depth)
-        surroundDelayNode = audioCtx.createDelay();
-        surroundDelayNode.delayTime.value = 0.025; // 25ms 3D separation
-
-        surroundFeedbackGain = audioCtx.createGain();
-        surroundFeedbackGain.gain.value = 0;
-
-        // 5. Real-time Frequency Analyser Node (feeds station-visual equalizer light glow)
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 512;
-        analyserNode.smoothingTimeConstant = 0.78;
-        analyserNode.minDecibels = -88;
-        analyserNode.maxDecibels = -18;
-        freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
-
-        // 6. Master Gain Node (2.2x Output Boost when Vol-Boost is checked) + Soft Limiter
-        masterGainNode = audioCtx.createGain();
-        masterGainNode.gain.value = isVolBoostEnabled ? (currentVolumeLevel / 100) * 2.2 : (currentVolumeLevel / 100);
-
-        masterLimiterNode = audioCtx.createDynamicsCompressor();
-        masterLimiterNode.threshold.value = -3;
-        masterLimiterNode.knee.value = 6;
-        masterLimiterNode.ratio.value = 12;
-        masterLimiterNode.attack.value = 0.003;
-        masterLimiterNode.release.value = 0.15;
-
-        // Connect Processing Graph:
-        // source -> djBass -> eqHdTreble -> eqHdMid -> analyser -> masterGain -> limiter -> destination
-        sourceNode.connect(djBassFilter);
-        djBassFilter.connect(eqHdTrebleFilter);
-        eqHdTrebleFilter.connect(eqHdMidFilter);
-        eqHdMidFilter.connect(analyserNode);
-
-        // Parallel 3D Surround Spatial Routing
-        eqHdMidFilter.connect(surroundDelayNode);
-        surroundDelayNode.connect(surroundFeedbackGain);
-        surroundFeedbackGain.connect(analyserNode);
-
-        analyserNode.connect(masterGainNode);
-        masterGainNode.connect(masterLimiterNode);
-        masterLimiterNode.connect(audioCtx.destination);
-
-        // Ensure HTML5 audio element stays at unity volume so Web Audio gain controls full range
-        audioPlayer.volume = 1.0;
-    } catch (err) {
-        console.warn('Web Audio Engine init note:', err);
-    }
-}
-
-let userHasInteracted = false;
-function isMobilePlaybackEnvironment() {
-    const ua = navigator.userAgent || '';
-    const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-    const isIPadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-    const isTouchCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024;
-    return Boolean(isMobileUa || isIPadOs || isTouchCoarse);
-}
-
-function needsWebAudioPipeline() {
-    if (audioCtx) return true;
-    if (isHDEQEnabled || isDJBoostEnabled || is3DSurroundEnabled) return true;
-    if (isMobilePlaybackEnvironment()) {
-        // Keep mobile playback on native <audio> hardware pipeline by default so minimizing / screen-off never suspends AudioContext
-        return false;
-    }
-    const baseGain = (currentVolumeLevel / 100);
-    const targetGain = isVolBoostEnabled ? baseGain * 2.2 : baseGain;
-    return targetGain > 1.02;
-}
-
-function markUserInteraction() {
-    userHasInteracted = true;
-    ensureAudioContextResumed();
-    applyAudioFXSettings();
-    if (!needsWebAudioPipeline() || (audioCtx && audioCtx.state === 'running')) {
-        ['click', 'touchend', 'keydown'].forEach(evt => {
-            document.removeEventListener(evt, markUserInteraction, true);
-        });
-    }
-}
-['click', 'touchend', 'keydown'].forEach(evt => {
-    document.addEventListener(evt, markUserInteraction, { capture: true });
-});
-
-function ensureAudioContextResumed() {
-    if (!userHasInteracted) return;
-    if (audioCtx || needsWebAudioPipeline()) {
-        initAudioEngine();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-    }
-}
-
-function applyAudioFXSettings() {
-    if (userHasInteracted) {
-        ensureAudioContextResumed();
-    }
-    const currTime = audioCtx ? audioCtx.currentTime : 0;
-
-    // 1. Master Volume & Vol-Boost (2.2x Gain Boost with Limiter when Vol-Boost is active)
-    let baseGain = (currentVolumeLevel / 100);
-    let targetGain = isVolBoostEnabled ? baseGain * 2.2 : baseGain;
-
-    if (masterGainNode && audioCtx) {
-        if (audioPlayer.volume !== 1.0) {
-            audioPlayer.volume = 1.0;
-        }
-        masterGainNode.gain.setTargetAtTime(targetGain, currTime, 0.05);
-    } else {
-        // Fallback for HTML5 audio volume
-        audioPlayer.volume = Math.min(1.0, targetGain);
+    async function generateThumbnail(src, maxWidth = 360) {
+      try {
+        const decoded = await decodeImageFast(src);
+        const scale = Math.min(1, maxWidth / Math.max(decoded.width, decoded.height, 1));
+        const w = Math.max(1, Math.round(decoded.width * scale));
+        const h = Math.max(1, Math.round(decoded.height * scale));
+        if (!sharedThumbCanvas) sharedThumbCanvas = document.createElement('canvas');
+        sharedThumbCanvas.width = w;
+        sharedThumbCanvas.height = h;
+        const ctx = sharedThumbCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(decoded.drawable, 0, 0, w, h);
+        if (decoded.close) decoded.close();
+        return sharedThumbCanvas.toDataURL('image/jpeg', 0.75);
+      } catch (_) {
+        return src;
+      }
     }
 
-    // 2. DJ Boost (+80% Bass Punch = +8.0 dB Low Shelf Filter)
-    if (djBassFilter && audioCtx) {
-        const bassDb = isDJBoostEnabled ? 8.0 : 0.0;
-        djBassFilter.gain.setTargetAtTime(bassDb, currTime, 0.05);
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    // 3. HD / EQ (+80% Sound Clarity = +8.0 dB Treble Shelf & +4.5 dB Mid Clarity)
-    if (eqHdTrebleFilter && eqHdMidFilter && audioCtx) {
-        const trebleDb = isHDEQEnabled ? 8.0 : 0.0;
-        const midDb = isHDEQEnabled ? 4.5 : 0.0;
-        eqHdTrebleFilter.gain.setTargetAtTime(trebleDb, currTime, 0.05);
-        eqHdMidFilter.gain.setTargetAtTime(midDb, currTime, 0.05);
+    function readFileAsArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
     }
 
-    // 4. 3D Surround (+80% Spatial soundstage depth / width)
-    if (surroundFeedbackGain && audioCtx) {
-        const surroundVal = is3DSurroundEnabled ? 0.80 : 0.0;
-        surroundFeedbackGain.gain.setTargetAtTime(surroundVal, currTime, 0.05);
-    }
-}
-
-// DOM Elements
-const audioPlayer = document.getElementById('audio-player');
-let hlsInstance = null;
-let activePlaybackToken = 0;
-let activeStreamFallbackHandler = null;
-let suppressPauseStatus = false;
-let isRadioDesiredOn = false;
-let isPausedByExternalMedia = false;
-let externalPauseTimestamp = 0;
-let isExplicitMediaSessionPause = false;
-let isSwitchingStation = false;
-let isResumingFromInterruption = false;
-let lastAudioCtxState = '';
-let resumeInterruptionDebounceTimer = null;
-let lastAutoResumeAttemptTs = 0;
-const activeExternalInPageMedia = new Set();
-let backgroundListenersInitialized = false;
-const keepAliveAudio = document.getElementById('keep-alive-audio');
-const stationsGrid = document.getElementById('stations-grid');
-const searchInput = document.getElementById('station-search');
-const searchBtn = document.getElementById('search-btn');
-const clearSearchBtn = document.getElementById('clear-search-btn');
-const modeToggleBtn = document.getElementById('mode-toggle-btn');
-const modeToggleText = document.getElementById('mode-toggle-text');
-const modeToggleIcon = document.getElementById('mode-toggle-icon');
-const categoriesBar = document.getElementById('categories-bar');
-const indiaCats = document.getElementById('india-cats');
-const globalCats = document.getElementById('global-cats');
-const catButtons = document.querySelectorAll('.cat-btn');
-const playPauseBtn = document.getElementById('play-pause-btn');
-const prevBtn = document.getElementById('prev-btn');
-const nextBtn = document.getElementById('next-btn');
-const playerStatus = document.getElementById('player-status');
-const currentStationName = document.getElementById('current-station-name');
-const currentStationMeta = document.getElementById('current-station-meta');
-const currentStationImg = document.getElementById('current-station-info-img');
-const addToPlaylistBtn = document.getElementById('add-to-playlist-btn');
-const favHeartIcon = document.getElementById('fav-heart-icon');
-const resultsCount = document.getElementById('results-count');
-const mainLoader = document.getElementById('main-loader');
-const nowPlayingCard = document.querySelector('.now-playing-card');
-const quickControlsToggle = document.getElementById('quick-controls-toggle');
-const quickControlsMenu = document.getElementById('quick-controls-menu');
-const fullscreenBtn = document.getElementById('fullscreen-btn');
-const fullscreenLabel = document.getElementById('fullscreen-label');
-const tabRefreshBtn = document.getElementById('tab-refresh-btn');
-const themeToggle = document.getElementById('theme-toggle');
-const themeIcon = document.getElementById('theme-icon');
-const themeLabel = document.getElementById('theme-label');
-const playlistDeleteToggle = document.getElementById('playlist-delete-toggle');
-const playlistDeleteLabel = document.getElementById('playlist-delete-label');
-const playlistDeleteIcon = document.getElementById('playlist-delete-icon');
-const eqHdBtn = document.getElementById('eq-hd-btn');
-const djBoostBtn = document.getElementById('dj-boost-btn');
-const surround3dBtn = document.getElementById('3d-surround-btn');
-const volBoostCheck = document.getElementById('vol-boost-check-input');
-const smartAutoScanBtn = document.getElementById('smart-auto-scan-btn');
-
-const mainTabs = document.querySelectorAll('.tab-btn:not(.action-btn)');
-const views = {
-    discovery: document.getElementById('discovery-view'),
-    playlist: document.getElementById('playlist-view')
-};
-const quickPlaylistList = document.getElementById('quick-playlist-list');
-const fullPlaylistList = document.getElementById('full-playlist-list');
-const playlistCountBadge = document.getElementById('playlist-count-badge');
-const quickFavCount = document.getElementById('quick-fav-count');
-
-const sleepTimerSelect = document.getElementById('sleep-timer-select');
-const fontSizeSelect = document.getElementById('font-size-select');
-const sleepTimerMenu = document.getElementById('sleep-timer-menu');
-const timerBadge = document.getElementById('timer-badge');
-const gridViewBtn = document.getElementById('grid-view-btn');
-const listViewBtn = document.getElementById('list-view-btn');
-
-// Hero Volume Drag Overlay DOM Elements & State
-const heroVolOverlay = document.getElementById('hero-volume-overlay');
-const heroVolText = document.getElementById('hero-volume-text');
-const heroVolLabel = document.getElementById('hero-volume-label');
-const appMuteIndicator = document.getElementById('app-mute-indicator');
-
-let isDraggingHeroVol = false;
-let volDragStartX = 0;
-let volDragStartValue = 30;
-let volHudTimeout = null;
-
-function syncVolumeMuteUIState(level) {
-    const isZero = level <= 0;
-    isMuted = isZero;
-    if (heroVolOverlay) {
-        heroVolOverlay.classList.toggle('is-muted', isZero);
-    }
-    if (heroVolLabel) {
-        heroVolLabel.textContent = isZero ? 'MUTED' : 'VOLUME';
-    }
-    if (appMuteIndicator) {
-        appMuteIndicator.classList.toggle('visible', isZero);
-    }
-}
-
-function showHeroVolumeHUD(value) {
-    if (!heroVolOverlay || !heroVolText) return;
-    heroVolText.textContent = `${value}`;
-    syncVolumeMuteUIState(value);
-    heroVolOverlay.classList.add('visible');
-
-    clearTimeout(volHudTimeout);
-    volHudTimeout = setTimeout(() => {
-        if (!isDraggingHeroVol) {
-            heroVolOverlay.classList.remove('visible');
-        }
-    }, 1200);
-}
-
-function setupHeroVolumeDrag() {
-    const heroSec = document.getElementById('hero-section') || document.querySelector('.hero-section');
-    if (!heroSec) return;
-
-    let volDragStartY = 0;
-    let scrollStartTop = 0;
-    let dragDirectionLocked = null; // 'horizontal' | 'vertical' | null
-
-    // Mouse Drag
-    heroSec.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
-            return;
-        }
-        isDraggingHeroVol = true;
-        dragDirectionLocked = null;
-        volDragStartX = e.clientX;
-        volDragStartY = e.clientY;
-        scrollStartTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-        volDragStartValue = currentVolumeLevel;
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        if (!isDraggingHeroVol) return;
-
-        const deltaX = e.clientX - volDragStartX;
-        const deltaY = e.clientY - volDragStartY;
-
-        if (!dragDirectionLocked) {
-            if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
-                if (Math.abs(deltaX) >= Math.abs(deltaY)) {
-                    dragDirectionLocked = 'horizontal';
-                    if (heroSec) heroSec.classList.add('is-dragging-vol');
-                    updateVolume(volDragStartValue, true);
-                } else {
-                    dragDirectionLocked = 'vertical';
-                }
-            }
-        }
-
-        if (dragDirectionLocked === 'horizontal') {
-            e.preventDefault();
-            const volChange = Math.round(deltaX * 0.35);
-            let newVol = Math.min(100, Math.max(0, volDragStartValue + volChange));
-            updateVolume(newVol, true);
-        } else if (dragDirectionLocked === 'vertical') {
-            window.scrollTo(0, scrollStartTop - deltaY);
-        }
-    });
-
-    document.addEventListener('mouseup', () => {
-        if (isDraggingHeroVol) {
-            isDraggingHeroVol = false;
-            dragDirectionLocked = null;
-            if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            volHudTimeout = setTimeout(() => {
-                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
-            }, 1000);
-        }
-    });
-
-    // Touch Drag
-    heroSec.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
-            return;
-        }
-        if (e.touches.length === 1) {
-            isDraggingHeroVol = true;
-            dragDirectionLocked = null;
-            volDragStartX = e.touches[0].clientX;
-            volDragStartY = e.touches[0].clientY;
-            volDragStartValue = currentVolumeLevel;
-        }
-    }, { passive: true });
-
-    heroSec.addEventListener('touchmove', (e) => {
-        if (!isDraggingHeroVol || e.touches.length !== 1) return;
-        const currentX = e.touches[0].clientX;
-        const currentY = e.touches[0].clientY;
-        const deltaX = currentX - volDragStartX;
-        const deltaY = currentY - volDragStartY;
-
-        if (!dragDirectionLocked) {
-            if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
-                if (Math.abs(deltaX) >= Math.abs(deltaY)) {
-                    dragDirectionLocked = 'horizontal';
-                    if (heroSec) heroSec.classList.add('is-dragging-vol');
-                    updateVolume(volDragStartValue, true);
-                } else {
-                    dragDirectionLocked = 'vertical';
-                }
-            }
-        }
-
-        if (dragDirectionLocked === 'horizontal') {
-            if (e.cancelable) e.preventDefault();
-            const volChange = Math.round(deltaX * 0.35);
-            let newVol = Math.min(100, Math.max(0, volDragStartValue + volChange));
-            updateVolume(newVol, true);
-        }
-    }, { passive: false });
-
-    const endTouch = () => {
-        if (isDraggingHeroVol) {
-            isDraggingHeroVol = false;
-            dragDirectionLocked = null;
-            if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            volHudTimeout = setTimeout(() => {
-                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
-            }, 1000);
-        }
-    };
-
-    heroSec.addEventListener('touchend', endTouch);
-    heroSec.addEventListener('touchcancel', endTouch);
-}
-
-// Landscape Dynamic Deck Layout Manager (Mobile & PC Landscape)
-let isLandscapeDeckActive = false;
-
-function isLandscapeDeckMode() {
-    return window.innerWidth > window.innerHeight;
-}
-
-function updateLandscapeLayout() {
-    const shouldBeLandscape = isLandscapeDeckMode();
-    if (shouldBeLandscape === isLandscapeDeckActive) return;
-
-    const appContainer = document.querySelector('.app-container');
-    const header = document.getElementById('main-header') || document.querySelector('header');
-    const headerControls = document.querySelector('.header-controls');
-    const searchBar = document.getElementById('main-search-bar') || document.querySelector('.search-bar.main-search-bar');
-    const mainTabs = document.getElementById('main-tabs');
-    const mainDeckContainer = document.getElementById('main-deck-container');
-    const deckLeftCol = document.getElementById('deck-left-col');
-    const deckRightCol = document.getElementById('deck-right-col');
-    const categoriesNav = document.getElementById('categories-nav');
-    const heroSection = document.getElementById('hero-section');
-    const appMain = document.getElementById('app-main') || document.querySelector('main');
-    const discoveryView = document.getElementById('discovery-view');
-    const discoveryGrid = document.getElementById('discovery-grid');
-    const eqControlsRow = document.querySelector('.eq-controls-row');
-    const playerControls = document.querySelector('.player-controls');
-
-    if (shouldBeLandscape) {
-        isLandscapeDeckActive = true;
-        document.body.classList.add('mobile-landscape');
-
-        // 1. Move Search Bar into Top Header (between logo and header-controls)
-        if (header && searchBar && headerControls) {
-            header.insertBefore(searchBar, headerControls);
-        }
-
-        // 2. Show Split Deck Container
-        if (mainDeckContainer) {
-            mainDeckContainer.style.display = 'grid';
-        }
-
-        // 3. Move Categories Nav & Hero Section into Left Column
-        if (deckLeftCol) {
-            if (categoriesNav) deckLeftCol.appendChild(categoriesNav);
-            if (heroSection) deckLeftCol.appendChild(heroSection);
-        }
-
-        // 4. Move Main Tabs, EQ Controls (top of station list), & Content Views into Right Column
-        if (deckRightCol) {
-            if (mainTabs) deckRightCol.appendChild(mainTabs);
-            if (eqControlsRow) deckRightCol.appendChild(eqControlsRow);
-            if (appMain) deckRightCol.appendChild(appMain);
-            setTimeout(() => scrollStationInLandscape('down'), 120);
-        }
-    } else {
-        isLandscapeDeckActive = false;
-        document.body.classList.remove('mobile-landscape');
-
-        // 1. Restore Search Bar back to Main Navigation Tabs
-        if (mainTabs && searchBar) {
-            mainTabs.appendChild(searchBar);
-        }
-
-        // 2. Hide Split Deck Container
-        if (mainDeckContainer) {
-            mainDeckContainer.style.display = 'none';
-        }
-
-        // 3. Restore Main Tabs into App Container (before mainDeckContainer)
-        if (appContainer && mainTabs && mainDeckContainer) {
-            appContainer.insertBefore(mainTabs, mainDeckContainer);
-        }
-
-        // 4. Restore Hero Section back into Main (before discoveryView)
-        if (appMain && heroSection && discoveryView) {
-            appMain.insertBefore(heroSection, discoveryView);
-            if (eqControlsRow) heroSection.appendChild(eqControlsRow);
-        }
-
-        // 5. Restore Categories Nav back into Discovery View (before discoveryGrid)
-        if (discoveryView && categoriesNav && discoveryGrid) {
-            discoveryView.insertBefore(categoriesNav, discoveryGrid);
-        }
-
-        // 6. Restore App Main back into App Container (before playerControls)
-        if (appContainer && appMain && playerControls) {
-            appContainer.insertBefore(appMain, playerControls);
-        }
+    function loadExternalScript(url) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
     }
 
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-}
+    let progressStartTime = 0;
+    let progressTimerInterval = null;
 
-// In landscape mode: smooth scroll station list down (Next) or up (Previous)
-function scrollStationInLandscape(direction = 'down') {
-    if (!isLandscapeDeckMode() && !document.body.classList.contains('mobile-landscape')) return;
+    function openProgressOverlay(title, subtitle = 'Preparing...', allowCancel = true) {
+      state.operationCancelled = false;
+      progressStartTime = performance.now();
+      document.getElementById('progressTitle').textContent = title;
+      document.getElementById('progressSubtitle').textContent = subtitle;
+      document.getElementById('progressCounter').textContent = '';
+      document.getElementById('progressPercent').textContent = '0%';
+      document.getElementById('progressElapsed').textContent = '0.0s';
+      document.getElementById('progressBarFill').style.width = '0%';
+      document.getElementById('progressCancelBtn').classList.toggle('hidden', !allowCancel);
+      document.getElementById('progressOverlay').classList.remove('hidden');
 
-    requestAnimationFrame(() => {
-        const isPlaylist = currentSource === 'playlist';
-        const container = isPlaylist
-            ? document.getElementById('full-playlist-list')
-            : document.getElementById('stations-grid');
-        if (!container) return;
-
-        let activeItem = container.querySelector('.station-item.active');
-        if (!activeItem && currentStationIndex >= 0) {
-            activeItem = container.querySelector(`[data-index="${currentStationIndex}"]`);
-        }
-        if (!activeItem) return;
-
-        const containerRect = container.getBoundingClientRect();
-        const itemRect = activeItem.getBoundingClientRect();
-        const currentScroll = container.scrollTop;
-
-        // Center active station vertically in the right-column list container
-        const targetScrollTop = currentScroll + (itemRect.top - containerRect.top) - (container.clientHeight / 2) + (itemRect.height / 2);
-
-        container.scrollTo({
-            top: Math.max(0, targetScrollTop),
-            behavior: 'smooth'
-        });
-    });
-}
-
-window.addEventListener('resize', updateLandscapeLayout);
-window.addEventListener('orientationchange', () => {
-    setTimeout(updateLandscapeLayout, 80);
-});
-
-// Initialize Application
-function init() {
-    setupEventListeners();
-    setupStationAudioAura();
-    setupHeroVolumeDrag();
-    setupBlockRadioModal();
-    setupHowToPlayModal();
-    setAutoScanDuration(autoScanDuration, false);
-    loadTheme();
-    if (indiaCats) indiaCats.style.display = currentMode === 'India' ? 'flex' : 'none';
-    if (globalCats) globalCats.style.display = currentMode === 'Global' ? 'flex' : 'none';
-    fetchStations('', 'India', '', true);
-    updatePlaylistDeleteUI();
-    renderPlaylist();
-    if (volBoostCheck) {
-        volBoostCheck.checked = isVolBoostEnabled;
-        const volCheckContainer = volBoostCheck.closest('.vol-boost-check');
-        if (volCheckContainer) {
-            volCheckContainer.classList.toggle('active', isVolBoostEnabled);
-        }
-    }
-    updateVolume(30);
-    loadFontSize();
-    setupStatusObserver();
-    setupBackgroundAndAudioFocusListeners();
-    updateLandscapeLayout();
-}
-
-function setupStatusObserver() {
-    const statusObserver = new MutationObserver(() => {
-        const text = playerStatus.textContent.toLowerCase();
-
-        if (text.includes('buffer') || text.includes('load') || text.includes('scan') || text.includes('tune')) {
-            playerStatus.style.color = 'var(--gold-accent)';
-            playerStatus.style.background = 'rgba(245, 158, 11, 0.15)';
-            playerStatus.style.borderColor = 'rgba(245, 158, 11, 0.3)';
-            playerStatus.style.boxShadow = '0 0 12px rgba(245, 158, 11, 0.3)';
-        } else if (text.includes('play')) {
-            playerStatus.style.color = 'var(--emerald-accent)';
-            playerStatus.style.background = 'rgba(16, 185, 129, 0.15)';
-            playerStatus.style.borderColor = 'rgba(16, 185, 129, 0.3)';
-            playerStatus.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.3)';
-        } else if (text.includes('pause') || text.includes('stop') || text.includes('error') || text.includes('fail') || text.includes('stall')) {
-            playerStatus.style.color = 'var(--accent-color)';
-            playerStatus.style.background = 'rgba(236, 72, 153, 0.15)';
-            playerStatus.style.borderColor = 'rgba(236, 72, 153, 0.3)';
-            playerStatus.style.boxShadow = '0 0 12px rgba(236, 72, 153, 0.3)';
-        } else {
-            playerStatus.style.color = 'var(--cyan-accent)';
-            playerStatus.style.background = 'rgba(6, 182, 212, 0.15)';
-            playerStatus.style.borderColor = 'rgba(6, 182, 212, 0.3)';
-            playerStatus.style.boxShadow = '0 0 12px rgba(6, 182, 212, 0.3)';
-        }
-    });
-    statusObserver.observe(playerStatus, { childList: true, characterData: true, subtree: true });
-}
-
-function showToast(message, icon = 'info') {
-    // Disabled all button click notifications/popups as requested
-    return;
-}
-
-let isCategoryDragging = false;
-let hasDraggedCategory = false;
-
-function setupEventListeners() {
-    // Search
-    searchBtn.addEventListener('click', performSearch);
-    searchInput.addEventListener('input', () => {
-        clearSearchBtn.style.display = searchInput.value.trim() ? 'flex' : 'none';
-    });
-    clearSearchBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        clearSearchBtn.style.display = 'none';
-        fetchStations('', currentMode === 'India' ? 'India' : '');
-    });
-    searchInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') performSearch();
-    });
-
-    function performSearch() {
-        const query = searchInput.value.trim();
-        const country = currentMode === 'India' ? 'India' : '';
-        fetchStations(query, country);
-        switchView('discovery');
+      clearInterval(progressTimerInterval);
+      progressTimerInterval = setInterval(() => {
+        const sec = ((performance.now() - progressStartTime) / 1000).toFixed(1);
+        document.getElementById('progressElapsed').textContent = `${sec}s`;
+      }, 100);
     }
 
-    // Mode Toggle (India / Global)
-    modeToggleBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        clearSearchBtn.style.display = 'none';
-        if (currentMode === 'India') {
-            currentMode = 'Global';
-            modeToggleText.textContent = 'Global';
-            if (modeToggleIcon) modeToggleIcon.textContent = '🌍';
-            modeToggleBtn.classList.remove('india-active');
-            indiaCats.style.display = 'none';
-            globalCats.style.display = 'flex';
-            fetchStations('', '');
-            showToast('Switched to Global Mode', 'globe');
-        } else {
-            currentMode = 'India';
-            modeToggleText.textContent = 'India';
-            if (modeToggleIcon) modeToggleIcon.textContent = '🇮🇳';
-            modeToggleBtn.classList.add('india-active');
-            globalCats.style.display = 'none';
-            indiaCats.style.display = 'flex';
-            fetchStations('', 'India');
-            showToast('Switched to India Mode', 'flag');
-        }
-        resetRegionalDropdownUI();
-        updateActiveCat('All');
-        if (categoriesBar) categoriesBar.scrollLeft = 0;
-        switchView('discovery');
-    });
-
-    // Smooth Drag-to-Scroll & Selection for Categories (India & Global)
-    let isDown = false;
-    let startX = 0;
-    let scrollLeft = 0;
-
-    // Categories Selection (prevents accidental clicks while dragging)
-    catButtons.forEach(btn => {
-        if (btn.id === 'regional-dropdown-btn') return;
-        btn.addEventListener('click', (e) => {
-            if (isCategoryDragging || hasDraggedCategory) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                return;
-            }
-            resetRegionalDropdownUI();
-            const tag = btn.dataset.tag;
-            const country = currentMode === 'India' ? 'India' : '';
-            fetchStations('', country, tag, true);
-            updateActiveCat(btn.textContent);
-            switchView('discovery');
-        });
-    });
-
-    setupRegionalCategoryDropdown();
-
-    if (categoriesBar) {
-        // Mouse Drag
-        categoriesBar.addEventListener('mousedown', (e) => {
-            isDown = true;
-            hasDraggedCategory = false;
-            categoriesBar.classList.add('is-dragging');
-            startX = e.pageX - categoriesBar.offsetLeft;
-            scrollLeft = categoriesBar.scrollLeft;
-        });
-
-        window.addEventListener('mouseup', () => {
-            if (!isDown) return;
-            isDown = false;
-            categoriesBar.classList.remove('is-dragging');
-            setTimeout(() => {
-                isCategoryDragging = false;
-                hasDraggedCategory = false;
-            }, 60);
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            const x = e.pageX - categoriesBar.offsetLeft;
-            const walk = (x - startX) * 1.6;
-            if (Math.abs(walk) > 4) {
-                hasDraggedCategory = true;
-                isCategoryDragging = true;
-            }
-            categoriesBar.scrollLeft = scrollLeft - walk;
-        });
-
-        // Touch Drag for Mobile, Tablet, and Mobile Landscape
-        let touchStartX = 0;
-        let touchScrollLeft = 0;
-        let isTouching = false;
-
-        categoriesBar.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1) return;
-            isTouching = true;
-            hasDraggedCategory = false;
-            touchStartX = e.touches[0].pageX - categoriesBar.offsetLeft;
-            touchScrollLeft = categoriesBar.scrollLeft;
-        }, { passive: true });
-
-        categoriesBar.addEventListener('touchmove', (e) => {
-            if (!isTouching || e.touches.length !== 1) return;
-            const x = e.touches[0].pageX - categoriesBar.offsetLeft;
-            const walk = (x - touchStartX) * 1.5;
-            if (Math.abs(walk) > 4) {
-                hasDraggedCategory = true;
-                isCategoryDragging = true;
-            }
-            categoriesBar.scrollLeft = touchScrollLeft - walk;
-        }, { passive: true });
-
-        categoriesBar.addEventListener('touchend', () => {
-            isTouching = false;
-            setTimeout(() => {
-                isCategoryDragging = false;
-                hasDraggedCategory = false;
-            }, 80);
-        }, { passive: true });
-
-        categoriesBar.addEventListener('touchcancel', () => {
-            isTouching = false;
-            isCategoryDragging = false;
-            hasDraggedCategory = false;
-        }, { passive: true });
-
-        // Horizontal scrolling with Trackpad / Mouse Wheel
-        categoriesBar.addEventListener('wheel', (e) => {
-            if (e.deltaY !== 0 || e.deltaX !== 0) {
-                e.preventDefault();
-                const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
-                categoriesBar.scrollLeft += delta;
-            }
-        }, { passive: false });
+    function updateProgressOverlay({ title, subtitle, current, total, pct }) {
+      if (title !== undefined) document.getElementById('progressTitle').textContent = title;
+      if (subtitle !== undefined) document.getElementById('progressSubtitle').textContent = subtitle;
+      if (current !== undefined && total !== undefined) {
+        document.getElementById('progressCounter').textContent = `Page ${current} of ${total}`;
+      }
+      const computedPct = pct !== undefined
+        ? Math.min(100, Math.max(0, Math.round(pct)))
+        : (total ? Math.min(100, Math.round((current / total) * 100)) : 0);
+      document.getElementById('progressPercent').textContent = `${computedPct}%`;
+      document.getElementById('progressBarFill').style.width = `${computedPct}%`;
+      const sec = ((performance.now() - progressStartTime) / 1000).toFixed(1);
+      document.getElementById('progressElapsed').textContent = `${sec}s`;
     }
 
-    // Refresh button
-    if (tabRefreshBtn) {
-        tabRefreshBtn.addEventListener('click', () => fetchStations(lastQuery, lastCountry, lastTag));
+    function closeProgressOverlay() {
+      clearInterval(progressTimerInterval);
+      progressTimerInterval = null;
+      document.getElementById('progressOverlay').classList.add('hidden');
     }
 
-    // Fullscreen
-    const handleFSChange = () => {
-        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-        const fsIcon = document.getElementById('fullscreen-icon');
-        const fsLabel = document.getElementById('fullscreen-label');
-        document.documentElement.classList.toggle('is-fullscreen', isFS);
-        if (isFS) {
-            document.body.classList.add('is-fullscreen');
-            const regionalMenu = document.getElementById('regional-dropdown-menu');
-            if (regionalMenu) regionalMenu.style.display = 'none';
-            if (fsIcon) fsIcon.setAttribute('data-lucide', 'minimize');
-            if (fsLabel) fsLabel.textContent = 'On';
-        } else {
-            document.body.classList.remove('is-fullscreen');
-            if (fsIcon) fsIcon.setAttribute('data-lucide', 'maximize');
-            if (fsLabel) fsLabel.textContent = 'Off';
-        }
-        if (window.lucide) lucide.createIcons();
-    };
-
-    // Fullscreen Toggle Helper
-    const toggleFullscreen = () => {
-        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-        if (!isFS) {
-            const el = document.documentElement;
-            const reqFS = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-            if (reqFS) reqFS.call(el).catch(err => console.log(err));
-        } else {
-            const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-            if (exitFS) exitFS.call(document);
-        }
-    };
-
-    if (fullscreenBtn) {
-        fullscreenBtn.addEventListener('click', toggleFullscreen);
+    function cancelActiveOperation() {
+      state.operationCancelled = true;
+      document.getElementById('progressSubtitle').textContent = 'Cancelling...';
     }
 
-    // Quick Controls Dropdown Toggle Menu
-    if (quickControlsToggle && quickControlsMenu) {
-        quickControlsToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            quickControlsMenu.style.display = quickControlsMenu.style.display === 'none' ? 'flex' : 'none';
-        });
+    // =========================================================================
+    // 4. CAMERA MODAL (FULL MOBILE) & RENAME MODAL
+    // =========================================================================
+    let cameraStreamReqId = 0;
+    let isCapturingCamera = false;
+    let isStoppingCameraStream = false;
 
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.quick-controls-wrapper')) {
-                quickControlsMenu.style.display = 'none';
-            }
-        });
-
-        quickControlsMenu.addEventListener('click', (e) => {
-            e.stopPropagation();
-        });
+    function showCameraError(msg) {
+      const modal = document.getElementById('cameraModal');
+      const errBox = document.getElementById('cameraErrorBox');
+      const errMsg = document.getElementById('cameraErrorMsg');
+      if (modal) modal.classList.remove('hidden');
+      if (errMsg && msg) errMsg.textContent = msg;
+      if (errBox) errBox.classList.remove('hidden');
     }
 
-    // Double click window / hero section to toggle fullscreen
-    document.addEventListener('dblclick', (e) => {
-        if (e.target.closest('input, textarea, select, button, a, label, .fav-heart-btn')) {
-            return;
-        }
-        e.preventDefault();
-        toggleFullscreen();
-    });
-
-    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
-        document.addEventListener(evt, handleFSChange);
-    });
-
-    // View Switcher (Grid / List)
-    if (gridViewBtn && listViewBtn) {
-        gridViewBtn.addEventListener('click', () => {
-            gridViewBtn.classList.add('active');
-            listViewBtn.classList.remove('active');
-            stationsGrid.classList.add('grid-layout');
-        });
-        listViewBtn.addEventListener('click', () => {
-            listViewBtn.classList.add('active');
-            gridViewBtn.classList.remove('active');
-            stationsGrid.classList.remove('grid-layout');
-        });
-    }
-
-    // Theme Toggle
-    if (themeToggle) {
-        themeToggle.addEventListener('click', toggleTheme);
-    }
-    const headerThemeBtn = document.getElementById('header-theme-btn');
-    if (headerThemeBtn) {
-        headerThemeBtn.addEventListener('click', toggleTheme);
-    }
-
-    // Playlist Delete Toggle
-    if (playlistDeleteToggle) {
-        playlistDeleteToggle.addEventListener('click', togglePlaylistDeleteMode);
-    }
-
-    // Playback Controls
-    playPauseBtn.addEventListener('click', togglePlay);
-    prevBtn.addEventListener('click', playPrevious);
-    nextBtn.addEventListener('click', playNext);
-
-    // Playlist Add / Heart Button
-    addToPlaylistBtn.addEventListener('click', () => {
-        const activeStation = getActiveStation();
-        if (activeStation) {
-            togglePlaylistStation(activeStation);
-        }
-    });
-
-    // FX Toggles
-    if (eqHdBtn) eqHdBtn.addEventListener('click', toggleHDEQ);
-    if (djBoostBtn) djBoostBtn.addEventListener('click', toggleDJBoost);
-    if (surround3dBtn) surround3dBtn.addEventListener('click', toggle3DSurround);
-    if (volBoostCheck) volBoostCheck.addEventListener('change', toggleVolBoost);
-    if (smartAutoScanBtn) smartAutoScanBtn.addEventListener('click', toggleSmartAutoScan);
-
-    const autoScanSpeedMenuSelect = document.getElementById('auto-scan-speed-menu-select');
-    if (autoScanSpeedMenuSelect) {
-        autoScanSpeedMenuSelect.addEventListener('change', (e) => setAutoScanDuration(e.target.value));
-    }
-
-    // Sleep Timer Select
-    if (sleepTimerSelect) {
-        sleepTimerSelect.addEventListener('change', (e) => {
-            const mins = parseInt(e.target.value);
-            setSleepTimer(mins);
-        });
-    }
-
-    // Application Font Size Selectors (Header Controls & Deck Settings Menu)
-    const fontSizeSelects = document.querySelectorAll('.font-size-select');
-    fontSizeSelects.forEach(select => {
-        select.addEventListener('change', (e) => {
-            setAppFontSize(e.target.value, true);
-        });
-    });
-
-    if (appMuteIndicator) {
-        appMuteIndicator.addEventListener('click', () => {
-            updateVolume(lastVolume > 0 ? lastVolume : 30, true);
-        });
-    }
-
-    if (sleepTimerMenu) {
-        const timerOpts = sleepTimerMenu.querySelectorAll('.timer-opt');
-        timerOpts.forEach(opt => {
-            opt.addEventListener('click', () => {
-                timerOpts.forEach(o => o.classList.remove('active'));
-                opt.classList.add('active');
-                const mins = parseInt(opt.dataset.minutes);
-                setSleepTimer(mins);
-            });
-        });
-    }
-
-
-
-    // Main Tabs
-    mainTabs.forEach(tab => {
-        tab.addEventListener('click', () => switchView(tab.dataset.tab));
-    });
-
-    // Keyboard Shortcuts
-    document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        switch (e.code) {
-            case 'Space': e.preventDefault(); togglePlay(); break;
-            case 'ArrowUp': e.preventDefault(); updateVolume(Math.min(100, currentVolumeLevel + 5), true); break;
-            case 'ArrowDown': e.preventDefault(); updateVolume(Math.max(0, currentVolumeLevel - 5), true); break;
-            case 'ArrowLeft': e.preventDefault(); playPrevious(); break;
-            case 'ArrowRight': e.preventDefault(); playNext(); break;
-            case 'KeyM':
-                e.preventDefault();
-                updateVolume(currentVolumeLevel > 0 ? 0 : (lastVolume > 0 ? lastVolume : 30), true);
-                break;
-        }
-    });
-
-    // Audio Event Handlers
-    audioPlayer.onplay = () => {
-        ensureAudioContextResumed();
-        applyAudioFXSettings();
-        isRadioDesiredOn = true;
-        isPausedByExternalMedia = false;
-        externalPauseTimestamp = 0;
-        isExplicitMediaSessionPause = false;
-        applyRadioPlayingUI();
-    };
-
-    audioPlayer.onplaying = () => {
-        consecutiveErrors = 0;
-        activeStreamFallbackHandler = null;
-        isSwitchingStation = false;
-        isRadioDesiredOn = true;
-        isPausedByExternalMedia = false;
-        externalPauseTimestamp = 0;
-        if (playCheckTimeout) {
-            clearTimeout(playCheckTimeout);
-            playCheckTimeout = null;
-        }
-        applyRadioPlayingUI();
-    };
-
-    audioPlayer.onpause = () => {
-        if (playCheckTimeout) {
-            clearTimeout(playCheckTimeout);
-            playCheckTimeout = null;
-        }
-        if (suppressPauseStatus) {
-            suppressPauseStatus = false;
-            return;
-        }
-        if (isExplicitMediaSessionPause) {
-            isExplicitMediaSessionPause = false;
-            isRadioDesiredOn = false;
-            isPausedByExternalMedia = false;
-            externalPauseTimestamp = 0;
-            applyRadioPausedUI('Paused', true);
-            return;
-        }
-        if (isSwitchingStation) {
-            return;
-        }
-        const hasLoadedStream = !!(audioPlayer.currentSrc || audioPlayer.src || hlsInstance);
-        if (isRadioDesiredOn && hasLoadedStream && !audioPlayer.error && !audioPlayer.ended) {
-            enterExternalMediaPauseState(false);
-            return;
-        }
-        applyRadioPausedUI('Paused');
-    };
-
-    audioPlayer.onerror = () => {
-        if (playCheckTimeout) {
-            clearTimeout(playCheckTimeout);
-            playCheckTimeout = null;
-        }
-        if (!isRadioDesiredOn || isPausedByExternalMedia) {
-            return;
-        }
-        if (typeof activeStreamFallbackHandler === 'function') {
-            const fallbackFn = activeStreamFallbackHandler;
-            activeStreamFallbackHandler = null;
-            if (fallbackFn('media_element_error')) return;
-        }
-        consecutiveErrors++;
-        if (consecutiveErrors < 8) {
-            playerStatus.textContent = 'Stream Error - Auto reconnecting...';
-            setTimeout(() => {
-                if (isRadioDesiredOn && !isPausedByExternalMedia) {
-                    playNext();
-                }
-            }, 1500);
-        } else {
-            clearRadioPlaybackDesiredState();
-            applyRadioPausedUI('Playback Error');
-            consecutiveErrors = 0;
-        }
-    };
-
-    audioPlayer.onended = () => {
-        if (!isRadioDesiredOn || isPausedByExternalMedia || isSwitchingStation) return;
-        const target = getResumeStationTarget();
-        if (target) {
-            playStation(target.index, target.source, null, { isResumeRefresh: true });
-        }
-    };
-}
-
-// ==========================================================================
-// Original Station Logo Loader (Fallback to logo.png when empty/unavailable)
-// ==========================================================================
-const apiLogoByName = new Map();
-const apiLogoByUrl = new Map();
-
-function normalizeLogoLookupName(name) {
-    return (name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function normalizeLogoLookupUrl(url) {
-    return (url || '').trim().toLowerCase();
-}
-
-function addCandidateLogoUrl(list, rawUrl) {
-    const clean = sanitizeUrl(rawUrl);
-    if (!clean || isDefaultLogo(clean)) {
-        return;
-    }
-    const isHttp = /^https?:\/\//i.test(clean);
-    const isSafeRelative = !/^[a-z]+:/i.test(clean);
-    if (!isHttp && !isSafeRelative) {
-        return;
-    }
-    const pushUnique = (u) => {
-        if (u && !list.includes(u)) list.push(u);
-    };
-    if (/^http:\/\//i.test(clean)) {
-        const httpsUrl = 'https://' + clean.slice(7);
-        const isHttpsPage = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
-        if (isHttpsPage) {
-            pushUnique(httpsUrl);
-            pushUnique(clean);
-        } else {
-            pushUnique(clean);
-            pushUnique(httpsUrl);
-        }
-    } else {
-        pushUnique(clean);
-    }
-}
-
-function cacheApiStationLogos(apiStations) {
-    if (!Array.isArray(apiStations)) return;
-    apiStations.forEach(st => {
-        if (!st) return;
-        const fav = sanitizeUrl(st.favicon);
-        const validFav = (fav && /^https?:\/\//i.test(fav) && !isDefaultLogo(fav)) ? fav : '';
-        const hp = sanitizeUrl(st.homepage);
-        const validHp = (hp && /^https?:\/\//i.test(hp)) ? hp : '';
-        if (!validFav && !validHp) return;
-
-        const info = { favicon: validFav, homepage: validHp };
-        const nKey = normalizeLogoLookupName(st.name);
-        const uKey = normalizeLogoLookupUrl(st.url_resolved || st.url);
-        if (nKey && (!apiLogoByName.has(nKey) || (!apiLogoByName.get(nKey).favicon && validFav))) {
-            apiLogoByName.set(nKey, info);
-        }
-        if (uKey && (!apiLogoByUrl.has(uKey) || (!apiLogoByUrl.get(uKey).favicon && validFav))) {
-            apiLogoByUrl.set(uKey, info);
-        }
-    });
-}
-
-function enrichStationsWithOriginalLogos(stations) {
-    if (!Array.isArray(stations)) return false;
-    let updatedAny = false;
-    stations.forEach(station => {
-        if (!station) return;
-        const brandLogo = getStationBrandLogo(station.name);
-        if (brandLogo) {
-            if (station.favicon !== brandLogo) {
-                station.favicon = brandLogo;
-                updatedAny = true;
-            }
-            return;
-        }
-        const uKey = normalizeLogoLookupUrl(station.url_resolved || station.url);
-        const nKey = normalizeLogoLookupName(station.name);
-        const match = (uKey && apiLogoByUrl.get(uKey)) || (nKey && apiLogoByName.get(nKey));
-        if (!match) return;
-
-        if ((!station.favicon || isDefaultLogo(station.favicon)) && match.favicon) {
-            station.favicon = match.favicon;
-            updatedAny = true;
-        } else if (match.favicon && match.favicon !== station.favicon) {
-            station._altFavicon = match.favicon;
-        }
-        if (!station.homepage && match.homepage) {
-            station.homepage = match.homepage;
-        }
-    });
-    return updatedAny;
-}
-
-function getOriginalLogoCandidates(station) {
-    const candidates = [];
-    if (!station) return candidates;
-    const brandLogo = getStationBrandLogo(station.name);
-    if (brandLogo) {
-        return [brandLogo];
-    }
-
-    const uKey = normalizeLogoLookupUrl(station.url_resolved || station.url);
-    const nKey = normalizeLogoLookupName(station.name);
-    const apiMatch = (uKey && apiLogoByUrl.get(uKey)) || (nKey && apiLogoByName.get(nKey));
-
-    addCandidateLogoUrl(candidates, station.favicon);
-    if (station._altFavicon) addCandidateLogoUrl(candidates, station._altFavicon);
-    if (apiMatch && apiMatch.favicon) addCandidateLogoUrl(candidates, apiMatch.favicon);
-
-    const homepage = station.homepage || (apiMatch ? apiMatch.homepage : '');
-    const cleanHp = sanitizeUrl(homepage);
-    if (cleanHp && /^https?:\/\//i.test(cleanHp)) {
-        try {
-            const origin = new URL(cleanHp).origin;
-            if (origin && origin !== 'null') {
-                addCandidateLogoUrl(candidates, `${origin}/apple-touch-icon.png`);
-                addCandidateLogoUrl(candidates, `${origin}/favicon.ico`);
-            }
-        } catch (e) {}
-    }
-
-    return candidates;
-}
-
-function handleStationLogoError(img) {
-    if (!img) return;
-    let remaining = [];
-    const raw = img.getAttribute('data-logo-candidates');
-    if (raw) {
-        try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) remaining = parsed;
-        } catch (e) {
-            remaining = [];
-        }
-    }
-
-    if (remaining.length > 0) {
-        const nextUrl = remaining.shift();
-        if (remaining.length > 0) {
-            img.setAttribute('data-logo-candidates', JSON.stringify(remaining));
-        } else {
-            img.removeAttribute('data-logo-candidates');
-        }
-        img.src = nextUrl;
-        return;
-    }
-
-    img.onload = null;
-    img.onerror = null;
-    img.src = DEFAULT_STATION_LOGO;
-}
-window.handleStationLogoError = handleStationLogoError;
-
-function renderStationLogoHTML(station) {
-    const rawName = station ? (station.name || 'FM') : 'FM';
-    const candidates = getOriginalLogoCandidates(station);
-    if (candidates.length === 0) {
-        return `
-            <div class="station-logo-slot">
-                <img src="${DEFAULT_STATION_LOGO}" class="list-img" alt="${escapeHtml(rawName)}" loading="lazy" decoding="async">
-            </div>
-        `;
-    }
-    const primarySrc = escapeHtml(candidates[0]);
-    const remainingAttr = candidates.length > 1 ? escapeHtml(JSON.stringify(candidates.slice(1))) : '';
-    return `
-        <div class="station-logo-slot">
-            <img src="${primarySrc}" ${remainingAttr ? `data-logo-candidates="${remainingAttr}"` : ''} class="list-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if (this.naturalWidth === 0) handleStationLogoError(this);" onerror="handleStationLogoError(this)">
-        </div>
-    `;
-}
-
-function applyOriginalStationLogo(imgElement, stationObj = null) {
-    if (!imgElement) return;
-    imgElement.style.display = 'block';
-    const logoAttemptId = (imgElement._logoAttemptId || 0) + 1;
-    imgElement._logoAttemptId = logoAttemptId;
-
-    const useDefault = () => {
-        if (imgElement._logoAttemptId !== logoAttemptId) return;
-        imgElement.onload = null;
-        imgElement.onerror = null;
-        imgElement.src = DEFAULT_STATION_LOGO;
-    };
-
-    const candidates = getOriginalLogoCandidates(stationObj);
-    if (candidates.length === 0) {
-        useDefault();
-        return;
-    }
-
-    let idx = 0;
-    const tryNext = () => {
-        if (imgElement._logoAttemptId !== logoAttemptId) return;
-        if (idx >= candidates.length) {
-            useDefault();
-            return;
-        }
-        const url = candidates[idx++];
-        imgElement.onload = () => {
-            if (imgElement._logoAttemptId !== logoAttemptId) return;
-            if (imgElement.naturalWidth === 0) {
-                tryNext();
-            }
+    async function waitForVideoReady(video, reqId, timeoutMs = 1500) {
+      if (!video) return false;
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) return true;
+      return await new Promise(resolve => {
+        let done = false;
+        let timer = null;
+        const cleanup = () => {
+          video.removeEventListener('loadedmetadata', check);
+          video.removeEventListener('loadeddata', check);
+          video.removeEventListener('canplay', check);
+          if (timer) clearTimeout(timer);
         };
-        imgElement.onerror = () => {
-            if (imgElement._logoAttemptId !== logoAttemptId) return;
-            tryNext();
+        const finish = ok => {
+          if (done) return;
+          done = true;
+          cleanup();
+          resolve(ok);
         };
-        imgElement.src = url;
-    };
-
-    tryNext();
-}
-
-
-function setMediaSessionPlaybackState(state) {
-    if (!('mediaSession' in navigator)) return;
-    try {
-        navigator.mediaSession.playbackState = state;
-    } catch (e) {}
-}
-
-function getResolvedMediaSessionArtworkUrl(station) {
-    const brandLogo = getStationBrandLogo(station?.name || '');
-    const candidate = brandLogo || sanitizeUrl(station?.favicon || '') || DEFAULT_STATION_LOGO;
-    try {
-        return new URL(candidate, window.location.href).href;
-    } catch (e) {
-        return DEFAULT_STATION_LOGO;
-    }
-}
-
-function getArtworkMimeType(url) {
-    const cleanUrl = String(url || '').split('?')[0].toLowerCase();
-    if (cleanUrl.endsWith('.png')) return 'image/png';
-    if (cleanUrl.endsWith('.webp')) return 'image/webp';
-    if (cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')) return 'image/jpeg';
-    return undefined;
-}
-
-function updateMediaSessionMetadata(station) {
-    if (!('mediaSession' in navigator) || typeof MediaMetadata !== 'function' || !station) return;
-    try {
-        const artworkUrl = getResolvedMediaSessionArtworkUrl(station);
-        const artworkType = getArtworkMimeType(artworkUrl);
-        const subtitle = [station.country || 'India', station.tags ? station.tags.split(',')[0].trim() : 'FM Radio']
-            .filter(Boolean)
-            .join(' • ');
-        const artworkList = artworkUrl ? ['96x96', '128x128', '192x192', '256x256', '512x512'].map(sizes => {
-            const entry = { src: artworkUrl, sizes };
-            if (artworkType) entry.type = artworkType;
-            return entry;
-        }) : [];
-        navigator.mediaSession.metadata = new MediaMetadata({
-            title: station.name || 'FM Radio',
-            artist: subtitle || 'Live FM Radio',
-            album: 'RKD FM Live Radio',
-            artwork: artworkList
-        });
-        if (typeof navigator.mediaSession.setPositionState === 'function') {
-            try {
-                navigator.mediaSession.setPositionState();
-            } catch (e) {}
-        }
-    } catch (e) {}
-}
-
-function applyRadioPlayingUI() {
-    if (playPauseBtn) {
-        playPauseBtn.innerHTML = '<i data-lucide="pause" id="play-icon"></i>';
-        if (window.lucide) lucide.createIcons();
-    }
-    if (playerStatus) playerStatus.textContent = 'Playing';
-    if (nowPlayingCard) nowPlayingCard.classList.add('playing');
-    requestWakeLock();
-    // Keep silent keep-alive WAV paused so OS MediaSession binds solely to the live #audio-player stream on mobile minimize
-    if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
-    setMediaSessionPlaybackState('playing');
-}
-
-function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls = false) {
-    if (playPauseBtn) {
-        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-        if (window.lucide) lucide.createIcons();
-    }
-    if (playerStatus && statusText) playerStatus.textContent = statusText;
-    if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-    releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
-    setMediaSessionPlaybackState((isRadioDesiredOn || preserveMediaSessionControls) ? 'paused' : 'none');
-}
-
-function clearRadioPlaybackDesiredState() {
-    isRadioDesiredOn = false;
-    isPausedByExternalMedia = false;
-    externalPauseTimestamp = 0;
-    isSwitchingStation = false;
-    isResumingFromInterruption = false;
-    if (resumeInterruptionDebounceTimer) {
-        clearTimeout(resumeInterruptionDebounceTimer);
-        resumeInterruptionDebounceTimer = null;
-    }
-    setMediaSessionPlaybackState('none');
-}
-
-function handleStreamPlayNotAllowed(options = null) {
-    if (playCheckTimeout) {
-        clearTimeout(playCheckTimeout);
-        playCheckTimeout = null;
-    }
-    isSwitchingStation = false;
-    if (!options || !options.isResumeRefresh) {
-        isRadioDesiredOn = false;
-        isPausedByExternalMedia = false;
-        externalPauseTimestamp = 0;
-    } else {
-        isPausedByExternalMedia = true;
-    }
-    applyRadioPausedUI('Tap to Play', Boolean(isRadioDesiredOn));
-    attachUserInteractionAutoResume();
-}
-
-function getResumeStationTarget() {
-    const activeList = currentSource === 'playlist' ? currentPlaylist : currentStations;
-    if (activeList && activeList.length > 0 && currentStationIndex >= 0 && currentStationIndex < activeList.length) {
-        return { index: currentStationIndex, source: currentSource };
-    }
-    if (currentStations && currentStations.length > 0) {
-        return { index: 0, source: 'search' };
-    }
-    if (currentPlaylist && currentPlaylist.length > 0) {
-        return { index: 0, source: 'playlist' };
-    }
-    return null;
-}
-
-function hasOtherActiveInPageMedia() {
-    for (const el of Array.from(activeExternalInPageMedia)) {
-        if (!el || !el.isConnected || el.paused || el.ended) {
-            activeExternalInPageMedia.delete(el);
-        }
-    }
-    if (activeExternalInPageMedia.size > 0) return true;
-    const mediaEls = document.querySelectorAll('audio, video');
-    for (const el of mediaEls) {
-        if (el !== audioPlayer && el !== keepAliveAudio && !el.paused && !el.ended) {
-            return true;
-        }
-    }
-    return false;
-}
-
-function enterExternalMediaPauseState(pauseMediaElement = true) {
-    if (!isRadioDesiredOn) return false;
-    if (playCheckTimeout) {
-        clearTimeout(playCheckTimeout);
-        playCheckTimeout = null;
-    }
-    isPausedByExternalMedia = true;
-    if (!externalPauseTimestamp) externalPauseTimestamp = Date.now();
-    if (keepAliveAudio && !keepAliveAudio.paused) {
-        keepAliveAudio.pause();
-    }
-    if (hlsInstance && typeof hlsInstance.stopLoad === 'function') {
-        try {
-            hlsInstance.stopLoad();
-        } catch (e) {}
-    }
-    if (pauseMediaElement && audioPlayer && !audioPlayer.paused) {
-        suppressPauseStatus = true;
-        setTimeout(() => { suppressPauseStatus = false; }, 150);
-        audioPlayer.pause();
-    }
-    applyRadioPausedUI('Paused');
-    return true;
-}
-
-function pauseForExternalMedia() {
-    return enterExternalMediaPauseState(true);
-}
-
-async function resumeRadioAfterExternalMedia(reason = 'external-ended', resumeOpts = {}) {
-    if (!isRadioDesiredOn || !isPausedByExternalMedia || isResumingFromInterruption) return false;
-    if (hasOtherActiveInPageMedia()) return false;
-    if (audioCtx && audioCtx.state === 'interrupted') return false;
-
-    const now = Date.now();
-    if (!resumeOpts.bypassCooldown && (now - lastAutoResumeAttemptTs) < 450) {
-        return false;
-    }
-    lastAutoResumeAttemptTs = now;
-    isResumingFromInterruption = true;
-    const pauseDurationMs = externalPauseTimestamp ? (now - externalPauseTimestamp) : 999999;
-
-    try {
-        // Call resume() synchronously in foreground/interruption turn before any awaits (vital for Mobile Safari/Chrome)
-        if (audioCtx || needsWebAudioPipeline()) {
-            initAudioEngine();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-        }
-        applyAudioFXSettings();
-
-        const hasActiveSrc = Boolean(audioPlayer && (audioPlayer.currentSrc || audioPlayer.src));
-        const canReuseUnlockedHls = Boolean(hlsInstance && pauseDurationMs <= 30000 && hasActiveSrc);
-        const canReuseUnlockedDirect = Boolean(!hlsInstance && pauseDurationMs <= 8000 && hasActiveSrc && audioPlayer.readyState >= 1);
-
-        if (canReuseUnlockedHls || canReuseUnlockedDirect) {
-            isPausedByExternalMedia = false;
-            externalPauseTimestamp = 0;
-            try {
-                if (canReuseUnlockedHls && typeof hlsInstance.startLoad === 'function') {
-                    hlsInstance.startLoad(-1);
-                }
-                await audioPlayer.play();
-                applyRadioPlayingUI();
-                return true;
-            } catch (err) {
-                if (err && err.name === 'NotAllowedError') {
-                    isPausedByExternalMedia = true;
-                    applyRadioPausedUI('Tap to Play', true);
-                    attachUserInteractionAutoResume();
-                    return false;
-                }
-            }
-        }
-
-        const target = getResumeStationTarget();
-        if (!target) {
-            isPausedByExternalMedia = false;
-            externalPauseTimestamp = 0;
-            return false;
-        }
-
-        isPausedByExternalMedia = false;
-        externalPauseTimestamp = 0;
-        playStation(target.index, target.source, null, { isResumeRefresh: true });
-        return true;
-    } finally {
-        isResumingFromInterruption = false;
-    }
-}
-
-function scheduleResumeRadioAfterExternalMedia(reason = 'external-ended', delayMs = 140) {
-    if (!isRadioDesiredOn || !isPausedByExternalMedia) return;
-    if (resumeInterruptionDebounceTimer) {
-        clearTimeout(resumeInterruptionDebounceTimer);
-        resumeInterruptionDebounceTimer = null;
-    }
-    if (delayMs <= 0) {
-        resumeRadioAfterExternalMedia(reason);
-        return;
-    }
-    resumeInterruptionDebounceTimer = setTimeout(() => {
-        resumeInterruptionDebounceTimer = null;
-        resumeRadioAfterExternalMedia(reason);
-    }, delayMs);
-}
-
-function setupBackgroundAndAudioFocusListeners() {
-    if (backgroundListenersInitialized) return;
-    backgroundListenersInitialized = true;
-
-    // Declare continuous media playback session on iOS/WebKit browsers so background, screen-off, and folder/image switching keep playing
-    if ('audioSession' in navigator) {
-        try {
-            navigator.audioSession.type = 'playback';
-        } catch (e) {}
-    }
-
-    if ('mediaSession' in navigator) {
-        const safeSetActionHandler = (action, handler) => {
-            try {
-                navigator.mediaSession.setActionHandler(action, handler);
-            } catch (e) {}
+        const check = () => {
+          if (reqId !== cameraStreamReqId) { finish(false); return; }
+          if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+            finish(true);
+          }
         };
-        safeSetActionHandler('play', () => {
-            ensureAudioContextResumed();
-            if (isRadioDesiredOn && isPausedByExternalMedia) {
-                resumeRadioAfterExternalMedia('mediasession-play', { bypassCooldown: true });
-                return;
-            }
-            if (audioPlayer && audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
-                isRadioDesiredOn = true;
-                isPausedByExternalMedia = false;
-                if (hlsInstance && typeof hlsInstance.startLoad === 'function') {
-                    try { hlsInstance.startLoad(-1); } catch (e) {}
-                }
-                audioPlayer.play().then(() => {
-                    applyRadioPlayingUI();
-                }).catch(() => {
-                    const target = getResumeStationTarget();
-                    if (target) playStation(target.index, target.source);
-                });
-                return;
-            }
-            const target = getResumeStationTarget();
-            if (target) {
-                playStation(target.index, target.source);
-            }
-        });
-        safeSetActionHandler('pause', () => {
-            // Preserve station & paused MediaSession notification so mobile lock screen Play button remains usable
-            isExplicitMediaSessionPause = true;
-            isRadioDesiredOn = false;
-            isPausedByExternalMedia = false;
-            externalPauseTimestamp = 0;
-            if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
-            if (audioPlayer && !audioPlayer.paused) {
-                audioPlayer.pause();
-            } else {
-                isExplicitMediaSessionPause = false;
-                applyRadioPausedUI('Paused', true);
-            }
-            setTimeout(() => { isExplicitMediaSessionPause = false; }, 160);
-        });
-        safeSetActionHandler('stop', () => {
-            isExplicitMediaSessionPause = true;
-            try {
-                stopRadioStream();
-            } finally {
-                setTimeout(() => { isExplicitMediaSessionPause = false; }, 160);
-            }
-        });
-        safeSetActionHandler('previoustrack', () => stepStation(-1));
-        safeSetActionHandler('nexttrack', () => stepStation(1));
-    }
-
-    // Do NOT pause on visibilitychange:hidden, window:blur, or pagehide so opening mobile folders, gallery images, or switching apps keeps FM playing.
-    // On returning to foreground (or Chromium Android Page Lifecycle 'resume'), keep AudioContext & wake lock active or auto-resume after external media.
-    const handleForegroundReturn = (sourceEvt) => {
-        if (document.visibilityState && document.visibilityState !== 'visible') return;
-        if (!isRadioDesiredOn) return;
-
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-        }
-
-        if (isPausedByExternalMedia || (audioPlayer && audioPlayer.paused && !isSwitchingStation && !audioPlayer.error && !hasOtherActiveInPageMedia())) {
-            isPausedByExternalMedia = true;
-            resumeRadioAfterExternalMedia(sourceEvt);
-            return;
-        }
-
-        if (audioPlayer && !audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
-            ensureAudioContextResumed();
-            applyAudioFXSettings();
-            requestWakeLock();
-            setMediaSessionPlaybackState('playing');
-        }
-    };
-
-    const handleBackgroundMinimize = () => {
-        if (!isRadioDesiredOn || isPausedByExternalMedia) return;
-        const activeStation = typeof getActiveStation === 'function' ? getActiveStation() : null;
-        if (activeStation) {
-            updateMediaSessionMetadata(activeStation);
-        }
-        setMediaSessionPlaybackState('playing');
-        if (audioCtx && audioCtx.state === 'suspended' && audioPlayer && !audioPlayer.paused) {
-            audioCtx.resume().catch(() => {});
-        }
-        if (hlsInstance && typeof hlsInstance.startLoad === 'function' && audioPlayer && !audioPlayer.paused) {
-            try { hlsInstance.startLoad(); } catch (e) {}
-        }
-    };
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-            handleForegroundReturn('visibilitychange');
-        } else if (document.visibilityState === 'hidden') {
-            handleBackgroundMinimize();
-        }
-    });
-    document.addEventListener('resume', () => handleForegroundReturn('page-resume'));
-    window.addEventListener('pagehide', handleBackgroundMinimize);
-    window.addEventListener('focus', () => handleForegroundReturn('window-focus'));
-    window.addEventListener('pageshow', () => handleForegroundReturn('pageshow'));
-
-    // Coordinate with any other in-page <audio> or <video> elements (using capture because media events do not bubble)
-    document.addEventListener('play', (e) => {
-        const target = e.target;
-        if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer || target === keepAliveAudio) return;
-
-        activeExternalInPageMedia.add(target);
-        if (isRadioDesiredOn) {
-            pauseForExternalMedia();
-        }
-    }, true);
-
-    const handleExternalInPageMediaStop = (e) => {
-        const target = e.target;
-        if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer || target === keepAliveAudio) return;
-
-        const wasTracked = activeExternalInPageMedia.has(target);
-        if ((e.type === 'emptied' || e.type === 'abort') && !wasTracked) return;
-        activeExternalInPageMedia.delete(target);
-
-        if (isRadioDesiredOn && isPausedByExternalMedia && !hasOtherActiveInPageMedia()) {
-            scheduleResumeRadioAfterExternalMedia(`in-page-${e.type}`, 100);
-        }
-    };
-    document.addEventListener('pause', handleExternalInPageMediaStop, true);
-    document.addEventListener('ended', handleExternalInPageMediaStop, true);
-    document.addEventListener('emptied', handleExternalInPageMediaStop, true);
-    document.addEventListener('abort', handleExternalInPageMediaStop, true);
-
-    // Optional DOM event listeners for mobile Android WebView / Capacitor / Cordova wrappers
-    window.addEventListener('externalmediapause', () => window.handleExternalMediaEvent('pause'));
-    window.addEventListener('externalmediaresume', () => window.handleExternalMediaEvent('resume'));
-    window.addEventListener('audiofocuschange', (e) => {
-        if (e && e.detail !== undefined) {
-            window.handleAudioFocusChange(e.detail);
-        }
-    });
-}
-
-// Optional hooks for native Android/Desktop WebView wrappers to forward OS AudioFocus / external player state
-window.handleExternalMediaEvent = function(action) {
-    const normalized = String(action || '').trim().toLowerCase();
-    if (normalized === 'pause' || normalized === 'start' || normalized === 'playing' || normalized === 'interrupted' || normalized === 'loss' || normalized === 'loss_transient') {
-        return isRadioDesiredOn ? pauseForExternalMedia() : false;
-    }
-    if (normalized === 'resume' || normalized === 'stop' || normalized === 'ended' || normalized === 'exit' || normalized === 'gain') {
-        if (isRadioDesiredOn && isPausedByExternalMedia) {
-            resumeRadioAfterExternalMedia(`bridge-${normalized}`, { bypassCooldown: true });
-            return true;
-        }
-        return false;
-    }
-    return false;
-};
-
-window.handleAudioFocusChange = function(focusChange) {
-    if (focusChange === -1 || focusChange === -2) {
-        return window.handleExternalMediaEvent('loss');
-    }
-    if (focusChange === -3) {
-        if (isRadioDesiredOn && masterGainNode && audioCtx) {
-            masterGainNode.gain.setTargetAtTime(Math.min(0.15, (currentVolumeLevel / 100) * 0.35), audioCtx.currentTime, 0.05);
-        }
-        return true;
-    }
-    if (focusChange === 1) {
-        applyAudioFXSettings();
-        return window.handleExternalMediaEvent('gain');
-    }
-    return window.handleExternalMediaEvent(focusChange);
-};
-
-let userInteractionListenerActive = false;
-function attachUserInteractionAutoResume() {
-    if (userInteractionListenerActive) return;
-    userInteractionListenerActive = true;
-
-    const cleanup = () => {
-        document.removeEventListener('click', resumeOnGesture);
-        document.removeEventListener('touchend', resumeOnGesture);
-        document.removeEventListener('keydown', resumeOnGesture);
-        userInteractionListenerActive = false;
-    };
-
-    const resumeOnGesture = (e) => {
-        // Skip if user already tapped an explicit player/station control directly
-        if (e && e.target && e.target.closest && e.target.closest('.station-item, .playlist-item, #play-pause-btn, #prev-btn, #next-btn')) {
-            cleanup();
-            return;
-        }
-        cleanup();
-
-        if (isRadioDesiredOn && isPausedByExternalMedia) {
-            ensureAudioContextResumed();
-            resumeRadioAfterExternalMedia('user-gesture', { bypassCooldown: true });
-            return;
-        }
-
-        if (audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src)) {
-            ensureAudioContextResumed();
-            audioPlayer.play().then(() => {
-                isRadioDesiredOn = true;
-                isPausedByExternalMedia = false;
-                externalPauseTimestamp = 0;
-                isSwitchingStation = false;
-                applyRadioPlayingUI();
-            }).catch(err => {
-                console.warn('Playback error on user gesture:', err);
-                if (err && err.name === 'NotAllowedError') {
-                    attachUserInteractionAutoResume();
-                }
-            });
-        }
-    };
-
-    document.addEventListener('click', resumeOnGesture, { once: true });
-    document.addEventListener('touchend', resumeOnGesture, { once: true });
-    document.addEventListener('keydown', resumeOnGesture, { once: true });
-}
-
-// Fetch Stations
-
-// Top Featured India Stations explicitly prioritized at the top of the India category list
-const TOP_INDIA_FEATURED_STATIONS = [
-    {
-        stationuuid: 'custom-vividh-bharati-kanpur',
-        name: 'Vividh Bharati Kanpur FM',
-        url_resolved: 'https://radio.wavespb.com/live/278ca8613f27411e/278ca8613f27411e.m3u8',
-        fallbackUrls: [
-            'https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8',
-            'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8'
-        ],
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'air, akashvani, vividh bharati, kanpur, hindi, entertainment, retro',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-kanpur',
-        name: 'AIR FM Rainbow Kanpur',
-        url_resolved: 'https://radio.wavespb.com/live/c0df5324304ad39e/c0df5324304ad39e.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, kanpur, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-lucknow',
-        name: 'AIR FM Rainbow Lucknow',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
-        name: 'Radio Mirchi Lucknow',
-        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'hindi, mirchi, lucknow, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
-        country: 'India',
-        tags: 'dj remix, club remix, dance, party',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-classic-radio-bhakti-sangeet',
-        name: 'CLASSIC RADIO BHAKTI SANGEET',
-        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'e928bf7b-7de2-4447-87ec-369d1be1b9f5',
-        name: 'BOLLYWOOD GAANE PURANE',
-        url_resolved: 'https://stream.zeno.fm/6n6ewddtad0uv',
-        favicon: 'https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg',
-        country: 'India',
-        tags: 'retro, oldies, bollywood gaane purane, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-hanuman',
-        name: 'BHAKTI WORLD - HANUMAN',
-        url_resolved: 'http://2bhanuman.out.airtime.pro:8000/2bhanuman_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, hanuman, devotional, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhakti-world-krishna',
-        name: 'BHAKTI WORLD - KRISHNA',
-        url_resolved: 'http://millenniumhits.out.airtime.pro:8000/millenniumhits_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, krishna, sangeet, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2b-radio-sangam-shiva',
-        name: '2B! RADIO SANGAM SHIVA',
-        url_resolved: 'http://hot.out.airtime.pro:8000/hot_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, shiva, sangam, spiritual',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '354a6477-586d-42f9-9d17-b89631882f0c',
-        name: 'RADIO GAANA',
-        url_resolved: 'https://sp14.instainternet.com/8044/stream',
-        favicon: 'https://radiohotstar.com/logo2.png',
-        country: 'India',
-        tags: 'hindi, bollywood, music, gaana, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-gazal-radio-london',
-        name: 'GAZAL RADIO LONDON',
-        url_resolved: 'https://streaming.webhostnepal.com/8018/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/gazal-radio-london-uk.png',
-        country: 'India',
-        tags: 'ghazal, gazal, hindi, poetry, classic',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '333d99b7-cbe5-4555-b372-eef02f1658f0',
-        name: 'Rocker Radio Geetmala',
-        url_resolved: 'https://stream.zeno.fm/du9443htcfhvv',
-        favicon: 'https://zeno.fm/static/icons/apple-icon-120x120.png',
-        country: 'India',
-        tags: 'geetmala, retro, hindi, bollywood',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-vividh-bharati',
-        name: 'VIVIDH BHARATI AIR',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-        favicon: 'vividh_bharti_logo.png',
-        country: 'India',
-        tags: 'hindi, vividh bharati, air, bollywood, oldies',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'f93276cc-5c5d-4000-8587-2b7a3b89ec9c',
-        name: 'INDIANLINKRADIO',
-        url_resolved: 'https://indianlink1.radioca.st/;',
-        favicon: 'https://radiosindia.com/images/indianlinkradio.jpg',
-        country: 'India',
-        tags: 'indianlink, hindi, radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '5b7687b7-7bef-40ac-b854-81a89c011610',
-        name: 'DIVERSE FM',
-        url_resolved: 'https://carol.epichosts.co.uk:8570/;',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/diverse-fm-hindi.jpg',
-        country: 'India',
-        tags: 'hindi, radio, music, diverse fm',
-        lastcheckok: 1
-    }
-];
-
-function getIndiaTopPriorityRank(station) {
-    if (!station || !station.name) return -1;
-    const n = station.name.trim().toLowerCase();
-    for (let i = 0; i < TOP_INDIA_FEATURED_STATIONS.length; i++) {
-        const target = TOP_INDIA_FEATURED_STATIONS[i].name.toLowerCase();
-        if (n === target || n.replace(/\s+/g, '') === target.replace(/\s+/g, '')) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// Language series helper for India category:
-// Top: User-specified 12 stations, followed by 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
-function getIndiaSeriesRank(station) {
-    if (!station) return 99;
-
-    // Explicit top priority for the 12 featured India stations requested by user
-    const topIdx = getIndiaTopPriorityRank(station);
-    if (topIdx !== -1) {
-        return -100 + topIdx; // -100 to -89 ensures they are strictly in positions 0..11
-    }
-
-    const name = (station.name || '').toLowerCase();
-    const tags = (station.tags || '').toLowerCase();
-
-    // 1: Hindi
-    if (tags.includes('hindi') || name.includes('hindi') || tags.includes('bollywood') || name.includes('bollywood') || tags.includes('vividh bharati') || name.includes('vividh bharati')) {
-        if (tags.includes('bhakti') || name.includes('bhakti') || tags.includes('bhajan') || tags.includes('devotional')) {
-            return 2;
-        }
-        if (tags.includes('news') || name.includes('news') || tags.includes('samachar')) {
-            return 3;
-        }
-        return 1;
-    }
-    // 2: Bhakti
-    if (tags.includes('bhakti') || name.includes('bhakti') || tags.includes('devotional') || tags.includes('bhajan') || tags.includes('gita') || name.includes('gita') || tags.includes('shiva') || tags.includes('aarti') || tags.includes('kirtan') || tags.includes('mantra')) {
-        return 2;
-    }
-    // 3: News
-    if (tags.includes('news') || name.includes('news') || tags.includes('samachar') || tags.includes('khabar')) {
-        return 3;
-    }
-    // 4: Bangla
-    if (tags.includes('bangla') || name.includes('bangla') || tags.includes('bengali') || name.includes('bengali') || tags.includes('rabindra') || tags.includes('kolkata')) {
-        return 4;
-    }
-    // 5: Bhojpuri
-    if (tags.includes('bhojpuri') || name.includes('bhojpuri') || tags.includes('bhojburi') || name.includes('bhojburi') || tags.includes('bihar')) {
-        return 5;
-    }
-    // 6: Punjabi (Panjabi)
-    if (tags.includes('punjabi') || name.includes('punjabi') || tags.includes('panjabi') || name.includes('panjabi') || tags.includes('gurbani')) {
-        return 6;
-    }
-    // 7: Tamil
-    if (tags.includes('tamil') || name.includes('tamil') || tags.includes('chennai') || tags.includes('kodaikanal') || tags.includes('nagercoil') || tags.includes('madurai')) {
-        return 7;
-    }
-    // 8: Telugu (Telgu)
-    if (tags.includes('telugu') || name.includes('telugu') || tags.includes('telgu') || name.includes('telgu') || tags.includes('hyderabad') || tags.includes('visakhapatnam') || tags.includes('tirupati') || tags.includes('kothagudem') || tags.includes('kadapa') || tags.includes('markapur')) {
-        return 8;
-    }
-    // 9: Other languages & other genres
-    return 9;
-}
-
-function organizeIndiaStationsBySeries(stations) {
-    // Ensure the top 12 featured stations are present at the beginning
-    const combined = [...TOP_INDIA_FEATURED_STATIONS, ...stations];
-    const seenUuids = new Set();
-    const seenNames = new Set();
-    const deduped = [];
-
-    for (const s of combined) {
-        if (!s) continue;
-        const normName = (s.name || '').trim().toLowerCase();
-        const uuid = s.stationuuid;
-        if (seenNames.has(normName) || (uuid && seenUuids.has(uuid))) {
-            continue;
-        }
-        seenNames.add(normName);
-        if (uuid) seenUuids.add(uuid);
-        deduped.push(s);
-    }
-
-    return deduped.sort((a, b) => getIndiaSeriesRank(a) - getIndiaSeriesRank(b));
-}
-
-async function fetchRadioBrowserJson(pathAndQuery) {
-    for (let attempt = 0; attempt < API_ENDPOINTS.length; attempt++) {
-        const endpointIndex = (currentApiIndex + attempt) % API_ENDPOINTS.length;
-        const base = API_ENDPOINTS[endpointIndex];
-        try {
-            const resp = await fetch(`${base}${pathAndQuery}`);
-            if (!resp.ok) continue;
-            const data = await resp.json();
-            if (Array.isArray(data)) {
-                currentApiIndex = endpointIndex;
-                API_BASE = base;
-                cacheApiStationLogos(data);
-                if (enrichStationsWithOriginalLogos(currentPlaylist)) {
-                    try {
-                        localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
-                    } catch (e) {}
-                    if (typeof renderPlaylist === 'function') renderPlaylist();
-                }
-                return data;
-            }
-        } catch (err) {
-            console.warn(`Radio API mirror failed (${base}):`, err);
-        }
-    }
-    return null;
-}
-
-function filterStationsList(stationsList, country = '') {
-    if (!Array.isArray(stationsList)) return [];
-    const seenNames = new Set();
-    const seenUrls = new Set();
-    return stationsList.filter(station => {
-        if (!station) return false;
-        // Only include active stations verified by server check
-        if (station.lastcheckok !== 1 && station.lastcheckok !== undefined) return false;
-
-        const rawName = station.name || '';
-        // Exclude permanently blocked stations (Jesus, DD News, DD National HD)
-        if (isPermanentlyExcludedStation(station)) {
-            return false;
-        }
-
-        // User-defined Block Radio station name filter
-        if (isNameBlocked(rawName)) {
-            return false;
-        }
-
-        // Exclude London, Bangladesh, and China radio stations in India mode
-        if (currentMode === 'India' || country === 'India') {
-            const sCountry = (station.country || '').toLowerCase();
-            const sName = (station.name || '').toLowerCase();
-            const sTags = (station.tags || '').toLowerCase();
-
-            // Explicit exception for Gazal Radio London
-            if (sName !== 'gazal radio london' && sName !== 'gazal radio london uk') {
-                if (sCountry.includes('bangladesh') || sCountry.includes('china') || sCountry.includes('uk') || sCountry.includes('united kingdom')) {
-                    return false;
-                }
-                if (sName.includes('bangladesh') || sName.includes('china') || sName.includes('london') || sName.includes('landon') || sName.includes('chinese')) {
-                    return false;
-                }
-                if (sTags.includes('bangladesh') || sTags.includes('china') || sTags.includes('london')) {
-                    return false;
-                }
-            }
-        }
-
-        const streamUrl = station.url_resolved || station.url;
-        if (!streamUrl || typeof streamUrl !== 'string' || !streamUrl.trim()) return false;
-
-        const normName = station.name ? station.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-        const normUrl = streamUrl.trim().toLowerCase();
-
-        if (normName && seenNames.has(normName)) return false;
-        if (seenUrls.has(normUrl)) return false;
-
-        if (normName) seenNames.add(normName);
-        seenUrls.add(normUrl);
-
-        return true;
-    });
-}
-
-function isSameStation(a, b) {
-    if (!a || !b) return false;
-    if (a.stationuuid && b.stationuuid && a.stationuuid === b.stationuuid) return true;
-    const urlA = a.url_resolved || a.url;
-    const urlB = b.url_resolved || b.url;
-    if (urlA && urlB && urlA === urlB) return true;
-    if (a.name && b.name && a.name.trim().toUpperCase() === b.name.trim().toUpperCase()) return true;
-    return false;
-}
-
-async function fetchStations(query = '', country = '', tag = '', autoPlay = false) {
-    lastQuery = query;
-    lastCountry = country;
-    lastTag = tag;
-
-    mainLoader.style.display = 'flex';
-    stationsGrid.innerHTML = '';
-
-    let queryPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true`;
-    if (country) queryPath += `&country=${encodeURIComponent(country)}`;
-    if (tag) queryPath += `&tag=${encodeURIComponent(tag)}`;
-    if (query) queryPath += `&name=${encodeURIComponent(query)}`;
-    const indiaFallbackPath = '/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true';
-
-    try {
-        const lowerTag = tag.toLowerCase();
-        const lowerQuery = query.toLowerCase();
-
-        if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
-            currentStations = [...CUSTOM_GHAZAL_STATIONS];
-        } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
-        } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BHAKTI_STATIONS, ...resp];
-        } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
-            if (country === 'India' || currentMode === 'India') {
-                currentStations = [...CUSTOM_NEWS_STATIONS];
-            } else {
-                const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-                currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
-            }
-        } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BANGLA_STATIONS, ...resp];
-        } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BHOJPURI_STATIONS, ...resp];
-        } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_PUNJABI_STATIONS, ...resp];
-        } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_TAMIL_STATIONS, ...resp];
-        } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_TELUGU_STATIONS, ...resp];
-        } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
-            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
-            currentStations = [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
-        } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
-            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
-            currentStations = [
-                ...CUSTOM_TAMIL_STATIONS,
-                ...CUSTOM_TELUGU_STATIONS,
-                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                ...CUSTOM_BANGLA_STATIONS,
-                ...CUSTOM_BHOJPURI_STATIONS,
-                ...CUSTOM_PUNJABI_STATIONS,
-                ...resp
-            ];
-        } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
-        } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
-        } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            const filteredSingerResp = resp.filter(s => {
-                const sName = (s && s.name ? s.name : '').toLowerCase();
-                return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
-            });
-            currentStations = [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
-        } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
-            const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
-            const classicCustom = allCustom.filter(s => {
-                if (!s.tags) return false;
-                const t = s.tags.toLowerCase();
-                return t.includes('classic') || t.includes('old') || t.includes('retro');
-            });
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...classicCustom, ...resp];
-        } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
-            const allCustom = [
-                ...CUSTOM_HINDI_STATIONS,
-                ...CUSTOM_BHAKTI_STATIONS,
-                ...CUSTOM_NEWS_STATIONS,
-                ...CUSTOM_BANGLA_STATIONS,
-                ...CUSTOM_BHOJPURI_STATIONS,
-                ...CUSTOM_PUNJABI_STATIONS,
-                ...CUSTOM_TAMIL_STATIONS,
-                ...CUSTOM_TELUGU_STATIONS,
-                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                ...CUSTOM_AIR_STATIONS
-            ];
-            const airCustom = allCustom.filter(s => {
-                if (!s.tags) return false;
-                const t = s.tags.toLowerCase();
-                return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
-            });
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
-            if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
-                const qWords = lowerQuery.split(/\s+/).filter(Boolean);
-                const filtered = combined.filter(s => {
-                    const name = (s.name || '').toLowerCase();
-                    const tags = (s.tags || '').toLowerCase();
-                    return qWords.every(w => name.includes(w) || tags.includes(w));
-                });
-                if (filtered.length > 0) {
-                    combined = filtered;
-                }
-            }
-            currentStations = combined;
-        } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
-        } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-        } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_US_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
-        } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
-        } else {
-            const rawApiRes = await fetchRadioBrowserJson(queryPath);
-            if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
-                throw new Error('All Radio Browser API endpoints unreachable');
-            }
-            const apiRes = rawApiRes || [];
-            if (country === 'India' || currentMode === 'India') {
-                // Stations strictly in the requested series:
-                // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
-                const indiaSeriesCustom = [
-                    ...TOP_INDIA_FEATURED_STATIONS,
-                    ...CUSTOM_HINDI_STATIONS,
-                    ...CUSTOM_BHAKTI_STATIONS,
-                    ...CUSTOM_NEWS_STATIONS,
-                    ...CUSTOM_BANGLA_STATIONS,
-                    ...CUSTOM_BHOJPURI_STATIONS,
-                    ...CUSTOM_PUNJABI_STATIONS,
-                    ...CUSTOM_TAMIL_STATIONS,
-                    ...CUSTOM_TELUGU_STATIONS,
-                    ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                    ...CUSTOM_SINGER_STATIONS,
-                    ...CUSTOM_GHAZAL_STATIONS,
-                    ...CUSTOM_DJ_REMIX_STATIONS,
-                    ...CUSTOM_AIR_STATIONS
-                ];
-                if (query || tag) {
-                    const matchedCustom = indiaSeriesCustom.filter(s => {
-                        let matchQ = true;
-                        let matchT = true;
-                        if (query) {
-                            matchQ = (s.name && s.name.toLowerCase().includes(lowerQuery)) || (s.tags && s.tags.toLowerCase().includes(lowerQuery));
-                        }
-                        if (tag) {
-                            matchT = s.tags && s.tags.toLowerCase().includes(lowerTag);
-                        }
-                        return matchQ && matchT;
-                    });
-                    currentStations = [...matchedCustom, ...apiRes];
-                } else {
-                    // For the "ALL" stations view in India category, arrange in the exact series:
-                    // 1: Hindi, 2: Bhakti, 3: News, 4: Bangla, 5: Bhojpuri, 6: Punjabi, 7: Tamil, 8: Telugu, 9: Other Languages
-                    currentStations = organizeIndiaStationsBySeries([...indiaSeriesCustom, ...apiRes]);
-                }
-            } else {
-                currentStations = apiRes;
-            }
-        }
-
-        // Enforce STRICT Active Station Filtering (lastcheckok === 1), Unique Channel Verification, and Block List
-        rawFetchedStations = Array.isArray(currentStations) ? [...currentStations] : [];
-        enrichStationsWithOriginalLogos(rawFetchedStations);
-        currentStations = filterStationsList(rawFetchedStations, country);
-        renderStations();
-        resultsCount.textContent = `${currentStations.length} stations found`;
-
-        if (currentStations.length > 0) {
-            if (autoPlay) {
-                playStation(0, 'search');
-            } else {
-                currentStationIndex = 0;
-                updatePlayerUI(currentStations[0]);
-                playerStatus.textContent = 'Ready';
-            }
-        }
-    } catch (error) {
-        console.error('Fetch error:', error);
-        rawFetchedStations = [];
-        currentStations = [];
-        stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server. Retrying...</p></div>';
-    } finally {
-        mainLoader.style.display = 'none';
-    }
-}
-
-// Active Station Tracking & List Selection Highlighting
-function getActiveStation() {
-    const list = currentSource === 'search' ? currentStations : currentPlaylist;
-    return list[currentStationIndex] || null;
-}
-
-function isStationActive(station, index, source) {
-    const activeStation = getActiveStation();
-    if (!activeStation || !station) return false;
-
-    if (source === currentSource && index === currentStationIndex) return true;
-    if (station.stationuuid && activeStation.stationuuid && station.stationuuid === activeStation.stationuuid) return true;
-    if (station.url_resolved && activeStation.url_resolved && station.url_resolved === activeStation.url_resolved) return true;
-    if (station.name && activeStation.name && station.name.toUpperCase() === activeStation.name.toUpperCase()) return true;
-    return false;
-}
-
-function highlightActiveStation() {
-    const activeStation = getActiveStation();
-    const items = document.querySelectorAll('.station-item');
-    items.forEach(item => {
-        const itemSource = item.getAttribute('data-source');
-        const itemIndex = parseInt(item.getAttribute('data-index'), 10);
-        const itemUuid = item.getAttribute('data-uuid');
-        const itemUrl = item.getAttribute('data-url');
-        const itemName = item.getAttribute('data-name');
-
-        let isActive = false;
-        if (activeStation) {
-            if (itemSource === currentSource && itemIndex === currentStationIndex) {
-                isActive = true;
-            } else if (itemUuid && activeStation.stationuuid && itemUuid === activeStation.stationuuid) {
-                isActive = true;
-            } else if (itemUrl && activeStation.url_resolved && itemUrl === activeStation.url_resolved) {
-                isActive = true;
-            } else if (itemName && activeStation.name && itemName.toUpperCase() === activeStation.name.toUpperCase()) {
-                isActive = true;
-            }
-        }
-        item.classList.toggle('active', isActive);
-    });
-}
-
-function renderBlockCheckboxHTML(stationName) {
-    if (!isBlockRadioModeActive) return '';
-    const safeUpperName = escapeHtml((stationName || 'Station').toUpperCase());
-    return `
-        <label class="station-block-checkbox-wrap" draggable="false" onmousedown="event.stopPropagation();" onclick="event.stopPropagation();" title="Click to block ${safeUpperName}">
-            <input type="checkbox" class="station-block-checkbox" onchange="handleStationBlockCheckbox(event, this.closest('.station-item').dataset.name)" aria-label="Block ${safeUpperName}" />
-        </label>
-    `;
-}
-
-// Render Stations Grid
-function renderStations() {
-    if (currentStations.length === 0) {
-        stationsGrid.innerHTML = '<div class="empty-state"><i data-lucide="radio"></i><p>No stations found for this selection.</p></div>';
-        updateQueueInfo();
-        if (window.lucide) lucide.createIcons();
-        return;
-    }
-
-    stationsGrid.innerHTML = currentStations.map((station, index) => {
-        const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
-        const rawName = station.name || 'Unknown Station';
-        const nameUpperEscaped = escapeHtml(rawName.toUpperCase());
-        const safeNameAttr = escapeHtml(rawName);
-        const safeUuid = escapeHtml(station.stationuuid || '');
-        const safeStreamUrl = escapeHtml(sanitizeUrl(station.url_resolved || station.url || ''));
-        const safeCountry = escapeHtml(station.country || 'Global');
-        const safeTag = escapeHtml(station.tags ? station.tags.split(',')[0].trim() : 'FM');
-        const isActive = isStationActive(station, index, 'search');
-        return `
-            <div class="station-item ${isActive ? 'active' : ''} ${isBlockRadioModeActive ? 'block-mode-active' : ''}" data-source="search" data-index="${index}" data-uuid="${safeUuid}" data-url="${safeStreamUrl}" data-name="${safeNameAttr}" onclick="playStation(${index}, 'search', this)">
-                ${renderBlockCheckboxHTML(rawName)}
-                ${renderStationLogoHTML(station)}
-                <div class="item-info">
-                    <h4>${nameUpperEscaped}</h4>
-                    <p>${safeCountry} • ${safeTag}</p>
-                </div>
-                <div class="item-actions">
-                    <button class="icon-btn" onclick="event.stopPropagation(); togglePlaylistById(this.closest('.station-item').dataset.uuid)" title="${isFav ? 'Remove Favorite' : 'Add Favorite'}">
-                        <i data-lucide="${isFav ? 'heart' : 'plus-circle'}" style="${isFav ? 'color: var(--accent-color)' : ''}"></i>
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
-    updateQueueInfo();
-    highlightActiveStation();
-    lucide.createIcons();
-}
-
-// Playlist Reorder Drag & Drop Engine
-let draggedPlaylistIndex = null;
-
-function reorderPlaylist(fromIndex, toIndex) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
-        return;
-    }
-    if (fromIndex === toIndex || fromIndex < 0 || fromIndex >= currentPlaylist.length || toIndex < 0 || toIndex >= currentPlaylist.length) {
-        return;
-    }
-
-    // Keep track of active station UUID if currently playing from playlist
-    let activeUuid = null;
-    if (currentSource === 'playlist' && currentPlaylist[currentStationIndex]) {
-        activeUuid = currentPlaylist[currentStationIndex].stationuuid;
-    }
-
-    const movedItem = currentPlaylist.splice(fromIndex, 1)[0];
-    currentPlaylist.splice(toIndex, 0, movedItem);
-
-    localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
-
-    if (currentSource === 'playlist' && activeUuid) {
-        const newIndex = currentPlaylist.findIndex(s => s.stationuuid === activeUuid);
-        if (newIndex > -1) {
-            currentStationIndex = newIndex;
-        }
-    }
-
-    renderPlaylist();
-    updateQueueInfo();
-}
-
-function movePlaylistItem(index, direction) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
-        return;
-    }
-    let targetIndex = index + direction;
-    while (targetIndex >= 0 && targetIndex < currentPlaylist.length && isNameBlocked(currentPlaylist[targetIndex]?.name)) {
-        targetIndex += direction;
-    }
-    reorderPlaylist(index, targetIndex);
-}
-
-function handlePlaylistDragStart(e, index) {
-    if (!isPlaylistDeleteAllowed || (e.target && e.target.closest('.station-block-checkbox-wrap'))) {
-        e.preventDefault();
-        return;
-    }
-    draggedPlaylistIndex = index;
-    if (e.dataTransfer) {
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', index.toString());
-    }
-    e.currentTarget.classList.add('is-dragging');
-}
-
-function handlePlaylistDragOver(e, index) {
-    if (!isPlaylistDeleteAllowed || draggedPlaylistIndex === null) return;
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-
-    const item = e.currentTarget;
-    const rect = item.getBoundingClientRect();
-    const midY = rect.top + rect.height / 2;
-
-    item.classList.remove('drag-over-top', 'drag-over-bottom');
-    if (e.clientY < midY) {
-        item.classList.add('drag-over-top');
-    } else {
-        item.classList.add('drag-over-bottom');
-    }
-}
-
-function handlePlaylistDragLeave(e) {
-    e.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
-}
-
-function handlePlaylistDrop(e, targetIndex) {
-    e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
-
-    if (draggedPlaylistIndex !== null && draggedPlaylistIndex !== targetIndex) {
-        reorderPlaylist(draggedPlaylistIndex, targetIndex);
-    }
-    draggedPlaylistIndex = null;
-}
-
-function handlePlaylistDragEnd(e) {
-    draggedPlaylistIndex = null;
-    document.querySelectorAll('.station-item').forEach(el => {
-        el.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
-    });
-}
-
-function renderPlaylist() {
-    const visibleItems = currentPlaylist
-        .map((station, origIndex) => ({ station, origIndex }))
-        .filter(({ station }) => !isNameBlocked(station.name));
-    const isFavEmpty = visibleItems.length === 0;
-    const playlistHTML = isFavEmpty
-        ? `<div class="empty-state"><i data-lucide="list-music"></i><p>No favorite stations saved</p></div>`
-        : visibleItems.map(({ station, origIndex }, visibleIdx) => {
-            const rawName = station.name || 'Custom Station';
-            const nameUpperEscaped = escapeHtml(rawName.toUpperCase());
-            const safeNameAttr = escapeHtml(rawName);
-            const safeUuid = escapeHtml(station.stationuuid || '');
-            const safeStreamUrl = escapeHtml(sanitizeUrl(station.url_resolved || station.url || ''));
-            const safeCountry = escapeHtml(station.country || 'Custom Station');
-            const isActive = isStationActive(station, origIndex, 'playlist');
-            return `
-            <div class="station-item ${isActive ? 'active' : ''} ${isPlaylistDeleteAllowed ? 'reorderable' : ''} ${isBlockRadioModeActive ? 'block-mode-active' : ''}"
-                draggable="${isPlaylistDeleteAllowed ? 'true' : 'false'}"
-                data-source="playlist"
-                data-index="${origIndex}"
-                data-uuid="${safeUuid}"
-                data-url="${safeStreamUrl}"
-                data-name="${safeNameAttr}"
-                ${isPlaylistDeleteAllowed ? `
-                ondragstart="handlePlaylistDragStart(event, ${origIndex})"
-                ondragover="handlePlaylistDragOver(event, ${origIndex})"
-                ondragleave="handlePlaylistDragLeave(event)"
-                ondrop="handlePlaylistDrop(event, ${origIndex})"
-                ondragend="handlePlaylistDragEnd(event)"
-                ` : ''}
-                onclick="playStation(${origIndex}, 'playlist', this)">
-                
-                ${renderBlockCheckboxHTML(rawName)}
-                
-                ${isPlaylistDeleteAllowed ? `
-                <i data-lucide="grip-vertical" class="drag-handle" title="Drag to move station up/down"></i>
-                ` : ''}
-
-                ${renderStationLogoHTML(station)}
-                <div class="item-info">
-                    <h4>${nameUpperEscaped}</h4>
-                    <p>${safeCountry}</p>
-                </div>
-                <div class="item-actions">
-                    ${isPlaylistDeleteAllowed ? `
-                    <button class="icon-btn reorder-btn" ${visibleIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${origIndex}, -1)" title="Move Up">
-                        <i data-lucide="chevron-up"></i>
-                    </button>
-                    <button class="icon-btn reorder-btn" ${visibleIdx === visibleItems.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); movePlaylistItem(${origIndex}, 1)" title="Move Down">
-                        <i data-lucide="chevron-down"></i>
-                    </button>
-                    <button class="icon-btn" onclick="event.stopPropagation(); removeFromPlaylist(${origIndex})" title="Delete Station">
-                        <i data-lucide="trash-2" style="color: var(--accent-color)"></i>
-                    </button>
-                    ` : `
-                    <button class="icon-btn" style="opacity: 0.4; cursor: not-allowed;" onclick="event.stopPropagation(); showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock')" title="Editing Locked in Deck Settings">
-                        <i data-lucide="lock" style="color: var(--text-muted)"></i>
-                    </button>
-                    `}
-                </div>
-            </div>
-        `;
-        }).join('');
-
-    if (quickPlaylistList) {
-        quickPlaylistList.innerHTML = playlistHTML;
-    }
-    if (fullPlaylistList) {
-        fullPlaylistList.innerHTML = playlistHTML;
-    }
-    if (playlistCountBadge) playlistCountBadge.textContent = visibleItems.length;
-    if (quickFavCount) quickFavCount.textContent = `${visibleItems.length} items`;
-
-    updateQueueInfo();
-    highlightActiveStation();
-    lucide.createIcons();
-}
-
-function switchView(target) {
-    mainTabs.forEach(tab => {
-        tab.classList.toggle('active', tab.dataset.tab === target);
-    });
-    Object.keys(views).forEach(key => {
-        if (views[key]) {
-            if (key === target) {
-                views[key].style.display = 'block';
-                views[key].classList.add('active-view');
-            } else {
-                views[key].style.display = 'none';
-                views[key].classList.remove('active-view');
-            }
-        }
-    });
-    if (target === 'playlist') {
-        renderPlaylist();
-    }
-    highlightActiveStation();
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-    if (isLandscapeDeckMode() || document.body.classList.contains('mobile-landscape')) {
-        setTimeout(() => scrollStationInLandscape('down'), 80);
-    }
-}
-
-function getStationStreamCandidates(station) {
-    if (!station) return [];
-    const raw = [
-        station.url_resolved || station.url,
-        ...(Array.isArray(station.fallbackUrls) ? station.fallbackUrls : [])
-    ];
-    const seen = new Set();
-    const candidates = [];
-    raw.forEach(item => {
-        const trimmed = typeof item === 'string' ? item.trim() : '';
-        if (trimmed && !seen.has(trimmed)) {
-            seen.add(trimmed);
-            candidates.push(trimmed);
-        }
-    });
-    return candidates;
-}
-
-function resetMediaElementForErrorState(statusText) {
-    clearRadioPlaybackDesiredState();
-    if (playCheckTimeout) {
-        clearTimeout(playCheckTimeout);
-        playCheckTimeout = null;
-    }
-    activeStreamFallbackHandler = null;
-    if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-    }
-    if (audioPlayer) {
-        if (!audioPlayer.paused) {
-            suppressPauseStatus = true;
-            setTimeout(() => { suppressPauseStatus = false; }, 120);
-            audioPlayer.pause();
-        }
-        audioPlayer.removeAttribute('src');
-        audioPlayer.load();
-    }
-    if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-    if (playPauseBtn) {
-        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-        if (window.lucide) lucide.createIcons();
-    }
-    if (playerStatus && statusText) playerStatus.textContent = statusText;
-    releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
-}
-
-// Playback Engine - Instant Super Fast Radio Playback
-function playStation(index, source = 'search', element = null, options = {}) {
-    ensureAudioContextResumed();
-    const list = source === 'search' ? currentStations : currentPlaylist;
-    const station = list[index];
-    if (!station) return;
-
-    currentSource = source;
-    const shouldMarkDesiredOn = Boolean(userHasInteracted || (options && options.isResumeRefresh));
-    if (shouldMarkDesiredOn) {
-        isRadioDesiredOn = true;
-    }
-    isPausedByExternalMedia = false;
-    externalPauseTimestamp = 0;
-    isExplicitMediaSessionPause = false;
-    isSwitchingStation = true;
-    if (resumeInterruptionDebounceTimer) {
-        clearTimeout(resumeInterruptionDebounceTimer);
-        resumeInterruptionDebounceTimer = null;
-    }
-
-    currentStationIndex = index;
-    updatePlayerUI(station);
-
-    const streamCandidates = getStationStreamCandidates(station);
-    if (streamCandidates.length === 0) return;
-
-    const attemptToken = ++activePlaybackToken;
-    const autoAdvanceOnFail = Boolean(options && options.autoAdvanceOnFail);
-    let candidateIndex = 0;
-    let lastFailureReason = '';
-
-    function cleanupActiveAttemptMedia() {
-        if (playCheckTimeout) {
-            clearTimeout(playCheckTimeout);
-            playCheckTimeout = null;
-        }
-        activeStreamFallbackHandler = null;
-        if (hlsInstance) {
-            hlsInstance.destroy();
-            hlsInstance = null;
-        }
-    }
-
-    function handleAllCandidatesFailed(reason) {
-        if (attemptToken !== activePlaybackToken) return;
-        cleanupActiveAttemptMedia();
-
-        if (reason === 'cors_or_network' && station.corsRestricted && !autoAdvanceOnFail) {
-            consecutiveErrors = 0;
-            resetMediaElementForErrorState('Akashvani CORS Blocked (akashvani.gov.in only)');
-            return;
-        }
-
-        consecutiveErrors++;
-        if (consecutiveErrors < 8) {
-            if (playerStatus) {
-                playerStatus.textContent = reason === 'timeout'
-                    ? 'Stream Timeout - Playing Next...'
-                    : 'Stream Offline - Playing Next...';
-            }
-            setTimeout(() => {
-                if (attemptToken === activePlaybackToken) {
-                    stepStation(1, true);
-                }
-            }, 250);
-        } else {
-            consecutiveErrors = 0;
-            resetMediaElementForErrorState('Playback Error');
-        }
-    }
-
-    function tryNextCandidate(reason) {
-        if (attemptToken !== activePlaybackToken) return false;
-        if (reason) lastFailureReason = reason;
-        candidateIndex++;
-        if (candidateIndex < streamCandidates.length) {
-            if (playerStatus) playerStatus.textContent = 'Trying Backup Stream...';
-            loadCandidate(candidateIndex);
-            return true;
-        }
-        handleAllCandidatesFailed(lastFailureReason || 'error');
-        return true;
-    }
-
-    function loadCandidate(idx) {
-        if (attemptToken !== activePlaybackToken) return;
-        cleanupActiveAttemptMedia();
-
-        const streamUrl = streamCandidates[idx];
-        const isHlsStream = streamUrl.includes('.m3u8');
-        const timeoutMs = isHlsStream ? 8000 : 5500;
-
-        playCheckTimeout = setTimeout(() => {
-            if (attemptToken !== activePlaybackToken) return;
-            if (audioPlayer.paused || audioPlayer.currentTime === 0 || audioPlayer.readyState < 2) {
-                console.warn(`Station stream timed out (${streamUrl}). Checking backup/next...`);
-                tryNextCandidate('timeout');
-            }
+        video.addEventListener('loadedmetadata', check);
+        video.addEventListener('loadeddata', check);
+        video.addEventListener('canplay', check);
+        timer = setTimeout(() => {
+          finish(Boolean(reqId === cameraStreamReqId && video.videoWidth > 0 && video.videoHeight > 0));
         }, timeoutMs);
+        check();
+      });
+    }
 
-        activeStreamFallbackHandler = (errReason) => tryNextCandidate(errReason);
+    const MIN_CAMERA_ZOOM = 0.05;
+    const MAX_CAMERA_ZOOM = 3.0;
+    const DEFAULT_CAMERA_ZOOM = 1.0;
+    const CAMERA_ZOOM_STEPS = [1.0, 1.5, 2.0, 3.0, 0.05, 0.25, 0.6];
+    const CAMERA_RATIO_OPTIONS = [
+      { key: 'a4', label: 'A4 Scanner', cssAspect: '210 / 297', ratio: 210 / 297 },
+      { key: '9:16', label: '9:16 Scanner', cssAspect: '9 / 16', ratio: 9 / 16 },
+      { key: '9:18', label: '9:18 Scanner', cssAspect: '9 / 18', ratio: 9 / 18 },
+      { key: '9:20', label: '9:20 Scanner', cssAspect: '9 / 20', ratio: 9 / 20 },
+      { key: '9:21', label: '9:21 Scanner', cssAspect: '9 / 21', ratio: 9 / 21 }
+    ];
+    let cameraZoomHwBusy = false;
+    let cameraZoomHwPending = null;
+    let cameraZoomSuppressClick = false;
+    let cameraFocusHwBusy = false;
+    let cameraFocusHwPending = null;
+    let cameraFocusReticleTimer = null;
+    let cameraFocusMaxSettleTimer = null;
+    let cameraScanHintTimer = null;
 
-        // Instant status and visual feedback
-        if (playerStatus) {
-            playerStatus.textContent = idx === 0 ? 'Connecting...' : `Connecting Backup (${idx + 1}/${streamCandidates.length})...`;
+    function getCameraIdleHint() {
+      return state.cameraRatio === 'a4'
+        ? 'Ready to scan A4 • 2× tap max focus'
+        : 'Ready to scan document';
+    }
+
+    function resetCameraScanHint() {
+      clearTimeout(cameraScanHintTimer);
+      cameraScanHintTimer = null;
+      const hintEl = document.getElementById('cameraScanHint');
+      if (hintEl && !isCapturingCamera) hintEl.textContent = getCameraIdleHint();
+    }
+
+    function flashCameraScanHint(text, ms = 1200) {
+      const hintEl = document.getElementById('cameraScanHint');
+      if (!hintEl || isCapturingCamera) return;
+      hintEl.textContent = text;
+      clearTimeout(cameraScanHintTimer);
+      cameraScanHintTimer = setTimeout(() => {
+        cameraScanHintTimer = null;
+        if (!isCapturingCamera) hintEl.textContent = getCameraIdleHint();
+      }, ms);
+    }
+
+    function clampCameraFocusLevel(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 0.5;
+      return Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
+    }
+
+    function analyzeCameraFocusClarity(nx = 0.5, ny = 0.5) {
+      const video = document.getElementById('cameraVideo');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        return 'contrast(124%) brightness(105%) saturate(108%)';
+      }
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const roiW = Math.max(32, Math.round(vw * 0.36));
+      const roiH = Math.max(32, Math.round(vh * 0.36));
+      const sx = Math.max(0, Math.min(vw - roiW, Math.round(nx * vw - roiW / 2)));
+      const sy = Math.max(0, Math.min(vh - roiH, Math.round(ny * vh - roiH / 2)));
+      const sampleCanvas = document.createElement('canvas');
+      try {
+        sampleCanvas.width = 72;
+        sampleCanvas.height = 72;
+        const sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        if (!sctx) return 'contrast(124%) brightness(105%) saturate(108%)';
+        sctx.drawImage(video, sx, sy, roiW, roiH, 0, 0, 72, 72);
+        const data = sctx.getImageData(0, 0, 72, 72).data;
+
+        let sumLum = 0;
+        let gradSum = 0;
+        const n = 72;
+        const lums = new Float32Array(n * n);
+        for (let i = 0; i < lums.length; i++) {
+          const p = i * 4;
+          const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          lums[i] = l;
+          sumLum += l;
         }
-        if (nowPlayingCard) nowPlayingCard.classList.add('playing');
-        if (playPauseBtn) {
-            playPauseBtn.innerHTML = '<i data-lucide="pause" id="play-icon"></i>';
-            if (window.lucide) lucide.createIcons();
+        for (let y = 0; y < n - 1; y++) {
+          for (let x = 0; x < n - 1; x++) {
+            const idx = y * n + x;
+            gradSum += Math.abs(lums[idx] - lums[idx + 1]) + Math.abs(lums[idx] - lums[idx + n]);
+          }
         }
+        const meanLum = sumLum / lums.length;
+        const edgeScore = gradSum / ((n - 1) * (n - 1));
 
-        // Configure fast audio player attributes
-        audioPlayer.preload = 'auto';
-        audioPlayer.autoplay = true;
+        // Adaptive clarity: lift shadows slightly in dim lighting, keep high contrast on soft frames
+        let brightnessPct = 104;
+        if (meanLum < 95) brightnessPct = 113;
+        else if (meanLum < 125) brightnessPct = 108;
+        else if (meanLum > 195) brightnessPct = 99;
 
-        // Fast HLS Stream (.m3u8) Playback Optimization
-        if (isHlsStream && typeof Hls !== 'undefined' && Hls.isSupported()) {
-            hlsInstance = new Hls({
-                enableWorker: true,
-                lowLatencyMode: false,
-                backBufferLength: 15,
-                maxBufferLength: 16,
-                maxMaxBufferLength: 32,
-                liveSyncDurationCount: 3,
-                liveMaxLatencyDurationCount: 8,
-                startFragPrefetch: true
-            });
-            let networkRetries = 0;
-            let mediaRetries = 0;
-            let handledFatal = false;
+        const contrastPct = edgeScore < 14 ? 128 : edgeScore < 24 ? 124 : 118;
+        return `contrast(${contrastPct}%) brightness(${brightnessPct}%) saturate(108%)`;
+      } catch (_) {
+        return 'contrast(124%) brightness(105%) saturate(108%)';
+      } finally {
+        freeCanvas(sampleCanvas);
+      }
+    }
 
-            hlsInstance.loadSource(streamUrl);
-            hlsInstance.attachMedia(audioPlayer);
-            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-                if (attemptToken !== activePlaybackToken) return;
-                audioPlayer.play().catch(e => {
-                    if (attemptToken !== activePlaybackToken) return;
-                    console.warn('Autoplay error:', e);
-                    if (e && e.name === 'NotAllowedError') {
-                        handleStreamPlayNotAllowed(options);
-                    }
-                });
-            });
-            hlsInstance.on(Hls.Events.ERROR, (event, data) => {
-                if (attemptToken !== activePlaybackToken || handledFatal) return;
-                if (!data || !data.fatal) return;
-                if (!isRadioDesiredOn || isPausedByExternalMedia) return;
+    function getCameraFocusCssFilter() {
+      if (state.cameraFocusMode === 'max') {
+        return state.cameraMaxClarityFilter || 'contrast(124%) brightness(105%) saturate(108%)';
+      }
+      if (state.cameraFocusMode !== 'manual' || state.cameraFocusHwSupported) return '';
+      const offset = (clampCameraFocusLevel(state.cameraFocusLevel) - 0.5);
+      const contrastPct = Math.round(100 + offset * 28);
+      const brightnessPct = Math.round(100 + offset * 16);
+      return `contrast(${contrastPct}%) brightness(${brightnessPct}%)`;
+    }
 
-                switch (data.type) {
-                    case Hls.ErrorTypes.NETWORK_ERROR: {
-                        const statusCode = data.response ? Number(data.response.code) : 0;
-                        const isHardHttpOrCors = statusCode === 0 || statusCode === 403 || statusCode === 404 || statusCode === 410;
-                        if (isHardHttpOrCors || networkRetries >= 1) {
-                            handledFatal = true;
-                            const failReason = statusCode === 0 ? 'cors_or_network' : `http_${statusCode}`;
-                            tryNextCandidate(failReason);
-                        } else {
-                            networkRetries++;
-                            hlsInstance.startLoad();
-                        }
-                        break;
-                    }
-                    case Hls.ErrorTypes.MEDIA_ERROR:
-                        if (mediaRetries < 2) {
-                            mediaRetries++;
-                            hlsInstance.recoverMediaError();
-                        } else {
-                            handledFatal = true;
-                            tryNextCandidate('media_error');
-                        }
-                        break;
-                    default:
-                        handledFatal = true;
-                        tryNextCandidate('hls_fatal');
-                        break;
-                }
-            });
+    function syncCameraFocusUI() {
+      const level = clampCameraFocusLevel(state.cameraFocusLevel ?? 0.5);
+      const mode = state.cameraFocusMode;
+      const isMax = mode === 'max';
+      const isManual = mode === 'manual';
+      const pct = Math.round(level * 100);
+
+      const autoBtn = document.getElementById('cameraFocusAutoBtn');
+      const track = document.getElementById('cameraFocusTrack');
+      const fill = document.getElementById('cameraFocusFill');
+      const pctEl = document.getElementById('cameraFocusPct');
+
+      if (autoBtn) {
+        if (isMax) {
+          autoBtn.textContent = 'MAX';
+          autoBtn.className = 'px-2 py-0.5 rounded-full bg-emerald-500/35 border border-emerald-300 text-emerald-100 text-[10px] font-extrabold backdrop-blur-sm shadow-sm shadow-emerald-500/40 transition';
+        } else if (isManual) {
+          autoBtn.textContent = 'MF';
+          autoBtn.className = 'px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/70 text-amber-200 text-[10px] font-bold backdrop-blur-sm transition';
         } else {
-            audioPlayer.src = streamUrl;
-            audioPlayer.play().catch(e => {
-                if (attemptToken !== activePlaybackToken) return;
-                console.warn('Autoplay blocked:', e);
-                if (e && e.name === 'NotAllowedError') {
-                    handleStreamPlayNotAllowed(options);
-                } else if (e && e.name !== 'AbortError') {
-                    if (playerStatus) playerStatus.textContent = 'Click Play to Listen';
+          autoBtn.textContent = 'AF';
+          autoBtn.className = 'px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold backdrop-blur-sm transition';
+        }
+      }
+      if (track) track.setAttribute('aria-valuenow', String(pct));
+      if (fill) {
+        fill.style.height = `${pct}%`;
+        fill.className = isMax
+          ? 'absolute bottom-0 inset-x-0 bg-emerald-400/40 border-t-2 border-emerald-300 pointer-events-none'
+          : 'absolute bottom-0 inset-x-0 bg-amber-400/35 border-t-2 border-amber-300 pointer-events-none';
+      }
+      if (pctEl) pctEl.textContent = isMax ? 'Max' : isManual ? `${pct}%` : 'Auto';
+
+      const video = document.getElementById('cameraVideo');
+      if (video) {
+        video.style.filter = getCameraFocusCssFilter();
+      }
+    }
+
+    function pulseCameraFocusReticle(clientX, clientY, isMax = false) {
+      const reticle = document.getElementById('cameraFocusReticle');
+      const shell = document.getElementById('cameraShell');
+      if (!reticle || !shell) return;
+      const rect = shell.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (typeof clientX === 'number') ? (clientX - rect.left) : rect.width / 2;
+      const y = (typeof clientY === 'number') ? (clientY - rect.top) : rect.height / 2;
+      reticle.style.left = `${Math.max(28, Math.min(rect.width - 28, x))}px`;
+      reticle.style.top = `${Math.max(56, Math.min(rect.height - 96, y))}px`;
+      reticle.classList.remove('is-max-focus');
+      if (isMax) {
+        void reticle.offsetWidth;
+        reticle.classList.add('is-max-focus');
+      }
+      reticle.classList.remove('hidden');
+      clearTimeout(cameraFocusReticleTimer);
+      cameraFocusReticleTimer = setTimeout(() => {
+        reticle.classList.add('hidden');
+        reticle.classList.remove('is-max-focus');
+      }, isMax ? 1200 : 950);
+    }
+
+    async function flushPendingHardwareCameraFocus() {
+      if (cameraFocusHwBusy) return;
+      cameraFocusHwBusy = true;
+      try {
+        while (cameraFocusHwPending !== null) {
+          const req = cameraFocusHwPending;
+          cameraFocusHwPending = null;
+          const track = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+          if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
+            continue;
+          }
+          try {
+            const caps = track.getCapabilities();
+            const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+            const modes = Array.isArray(caps?.focusMode) ? caps.focusMode : [];
+            const poi = (caps && caps.pointsOfInterest && typeof req.nx === 'number' && typeof req.ny === 'number')
+              ? [{ x: req.nx, y: req.ny }]
+              : null;
+
+            if (req.mode === 'auto') {
+              if (modes.includes('continuous')) {
+                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+              } else if (modes.includes('single-shot')) {
+                await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+              }
+            } else if (req.mode === 'tap') {
+              const adv = {};
+              if (modes.includes('single-shot')) adv.focusMode = 'single-shot';
+              else if (modes.includes('continuous')) adv.focusMode = 'continuous';
+              if (poi) adv.pointsOfInterest = poi;
+              if (Object.keys(adv).length) {
+                await track.applyConstraints({ advanced: [adv] });
+              }
+            } else if (req.mode === 'max') {
+              // Force optical lens AF re-sweep & lock on target point for maximum clarity
+              if (modes.includes('single-shot')) {
+                const adv = { focusMode: 'single-shot' };
+                if (poi) adv.pointsOfInterest = poi;
+                await track.applyConstraints({ advanced: [adv] });
+              } else if (modes.includes('continuous')) {
+                const fd = caps?.focusDistance;
+                if (modes.includes('manual') && fd && typeof fd.min === 'number' && typeof fd.max === 'number' && fd.max > fd.min) {
+                  try {
+                    const curFd = typeof settings?.focusDistance === 'number' ? settings.focusDistance : (fd.min + fd.max) * 0.5;
+                    const nudge = Math.min(fd.max, Math.max(fd.min, curFd + (fd.max - fd.min) * 0.08));
+                    await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: nudge }] });
+                    await new Promise(r => setTimeout(r, 80));
+                  } catch (_) {}
                 }
-            });
-        }
-    }
-
-    loadCandidate(0);
-    highlightActiveStation();
-}
-
-
-function findAdjacentStationIndex(list, baseIndex, direction, skipBlocked = false) {
-    if (!list || list.length === 0) return -1;
-    let idx = (baseIndex + direction + list.length) % list.length;
-    if (!skipBlocked) return idx;
-    let attempts = 0;
-    while (attempts < list.length && isNameBlocked(list[idx]?.name)) {
-        idx = (idx + direction + list.length) % list.length;
-        attempts++;
-    }
-    return attempts < list.length ? idx : -1;
-}
-
-function updateQueueInfo() {
-    const queuePrevItem = document.getElementById('queue-prev-item');
-    const queueNextItem = document.getElementById('queue-next-item');
-    const queuePrevName = document.getElementById('queue-prev-name');
-    const queueNextName = document.getElementById('queue-next-name');
-
-    const list = currentSource === 'search' ? currentStations : currentPlaylist;
-    if (!list || list.length === 0) {
-        if (queuePrevName) queuePrevName.textContent = '--';
-        if (queueNextName) queueNextName.textContent = '--';
-        return;
-    }
-
-    const idx = (currentStationIndex >= 0 && currentStationIndex < list.length) ? currentStationIndex : 0;
-    const skipBlocked = currentSource === 'playlist';
-    const prevIndex = findAdjacentStationIndex(list, idx, -1, skipBlocked);
-    const nextIndex = findAdjacentStationIndex(list, idx, 1, skipBlocked);
-
-    const prevStation = prevIndex >= 0 ? list[prevIndex] : null;
-    const nextStation = nextIndex >= 0 ? list[nextIndex] : null;
-
-    if (queuePrevName) queuePrevName.textContent = prevStation ? prevStation.name.toUpperCase() : '--';
-    if (queueNextName) queueNextName.textContent = nextStation ? nextStation.name.toUpperCase() : '--';
-
-    // Reset rotation state: start with NEXT showing first
-    showingNextInQueue = true;
-    if (queueNextItem && queuePrevItem) {
-        queueNextItem.style.display = 'inline-flex';
-        queuePrevItem.style.display = 'none';
-    }
-
-    // Set 3-second alternating toggle interval
-    if (queueTickerInterval) clearInterval(queueTickerInterval);
-    queueTickerInterval = setInterval(() => {
-        if (document.hidden) return;
-        showingNextInQueue = !showingNextInQueue;
-        if (queueNextItem && queuePrevItem) {
-            if (showingNextInQueue) {
-                queueNextItem.style.display = 'inline-flex';
-                queuePrevItem.style.display = 'none';
-            } else {
-                queueNextItem.style.display = 'none';
-                queuePrevItem.style.display = 'inline-flex';
-            }
-        }
-    }, 3000);
-}
-
-function updatePlayerUI(station) {
-    const name = (station.name || 'Unknown Station').toUpperCase();
-    const country = station.country || 'Global';
-    const tags = station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM Radio';
-
-    if (currentStationName) currentStationName.textContent = name;
-    if (currentStationMeta) currentStationMeta.textContent = `${country} • ${tags}`;
-    if (currentStationImg) {
-        applyOriginalStationLogo(currentStationImg, station);
-    }
-
-    const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
-    if (favHeartIcon) {
-        favHeartIcon.setAttribute('data-lucide', isFav ? 'heart' : 'heart-off');
-        if (addToPlaylistBtn) {
-            addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
-        }
-    }
-    updateQueueInfo();
-    highlightActiveStation();
-    updateMediaSessionMetadata(station);
-    lucide.createIcons();
-}
-
-function stopRadioStream() {
-    clearRadioPlaybackDesiredState();
-    activePlaybackToken++;
-    activeStreamFallbackHandler = null;
-    if (playCheckTimeout) {
-        clearTimeout(playCheckTimeout);
-        playCheckTimeout = null;
-    }
-    if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-    }
-    if (!audioPlayer.paused) {
-        suppressPauseStatus = true;
-        setTimeout(() => { suppressPauseStatus = false; }, 120);
-        audioPlayer.pause();
-    }
-    audioPlayer.removeAttribute('src');
-    audioPlayer.load();
-
-    if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
-    if (playPauseBtn) {
-        playPauseBtn.innerHTML = '<i data-lucide="play" id="play-icon"></i>';
-        if (window.lucide) lucide.createIcons();
-    }
-    if (playerStatus) playerStatus.textContent = 'Stopped';
-    releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
-}
-
-function togglePlay() {
-    ensureAudioContextResumed();
-    const isPlaying = !audioPlayer.paused && audioPlayer.src && audioPlayer.readyState > 0;
-
-    if (isPlaying) {
-        stopRadioStream();
-        showToast('Radio Stream Stopped', 'square');
-    } else {
-        const list = currentSource === 'search' ? currentStations : currentPlaylist;
-        if (list.length > 0) {
-            let targetIndex = (currentStationIndex >= 0 && currentStationIndex < list.length) ? currentStationIndex : 0;
-            if (currentSource === 'playlist') {
-                targetIndex = list.findIndex((s, i) => i >= targetIndex && !isNameBlocked(s?.name));
-                if (targetIndex === -1) {
-                    targetIndex = list.findIndex(s => !isNameBlocked(s?.name));
+                const adv = { focusMode: 'continuous' };
+                if (poi) adv.pointsOfInterest = poi;
+                await track.applyConstraints({ advanced: [adv] });
+              }
+            } else if (req.mode === 'manual') {
+              const fd = caps?.focusDistance;
+              if (modes.includes('manual') && fd && typeof fd.min === 'number' && typeof fd.max === 'number' && fd.max > fd.min) {
+                let dist = fd.min + (fd.max - fd.min) * req.level;
+                if (typeof fd.step === 'number' && fd.step > 0) {
+                  dist = fd.min + Math.round((dist - fd.min) / fd.step) * fd.step;
                 }
-                if (targetIndex === -1) return;
+                dist = Math.max(fd.min, Math.min(fd.max, dist));
+                await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: dist }] });
+              } else if (modes.includes('continuous')) {
+                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+              }
             }
-            playStation(targetIndex, currentSource);
+          } catch (_) {}
         }
-    }
-}
-
-function stepStation(direction, autoAdvance = true) {
-    const list = currentSource === 'search' ? currentStations : currentPlaylist;
-    if (!list || list.length === 0) return;
-    const baseIndex = (currentStationIndex >= 0 && currentStationIndex < list.length)
-        ? currentStationIndex
-        : (direction > 0 ? -1 : 0);
-    const nextIdx = findAdjacentStationIndex(list, baseIndex, direction, currentSource === 'playlist');
-    if (nextIdx === -1) return;
-    currentStationIndex = nextIdx;
-    playStation(currentStationIndex, currentSource, null, { autoAdvanceOnFail: autoAdvance });
-    scrollStationInLandscape(direction > 0 ? 'down' : 'up');
-}
-
-function playNext() {
-    stepStation(1);
-}
-
-function playPrevious() {
-    stepStation(-1);
-}
-
-// Volume Controls
-function updateVolume(value, showHUD = false) {
-    currentVolumeLevel = Math.min(100, Math.max(0, parseInt(value) || 0));
-    if (currentVolumeLevel > 0) {
-        lastVolume = currentVolumeLevel;
-    }
-    applyAudioFXSettings();
-    syncVolumeMuteUIState(currentVolumeLevel);
-
-    if (showHUD && typeof showHeroVolumeHUD === 'function') {
-        showHeroVolumeHUD(currentVolumeLevel);
-    } else if (heroVolText) {
-        heroVolText.textContent = `${currentVolumeLevel}`;
-    }
-}
-
-function syncPlaylistActiveIndexAfterRemoval(removedIndex) {
-    if (currentSource !== 'playlist') return;
-    if (currentPlaylist.length === 0) {
-        currentStationIndex = -1;
-    } else if (removedIndex < currentStationIndex) {
-        currentStationIndex--;
-    } else if (removedIndex === currentStationIndex) {
-        currentStationIndex = Math.min(currentStationIndex, currentPlaylist.length - 1);
-    }
-}
-
-// Playlist Functions
-function togglePlaylistStation(station) {
-    const index = currentPlaylist.findIndex(s => s.stationuuid === station.stationuuid);
-    if (index > -1) {
-        currentPlaylist.splice(index, 1);
-        syncPlaylistActiveIndexAfterRemoval(index);
-        showToast('Removed from Favorites', 'trash-2');
-    } else {
-        currentPlaylist.push(station);
-        showToast('Saved to Favorites', 'heart');
-    }
-    localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
-    renderPlaylist();
-    updatePlayerUI(station);
-}
-
-function togglePlaylistById(uuid) {
-    const station = currentStations.find(s => s.stationuuid === uuid);
-    if (station) togglePlaylistStation(station);
-}
-
-let isPlaylistDeleteAllowed = localStorage.getItem('fm_allow_playlist_delete') !== 'false';
-
-function updatePlaylistDeleteUI() {
-    if (playlistDeleteLabel) {
-        playlistDeleteLabel.textContent = isPlaylistDeleteAllowed ? 'ON' : 'OFF';
-    }
-    if (playlistDeleteIcon) {
-        playlistDeleteIcon.setAttribute('data-lucide', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
-        lucide.createIcons();
-    }
-}
-
-function togglePlaylistDeleteMode() {
-    isPlaylistDeleteAllowed = !isPlaylistDeleteAllowed;
-    localStorage.setItem('fm_allow_playlist_delete', isPlaylistDeleteAllowed);
-    updatePlaylistDeleteUI();
-    renderPlaylist();
-    showToast(isPlaylistDeleteAllowed ? 'Playlist Delete Enabled' : 'Playlist Delete Locked', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
-}
-
-function removeFromPlaylist(index) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist delete is OFF in Deck Settings', 'lock');
-        return;
-    }
-    if (index < 0 || index >= currentPlaylist.length) return;
-    currentPlaylist.splice(index, 1);
-    syncPlaylistActiveIndexAfterRemoval(index);
-    localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
-    renderPlaylist();
-    showToast('Removed from Favorites', 'trash-2');
-}
-
-function updateActiveCat(label) {
-    const regionalNames = ['AIR', 'TAMIL', 'TELUGU', 'REGIONAL', 'OTHER LANGUAGES', 'OTHER'];
-    const norm = (label || '').trim().toUpperCase();
-    const isRegional = regionalNames.some(rn => norm === rn || norm === `REGIONAL: ${rn}`);
-
-    if (isRegional) {
-        catButtons.forEach(btn => {
-            if (btn.id !== 'regional-dropdown-btn') btn.classList.remove('active');
-        });
-        const toggleBtn = document.getElementById('regional-dropdown-btn');
-        const labelEl = document.getElementById('regional-dropdown-label');
-        if (toggleBtn) toggleBtn.classList.add('active');
-        if (labelEl) labelEl.textContent = norm.startsWith('REGIONAL:') ? norm : `REGIONAL: ${norm}`;
-    } else {
-        const toggleBtn = document.getElementById('regional-dropdown-btn');
-        const labelEl = document.getElementById('regional-dropdown-label');
-        if (toggleBtn) toggleBtn.classList.remove('active');
-        if (labelEl) labelEl.textContent = 'REGIONAL LANGUAGES';
-        catButtons.forEach(btn => {
-            if (btn.id !== 'regional-dropdown-btn') {
-                btn.classList.toggle('active', btn.textContent.trim().toUpperCase() === norm);
-            }
-        });
-    }
-}
-
-function setupRegionalCategoryDropdown() {
-    const dropdownWrap = document.getElementById('regional-cat-dropdown');
-    const toggleBtn = document.getElementById('regional-dropdown-btn');
-    const menu = document.getElementById('regional-dropdown-menu');
-    const labelEl = document.getElementById('regional-dropdown-label');
-    const items = document.querySelectorAll('.cat-dropdown-item');
-
-    if (!toggleBtn || !menu) return;
-
-    function openMenu() {
-        if (menu.parentElement !== document.body) {
-            document.body.appendChild(menu);
-        }
-        const rect = toggleBtn.getBoundingClientRect();
-        menu.style.display = 'flex';
-        menu.style.position = 'fixed';
-        menu.style.top = `${rect.bottom + 6}px`;
-        const left = Math.max(10, Math.min(window.innerWidth - 220, rect.left));
-        menu.style.left = `${left}px`;
-        toggleBtn.setAttribute('aria-expanded', 'true');
-        if (window.lucide) lucide.createIcons();
+      } finally {
+        cameraFocusHwBusy = false;
+      }
     }
 
-    function closeMenu() {
-        menu.style.display = 'none';
-        toggleBtn.setAttribute('aria-expanded', 'false');
+    function setCameraManualFocus(level) {
+      clearTimeout(cameraFocusMaxSettleTimer);
+      cameraFocusMaxSettleTimer = null;
+      const clamped = clampCameraFocusLevel(level);
+      state.cameraFocusMode = 'manual';
+      state.cameraFocusLevel = clamped;
+      state.cameraMaxClarityFilter = '';
+      syncCameraFocusUI();
+      if (state.cameraStream) {
+        cameraFocusHwPending = { mode: 'manual', level: clamped };
+        flushPendingHardwareCameraFocus();
+      }
     }
 
-    toggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (isCategoryDragging) return;
-        const isOpen = menu.style.display !== 'none';
-        if (isOpen) {
-            closeMenu();
+    function resetCameraAutoFocus() {
+      clearTimeout(cameraFocusMaxSettleTimer);
+      cameraFocusMaxSettleTimer = null;
+      state.cameraFocusMode = 'auto';
+      state.cameraFocusLevel = 0.5;
+      state.cameraMaxClarityFilter = '';
+      syncCameraFocusUI();
+      pulseCameraFocusReticle();
+      if (state.cameraStream) {
+        cameraFocusHwPending = { mode: 'auto' };
+        flushPendingHardwareCameraFocus();
+      }
+      flashCameraScanHint('Auto Focus Active', 1200);
+    }
+
+    function triggerCameraTapFocus(clientX, clientY) {
+      clearTimeout(cameraFocusMaxSettleTimer);
+      cameraFocusMaxSettleTimer = null;
+      const shell = document.getElementById('cameraShell');
+      pulseCameraFocusReticle(clientX, clientY, false);
+      const rect = shell && shell.getBoundingClientRect();
+      const nx = rect && rect.width ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0.5;
+      const ny = rect && rect.height ? Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)) : 0.5;
+      state.cameraFocusMode = 'auto';
+      state.cameraFocusLevel = 0.5;
+      state.cameraMaxClarityFilter = '';
+      syncCameraFocusUI();
+      if (state.cameraStream) {
+        cameraFocusHwPending = { mode: 'tap', nx, ny };
+        flushPendingHardwareCameraFocus();
+      }
+      flashCameraScanHint('Focus Locked', 1000);
+    }
+
+    function triggerCameraMaxClearFocus(clientX, clientY) {
+      clearTimeout(cameraFocusMaxSettleTimer);
+      cameraFocusMaxSettleTimer = null;
+      const shell = document.getElementById('cameraShell');
+      pulseCameraFocusReticle(clientX, clientY, true);
+      const rect = shell && shell.getBoundingClientRect();
+      const nx = (rect && rect.width && typeof clientX === 'number') ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0.5;
+      const ny = (rect && rect.height && typeof clientY === 'number') ? Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)) : 0.5;
+
+      state.cameraFocusMode = 'max';
+      state.cameraFocusLevel = 1.0;
+      state.cameraMaxClarityFilter = analyzeCameraFocusClarity(nx, ny);
+      syncCameraFocusUI();
+
+      if (state.cameraStream) {
+        cameraFocusHwPending = { mode: 'max', nx, ny };
+        flushPendingHardwareCameraFocus();
+      }
+      flashCameraScanHint('Max Clear Focus Locked', 1600);
+
+      // Re-sample once optical AF finishes settling so brightness/contrast matches focused paper
+      cameraFocusMaxSettleTimer = setTimeout(() => {
+        cameraFocusMaxSettleTimer = null;
+        const modal = document.getElementById('cameraModal');
+        if (!modal || modal.classList.contains('hidden') || state.cameraFocusMode !== 'max') return;
+        state.cameraMaxClarityFilter = analyzeCameraFocusClarity(nx, ny);
+        syncCameraFocusUI();
+      }, 280);
+    }
+
+    function getActiveCameraRatioOption() {
+      return CAMERA_RATIO_OPTIONS.find(o => o.key === state.cameraRatio) || CAMERA_RATIO_OPTIONS[0];
+    }
+
+    function syncCameraRatioUI() {
+      const opt = getActiveCameraRatioOption();
+      const labelEl = document.getElementById('cameraRatioLabel');
+      if (labelEl) labelEl.textContent = opt.label;
+
+      const shell = document.getElementById('cameraShell');
+      const stage = document.getElementById('cameraScannerStage');
+      const box = document.getElementById('cameraScannerBox');
+      const topBar = document.getElementById('cameraTopBar');
+      const bottomDock = document.getElementById('cameraBottomDock');
+
+      if (shell) {
+        if (window.innerWidth >= 768) {
+          shell.style.aspectRatio = opt.cssAspect;
         } else {
-            openMenu();
+          shell.style.aspectRatio = '';
         }
-    });
+      }
 
-    items.forEach(item => {
-        item.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const tag = item.dataset.tag;
-            const itemLabel = item.dataset.label || item.textContent.trim();
-            const country = currentMode === 'India' ? 'India' : '';
-
-            // Deactivate all standard category buttons
-            catButtons.forEach(b => {
-                if (b.id !== 'regional-dropdown-btn') b.classList.remove('active');
-            });
-
-            // Mark regional toggle as active with selected label
-            toggleBtn.classList.add('active');
-            if (labelEl) labelEl.textContent = `REGIONAL: ${itemLabel}`;
-
-            // Mark this item as active in dropdown
-            items.forEach(it => it.classList.toggle('active', it === item));
-
-            closeMenu();
-            fetchStations('', country, tag, true);
-            switchView('discovery');
-        });
-    });
-
-    // Close on outside click
-    document.addEventListener('click', (e) => {
-        if (dropdownWrap && !dropdownWrap.contains(e.target) && menu && !menu.contains(e.target)) {
-            closeMenu();
-        }
-    });
-
-    // Close on window scroll or resize
-    window.addEventListener('resize', closeMenu);
-    if (categoriesBar) {
-        categoriesBar.addEventListener('scroll', closeMenu);
-    }
-}
-
-function resetRegionalDropdownUI() {
-    const toggleBtn = document.getElementById('regional-dropdown-btn');
-    const labelEl = document.getElementById('regional-dropdown-label');
-    const menu = document.getElementById('regional-dropdown-menu');
-    const items = document.querySelectorAll('.cat-dropdown-item');
-
-    if (toggleBtn) {
-        toggleBtn.classList.remove('active');
-        toggleBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (labelEl) labelEl.textContent = 'REGIONAL LANGUAGES';
-    if (menu) menu.style.display = 'none';
-    if (items) items.forEach(it => it.classList.remove('active'));
-}
-
-// Theme
-function toggleTheme() {
-    const current = document.body.getAttribute('data-theme');
-    const newTheme = current === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-}
-
-function setTheme(theme) {
-    document.body.setAttribute('data-theme', theme);
-    localStorage.setItem('fm_theme', theme);
-
-    if (themeIcon) {
-        themeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
-    }
-    const headerThemeIcon = document.getElementById('header-theme-icon');
-    if (headerThemeIcon) {
-        headerThemeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
-    }
-    const headerThemeBtn = document.getElementById('header-theme-btn');
-    if (headerThemeBtn) {
-        headerThemeBtn.setAttribute('title', theme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme');
-    }
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-    if (themeLabel) {
-        themeLabel.textContent = theme === 'light' ? 'Light' : 'Dark';
-    }
-}
-
-function loadTheme() {
-    setTheme(localStorage.getItem('fm_theme') || 'light');
-}
-
-// Application Font Size Control (Normal / Min / Min- / Minext)
-// Each level decreases the application font by 15%
-const FONT_SCALES = {
-    'normal': { scale: '100%', label: 'Normal (100%)' },
-    'min': { scale: '85%', label: 'Min (-15%)' },
-    'min-': { scale: '70%', label: 'Min- (-30%)' },
-    'minext': { scale: '55%', label: 'Minext (-45%)' }
-};
-
-function normalizeFontSize(val) {
-    if (!val) return 'normal';
-    const clean = String(val).trim().toLowerCase();
-    if (clean === 'normal') return 'normal';
-    if (clean === 'min') return 'min';
-    if (clean === 'min-' || clean === 'min-minus' || clean === 'minminus') return 'min-';
-    if (clean === 'minext' || clean === 'min-ext') return 'minext';
-    return 'normal';
-}
-
-function getDefaultAppFontSize() {
-    return isMobilePlaybackEnvironment() ? 'min' : 'normal';
-}
-
-function setAppFontSize(size, notify = false, persist = true) {
-    const normalized = normalizeFontSize(size);
-    const config = FONT_SCALES[normalized] || FONT_SCALES['normal'];
-
-    document.documentElement.setAttribute('data-font-size', normalized);
-    document.body.setAttribute('data-font-size', normalized);
-    document.documentElement.style.fontSize = config.scale;
-
-    if (persist) {
-        localStorage.setItem('fm_font_size', normalized);
-    }
-
-    const selects = document.querySelectorAll('.font-size-select');
-    selects.forEach(sel => {
-        sel.value = normalized;
-    });
-
-    if (notify && typeof showToast === 'function') {
-        showToast(`Font Size: ${config.label}`, 'type');
-    }
-}
-
-function loadFontSize() {
-    const saved = localStorage.getItem('fm_font_size');
-    if (saved) {
-        setAppFontSize(saved, false, false);
-    } else {
-        setAppFontSize(getDefaultAppFontSize(), false, false);
-    }
-}
-
-// FX Toggles with Sound Effect Boost Pipeline
-function toggleHDEQ() {
-    isHDEQEnabled = !isHDEQEnabled;
-    eqHdBtn.classList.toggle('active', isHDEQEnabled);
-    applyAudioFXSettings();
-    showToast(isHDEQEnabled ? 'HD Audio & EQ Active' : 'HD Audio Off', 'sliders');
-}
-
-function toggleDJBoost() {
-    isDJBoostEnabled = !isDJBoostEnabled;
-    djBoostBtn.classList.toggle('active', isDJBoostEnabled);
-    applyAudioFXSettings();
-    showToast(isDJBoostEnabled ? 'DJ Beats Boost Active' : 'DJ Boost Off', 'zap');
-}
-
-function toggle3DSurround() {
-    is3DSurroundEnabled = !is3DSurroundEnabled;
-    surround3dBtn.classList.toggle('active', is3DSurroundEnabled);
-    applyAudioFXSettings();
-    showToast(is3DSurroundEnabled ? '3D Surround Active' : '3D Sound Off', 'disc');
-}
-
-function toggleVolBoost(e) {
-    isVolBoostEnabled = e.target.checked;
-    const volCheckContainer = e.target.closest('.vol-boost-check');
-    if (volCheckContainer) {
-        volCheckContainer.classList.toggle('active', isVolBoostEnabled);
-    }
-    applyAudioFXSettings();
-    showToast(isVolBoostEnabled ? 'Volume Boost ON' : 'Volume Boost OFF', 'volume-2');
-}
-
-function toggleSmartAutoScan() {
-    isSmartScanning = !isSmartScanning;
-    smartAutoScanBtn.classList.toggle('scanning', isSmartScanning);
-    if (isSmartScanning) {
-        smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
-        smartAutoScanBtn.style.background = 'var(--accent-color)';
-        smartAutoScanBtn.style.color = '#fff';
-        lucide.createIcons();
-        showToast('Auto Scan Started', 'zap');
-        playSmartScanStation();
-    } else {
-        smartAutoScanBtn.innerHTML = '<i data-lucide="zap"></i><span>Auto Scan</span>';
-        smartAutoScanBtn.style.background = '';
-        smartAutoScanBtn.style.color = '';
-        lucide.createIcons();
-        clearTimeout(smartScanTimeout);
-        showToast('Auto Scan Stopped', 'stop-circle');
-    }
-}
-
-function setAutoScanDuration(seconds, showNotification = true) {
-    autoScanDuration = parseInt(seconds, 10) || 7;
-    localStorage.setItem('fm_auto_scan_duration', autoScanDuration);
-
-    const selectMenu = document.getElementById('auto-scan-speed-menu-select');
-    if (selectMenu) selectMenu.value = autoScanDuration;
-
-    if (showNotification) {
-        showToast(`Auto Scan set to ${autoScanDuration}s per station`, 'timer');
-    }
-
-    if (isSmartScanning) {
-        clearTimeout(smartScanTimeout);
-        smartScanTimeout = setTimeout(() => playSmartScanStation(), autoScanDuration * 1000);
-    }
-}
-window.setAutoScanDuration = setAutoScanDuration;
-
-function playSmartScanStation() {
-    if (!isSmartScanning || currentStations.length === 0) return;
-    currentStationIndex = (currentStationIndex + 1) % currentStations.length;
-    playStation(currentStationIndex, 'search');
-    scrollStationInLandscape('down');
-    const delayMs = (autoScanDuration || 7) * 1000;
-    clearTimeout(smartScanTimeout);
-    smartScanTimeout = setTimeout(() => playSmartScanStation(), delayMs);
-}
-
-// Sleep Timer Logic
-function setSleepTimer(minutes) {
-    if (sleepTimerId) clearTimeout(sleepTimerId);
-    if (sleepTimerSelect) sleepTimerSelect.value = minutes;
-    if (minutes === 0) {
-        if (timerBadge) timerBadge.style.display = 'none';
-        showToast('Sleep Timer Off', 'clock');
-        return;
-    }
-    if (timerBadge) {
-        timerBadge.style.display = 'block';
-        timerBadge.textContent = `${minutes}m`;
-    }
-    showToast(`Sleep Timer set to ${minutes} min`, 'clock');
-
-    sleepTimerId = setTimeout(() => {
-        stopRadioStream();
-        if (timerBadge) timerBadge.style.display = 'none';
-        if (sleepTimerSelect) sleepTimerSelect.value = 0;
-        showToast('Radio stream stopped by Sleep Timer', 'moon');
-    }, minutes * 60 * 1000);
-}
-
-// Wake Lock
-async function requestWakeLock() {
-    if (document.visibilityState && document.visibilityState !== 'visible') return;
-    try {
-        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-    } catch (e) { console.log(e); }
-}
-
-function releaseWakeLock() {
-    if (wakeLock) { wakeLock.release(); wakeLock = null; }
-}
-
-// Dynamic Station Audio Background Equalizer Light Glow Render Loop
-function traceRoundedRectPath(ctx, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.lineTo(x + w - radius, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-    ctx.lineTo(x + w, y + h - radius);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-    ctx.lineTo(x + radius, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-    ctx.lineTo(x, y + radius);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
-    ctx.closePath();
-}
-
-function getBandAverage(data, startBin, endBin) {
-    let sum = 0;
-    const end = Math.min(endBin, data.length - 1);
-    const count = Math.max(1, end - startBin + 1);
-    for (let i = startBin; i <= end; i++) {
-        sum += data[i];
-    }
-    return sum / (count * 255);
-}
-
-function setupStationAudioAura() {
-    const stationAudioAura = document.getElementById('station-audio-aura');
-    const eqCanvas = document.getElementById('station-eq-canvas');
-    if (!stationAudioAura && !eqCanvas) return;
-
-    const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
-    const BAR_COUNT = 24;
-    const smoothedBars = new Float32Array(BAR_COUNT);
-    let smoothBass = 0;
-    let smoothMid = 0;
-    let smoothTreble = 0;
-    let zeroSignalFrames = 0;
-    let canvasClearedIdle = false;
-    let canvasW = 0;
-    let canvasH = 0;
-
-    function syncCanvasSize() {
-        if (!eqCanvas || !eqCtx) return;
-        const rect = eqCanvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (eqCanvas.width !== targetW || eqCanvas.height !== targetH) {
-            eqCanvas.width = targetW;
-            eqCanvas.height = targetH;
-        }
-        canvasW = rect.width;
-        canvasH = rect.height;
-        eqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    syncCanvasSize();
-    if (eqCanvas && typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(syncCanvasSize);
-        ro.observe(eqCanvas);
-    } else {
-        window.addEventListener('resize', syncCanvasSize);
-    }
-
-    function drawEqualizerGlow(isLight, volFactor, time) {
-        if (!eqCanvas || !eqCtx || !canvasW || !canvasH) return;
-
-        eqCtx.clearRect(0, 0, canvasW, canvasH);
-
-        const parentVisual = eqCanvas.parentElement;
-        const visualW = parentVisual ? parentVisual.clientWidth : canvasW;
-        const padX = Math.max(8, (canvasW - visualW) * 0.5);
-        const padY = Math.max(8, (canvasH - (parentVisual ? parentVisual.clientHeight : canvasH)) * 0.5);
-        const innerX = padX;
-        const innerY = padY;
-        const innerW = Math.max(20, canvasW - padX * 2);
-        const innerH = Math.max(20, canvasH - padY * 2);
-        const boxRadius = Math.min(20, innerW * 0.12);
-
-        // 1. Translucent Equalizer Light Glow Columns in front of radio icon
-        eqCtx.save();
-        traceRoundedRectPath(eqCtx, innerX + 6, innerY + 6, innerW - 12, innerH - 12, Math.max(8, boxRadius - 4));
-        eqCtx.clip();
-        if (!isLight) {
-            eqCtx.globalCompositeOperation = 'screen';
+      if (stage && box) {
+        if (opt.key === 'a4' && shell) {
+          const shellRect = shell.getBoundingClientRect();
+          if (shellRect.height > 0) {
+            const topRect = topBar && topBar.getBoundingClientRect();
+            const botRect = bottomDock && bottomDock.getBoundingClientRect();
+            const topInset = topRect && topRect.height ? Math.max(10, topRect.bottom - shellRect.top + 6) : 60;
+            const botInset = botRect && botRect.height ? Math.max(10, shellRect.bottom - botRect.top + 6) : 148;
+            stage.style.top = `${Math.round(topInset)}px`;
+            stage.style.bottom = `${Math.round(botInset)}px`;
+          }
+          box.style.boxShadow = '';
+        } else {
+          stage.style.top = '';
+          stage.style.bottom = '';
+          box.style.boxShadow = '';
         }
 
-        const colGap = (innerW - 12) / BAR_COUNT;
-        const barWidth = Math.max(2, colGap * 0.56);
-        for (let i = 0; i < BAR_COUNT; i++) {
-            const amp = smoothedBars[i];
-            if (amp <= 0.01) continue;
-
-            const x = innerX + 6 + i * colGap + (colGap - barWidth) * 0.5;
-            const barH = Math.max(6, amp * (innerH - 12) * 0.78);
-            const y = innerY + innerH - 6 - barH;
-            const hue = (190 + (i / BAR_COUNT) * 140 + smoothBass * 40 + time * 14) % 360;
-            const alphaMid = isLight ? Math.min(0.28, 0.06 + amp * 0.22) : Math.min(0.38, 0.08 + amp * 0.3);
-            const alphaTip = isLight ? Math.min(0.55, 0.14 + amp * 0.4) : Math.min(0.68, 0.18 + amp * 0.5);
-
-            const grad = eqCtx.createLinearGradient(x, innerY + innerH - 6, x, y);
-            grad.addColorStop(0, `hsla(${hue}, 95%, ${isLight ? 52 : 55}%, 0.04)`);
-            grad.addColorStop(0.7, `hsla(${(hue + 25) % 360}, 100%, ${isLight ? 54 : 62}%, ${alphaMid})`);
-            grad.addColorStop(1, `hsla(${(hue + 50) % 360}, 100%, ${isLight ? 60 : 72}%, ${alphaTip})`);
-
-            eqCtx.fillStyle = grad;
-            eqCtx.shadowColor = `hsla(${hue}, 100%, 60%, ${isLight ? 0.35 : 0.65})`;
-            eqCtx.shadowBlur = 8 + amp * 10;
-            traceRoundedRectPath(eqCtx, x, y, barWidth, barH, barWidth * 0.5);
-            eqCtx.fill();
+        const sRect = stage.getBoundingClientRect();
+        if (sRect.width > 0 && sRect.height > 0) {
+          const boxW = Math.min(sRect.width, sRect.height * opt.ratio);
+          const boxH = Math.min(sRect.height, boxW / opt.ratio);
+          box.style.width = `${Math.round(boxW)}px`;
+          box.style.height = `${Math.round(boxH)}px`;
         }
-        eqCtx.restore();
+      }
+      resetCameraScanHint();
+      syncCameraZoomUI();
+    }
 
-        // 2. Outer Perimeter Frequency Rays radiating out from station-visual frame
-        eqCtx.save();
-        const sideBars = 12;
-        const maxRayOut = Math.max(6, Math.min(padX, padY) - 2);
-        const rayThickness = Math.max(2.5, innerW * 0.022);
+    function cycleCameraRatio() {
+      const idx = CAMERA_RATIO_OPTIONS.findIndex(o => o.key === state.cameraRatio);
+      const next = CAMERA_RATIO_OPTIONS[(idx + 1) % CAMERA_RATIO_OPTIONS.length];
+      state.cameraRatio = next.key;
+      syncCameraRatioUI();
+    }
 
-        const drawEdgeRays = (edgeIndex) => {
-            const isHorizontal = edgeIndex === 0 || edgeIndex === 2;
-            const edgeLen = isHorizontal ? innerW * 0.82 : innerH * 0.82;
-            const step = edgeLen / sideBars;
+    function clampCameraZoom(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return DEFAULT_CAMERA_ZOOM;
+      const clamped = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, n));
+      return Math.round(clamped * 100) / 100;
+    }
 
-            for (let j = 0; j < sideBars; j++) {
-                // Mirror from center outward for balanced symmetry
-                const distFromCenter = Math.abs(j - (sideBars - 1) / 2) / ((sideBars - 1) / 2);
-                const bandOffset = edgeIndex === 2 ? 0 : (edgeIndex === 0 ? 10 : 4);
-                const barIdx = Math.min(BAR_COUNT - 1, Math.round(distFromCenter * 13) + bandOffset);
-                const amp = smoothedBars[barIdx];
-                if (amp <= 0.015) continue;
+    function computeDigitalZoomForRender(targetZoom, track) {
+      let hwActual = 1;
+      if (track && typeof track.getCapabilities === 'function' && typeof track.getSettings === 'function') {
+        try {
+          const caps = track.getCapabilities();
+          const settings = track.getSettings();
+          if (caps && caps.zoom && typeof settings.zoom === 'number' && settings.zoom > 0) {
+            hwActual = settings.zoom;
+          }
+        } catch (_) {}
+      }
+      return Math.max(MIN_CAMERA_ZOOM, targetZoom / hwActual);
+    }
 
-                const rayLen = (0.18 + amp * 0.82) * maxRayOut;
-                const hue = (185 + distFromCenter * 125 + edgeIndex * 35 + time * 18) % 360;
-                const alpha = isLight
-                    ? Math.min(0.82, 0.22 + amp * 0.62) * volFactor
-                    : Math.min(0.95, 0.28 + amp * 0.7) * volFactor;
+    function syncCameraZoomUI() {
+      const zoom = clampCameraZoom(state.cameraZoom ?? DEFAULT_CAMERA_ZOOM);
+      const pct = Math.round(zoom * 100);
+      const btn = document.getElementById('cameraZoomBtn');
+      if (btn) {
+        btn.textContent = `${pct}%`;
+        btn.className = pct !== 100
+          ? 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-xs font-bold whitespace-nowrap backdrop-blur-sm transition'
+          : 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-black/55 hover:bg-black/75 border border-white/20 text-slate-200 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition';
+      }
 
-                eqCtx.fillStyle = `hsla(${hue}, 100%, ${isLight ? 52 : 64}%, ${alpha})`;
-                eqCtx.shadowColor = `hsla(${hue}, 100%, ${isLight ? 50 : 60}%, ${Math.min(0.9, alpha)})`;
-                eqCtx.shadowBlur = 6 + amp * 12;
+      const dragLabel = document.getElementById('cameraZoomDragLabel');
+      const dragSlider = document.getElementById('cameraZoomDragBtn');
+      const trackFill = document.getElementById('cameraZoomTrackFill');
+      if (dragLabel) dragLabel.textContent = `${pct}%`;
+      if (dragSlider) dragSlider.setAttribute('aria-valuenow', String(pct));
+      if (trackFill) {
+        const normPct = Math.max(0, Math.min(100, ((zoom - MIN_CAMERA_ZOOM) / (MAX_CAMERA_ZOOM - MIN_CAMERA_ZOOM)) * 100));
+        trackFill.style.left = `${(50 - normPct / 2).toFixed(2)}%`;
+        trackFill.style.width = `${normPct.toFixed(1)}%`;
+      }
 
-                let rx, ry, rw, rh;
-                if (edgeIndex === 0) { // Top edge radiating upward
-                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    ry = innerY - rayLen + 1;
-                    rw = rayThickness;
-                    rh = rayLen;
-                } else if (edgeIndex === 2) { // Bottom edge radiating downward (bass-focused)
-                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    ry = innerY + innerH - 1;
-                    rw = rayThickness;
-                    rh = rayLen;
-                } else if (edgeIndex === 1) { // Right edge radiating right
-                    rx = innerX + innerW - 1;
-                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    rw = rayLen;
-                    rh = rayThickness;
-                } else { // Left edge radiating left
-                    rx = innerX - rayLen + 1;
-                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    rw = rayLen;
-                    rh = rayThickness;
-                }
+      const video = document.getElementById('cameraVideo');
+      const shell = document.getElementById('cameraShell');
+      if (video) {
+        const dz = state.cameraDigitalZoom || 1;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const rect = shell && shell.getBoundingClientRect();
+        if (vw && vh && rect && rect.width && rect.height) {
+          const coverScale = Math.max(rect.width / vw, rect.height / vh);
+          // Keep full mobile portrait width covered even when zoomed out (< 100%)
+          const isPortraitStream = vw <= vh;
+          const minScale = isPortraitStream ? (rect.width / vw) : coverScale;
+          const previewScaleRatio = dz < 1
+            ? Math.max(minScale / coverScale, dz)
+            : dz;
+          video.style.width = `${(vw * coverScale).toFixed(2)}px`;
+          video.style.height = `${(vh * coverScale).toFixed(2)}px`;
+          video.style.maxWidth = 'none';
+          video.style.maxHeight = 'none';
+          video.style.left = '50%';
+          video.style.top = '50%';
+          video.style.right = 'auto';
+          video.style.bottom = 'auto';
+          video.style.objectFit = 'fill';
+          video.style.transformOrigin = 'center center';
+          video.style.transform = `translate(-50%, -50%) scale(${previewScaleRatio.toFixed(4)})`;
+        } else {
+          video.style.width = '';
+          video.style.height = '';
+          video.style.maxWidth = '';
+          video.style.maxHeight = '';
+          video.style.left = '';
+          video.style.top = '';
+          video.style.right = '';
+          video.style.bottom = '';
+          video.style.objectFit = '';
+          video.style.transformOrigin = 'center center';
+          video.style.transform = Math.abs(dz - 1) > 0.005 ? `scale(${dz})` : '';
+        }
+      }
+    }
 
-                traceRoundedRectPath(eqCtx, rx, ry, rw, rh, rayThickness * 0.5);
-                eqCtx.fill();
+    async function flushPendingHardwareCameraZoom() {
+      if (cameraZoomHwBusy) return;
+      cameraZoomHwBusy = true;
+      try {
+        while (cameraZoomHwPending !== null) {
+          const z = cameraZoomHwPending;
+          cameraZoomHwPending = null;
+          const track = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+          if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function' || typeof track.getSettings !== 'function') {
+            continue;
+          }
+          try {
+            const caps = track.getCapabilities();
+            const before = track.getSettings();
+            if (caps && caps.zoom && typeof before.zoom === 'number') {
+              const hwTarget = Math.min(caps.zoom.max, Math.max(caps.zoom.min, z));
+              await track.applyConstraints({ advanced: [{ zoom: hwTarget }] });
+              if (state.cameraStream?.getVideoTracks()[0] === track) {
+                state.cameraDigitalZoom = computeDigitalZoomForRender(state.cameraZoom, track);
+                syncCameraZoomUI();
+              }
             }
-        };
-
-        for (let edge = 0; edge < 4; edge++) {
-            drawEdgeRays(edge);
+          } catch (_) {
+            state.cameraDigitalZoom = clampCameraZoom(state.cameraZoom);
+            syncCameraZoomUI();
+          }
         }
-        eqCtx.restore();
+      } finally {
+        cameraZoomHwBusy = false;
+      }
     }
 
-    function animateAura() {
-        requestAnimationFrame(animateAura);
-        if (document.hidden) return;
+    function setCameraZoom(targetZoom = DEFAULT_CAMERA_ZOOM) {
+      const z = clampCameraZoom(targetZoom);
+      state.cameraZoom = z;
+      const track = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+      state.cameraDigitalZoom = computeDigitalZoomForRender(z, track);
+      syncCameraZoomUI();
+      if (track) {
+        cameraZoomHwPending = z;
+        flushPendingHardwareCameraZoom();
+      }
+    }
 
-        const isLight = document.body.getAttribute('data-theme') === 'light';
-        if (isLight) {
-            if (stationAudioAura) stationAudioAura.style.display = 'none';
-            if (eqCanvas) eqCanvas.style.display = 'none';
-            if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
-                eqCtx.clearRect(0, 0, canvasW, canvasH);
-                canvasClearedIdle = true;
-            }
+    async function applyCameraZoom(targetZoom = DEFAULT_CAMERA_ZOOM) {
+      setCameraZoom(targetZoom);
+    }
+
+    function nudgeCameraZoom(delta) {
+      setCameraZoom((state.cameraZoom ?? DEFAULT_CAMERA_ZOOM) + delta);
+    }
+
+    function onCameraZoomStepClick(delta) {
+      if (cameraZoomSuppressClick) return;
+      nudgeCameraZoom(delta);
+    }
+
+    async function cycleCameraZoom() {
+      const cur = state.cameraZoom ?? DEFAULT_CAMERA_ZOOM;
+      const idx = CAMERA_ZOOM_STEPS.findIndex(v => Math.abs(v - cur) < 0.05);
+      const next = CAMERA_ZOOM_STEPS[(idx + 1) % CAMERA_ZOOM_STEPS.length];
+      await applyCameraZoom(next);
+    }
+
+    function initCameraZoomControls() {
+      const ctrl = document.getElementById('cameraZoomControl');
+      const dragBtn = document.getElementById('cameraZoomDragBtn');
+      const dragLabel = document.getElementById('cameraZoomDragLabel');
+      const shell = document.getElementById('cameraShell');
+      const hintEl = document.getElementById('cameraScanHint');
+
+      const updateZoomFeedback = (nextZoom, outwardDelta) => {
+        const pct = Math.round(nextZoom * 100);
+        const dirText = outwardDelta < 0 ? `Zoom Out • ${pct}%` : `Zoom In • ${pct}%`;
+        if (dragLabel) dragLabel.textContent = outwardDelta < 0 ? `Out ${pct}%` : `In ${pct}%`;
+        if (hintEl) hintEl.textContent = dirText;
+      };
+      const resetZoomFeedback = () => {
+        syncCameraZoomUI();
+        resetCameraScanHint();
+      };
+
+      // 1. On-screen Zoom Control: symmetric inward toward center = Zoom Out, outward = Zoom In + 2-finger pinch
+      if (ctrl) {
+        const ctrlPointers = new Map();
+        let dragging = false;
+        let moved = false;
+        let isPinching = false;
+        let startX = 0;
+        let startSide = 'right';
+        let startZoom = DEFAULT_CAMERA_ZOOM;
+        let startPinchDist = 0;
+        let activePtrId = null;
+
+        ctrl.addEventListener('pointerdown', e => {
+          ctrlPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (ctrlPointers.size >= 2) {
+            isPinching = true;
+            dragging = false;
+            moved = true;
+            const pts = Array.from(ctrlPointers.values());
+            startPinchDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+            startZoom = state.cameraZoom ?? DEFAULT_CAMERA_ZOOM;
             return;
-        }
-        if (stationAudioAura) stationAudioAura.style.display = 'block';
-        if (eqCanvas) {
-            eqCanvas.style.display = 'block';
-            if (!canvasW || !canvasH) syncCanvasSize();
-        }
+          }
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startZoom = state.cameraZoom ?? DEFAULT_CAMERA_ZOOM;
+          activePtrId = e.pointerId;
+          const refRect = (dragBtn || ctrl).getBoundingClientRect();
+          const centerX = refRect.left + refRect.width / 2;
+          startSide = e.clientX < centerX ? 'left' : 'right';
+        });
 
-        const isPlaying = !audioPlayer.paused && !audioPlayer.ended && audioPlayer.readyState >= 2;
-        const volFactor = currentVolumeLevel <= 0 ? 0 : Math.min(1.2, 0.5 + (currentVolumeLevel / 100) * 0.7);
-        const time = Date.now() * 0.004;
+        window.addEventListener('pointermove', e => {
+          if (ctrlPointers.has(e.pointerId)) {
+            ctrlPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+          if (isPinching && ctrlPointers.size >= 2) {
+            if (e.cancelable) e.preventDefault();
+            const pts = Array.from(ctrlPointers.values());
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const delta = dist - startPinchDist;
+            const nextZoom = clampCameraZoom(startZoom + delta / 90);
+            setCameraZoom(nextZoom);
+            updateZoomFeedback(nextZoom, delta);
+            return;
+          }
+          if (!dragging || e.pointerId !== activePtrId) return;
+          const dx = e.clientX - startX;
+          if (!moved && Math.abs(dx) <= 4) return;
+          moved = true;
+          if (e.cancelable) e.preventDefault();
+          // Both sides: drag inward toward center = Zoom Out (5%), drag outward = Zoom In (300%)
+          const outwardDelta = startSide === 'left' ? -dx : dx;
+          const nextZoom = clampCameraZoom(startZoom + outwardDelta / 75);
+          setCameraZoom(nextZoom);
+          updateZoomFeedback(nextZoom, outwardDelta);
+        });
 
-        let targetBass = 0;
-        let targetMid = 0;
-        let targetTreble = 0;
-        let usedRealFft = false;
-
-        if (isPlaying && volFactor > 0) {
-            if (analyserNode && audioCtx && audioCtx.state === 'running' && freqDataArray) {
-                analyserNode.getByteFrequencyData(freqDataArray);
-                let peak = 0;
-                for (let k = 0; k < 96; k++) {
-                    if (freqDataArray[k] > peak) peak = freqDataArray[k];
-                }
-
-                if (peak > 2) {
-                    zeroSignalFrames = 0;
-                    usedRealFft = true;
-                    const maxBin = Math.min(112, freqDataArray.length - 1);
-                    for (let i = 0; i < BAR_COUNT; i++) {
-                        // Perceptual logarithmic bin mapping from bass to high treble
-                        const normStart = Math.pow(i / BAR_COUNT, 1.55);
-                        const normEnd = Math.pow((i + 1) / BAR_COUNT, 1.55);
-                        const binStart = Math.floor(normStart * maxBin);
-                        const binEnd = Math.max(binStart, Math.floor(normEnd * maxBin));
-                        const rawVal = getBandAverage(freqDataArray, binStart, binEnd);
-                        const shaped = Math.min(1, Math.pow(rawVal, 0.85) * 1.15 * volFactor);
-                        const rate = shaped > smoothedBars[i] ? 0.48 : 0.16;
-                        smoothedBars[i] += (shaped - smoothedBars[i]) * rate;
-                    }
-                    targetBass = Math.min(1, getBandAverage(freqDataArray, 0, 5) * 1.25 * volFactor);
-                    targetMid = Math.min(1, getBandAverage(freqDataArray, 6, 26) * 1.3 * volFactor);
-                    targetTreble = Math.min(1, getBandAverage(freqDataArray, 27, 88) * 1.45 * volFactor);
-                } else {
-                    zeroSignalFrames++;
-                }
-            } else {
-                zeroSignalFrames = 999;
-            }
-
-            // Fallback organic spectrum only if Web Audio is unavailable or stream lacks CORS audio frames
-            if (!usedRealFft && zeroSignalFrames > 45) {
-                for (let i = 0; i < BAR_COUNT; i++) {
-                    const wave = 0.28
-                        + 0.24 * Math.abs(Math.sin(time * 2.1 + i * 0.42))
-                        + 0.18 * Math.abs(Math.cos(time * 3.4 - i * 0.27));
-                    const shaped = Math.min(0.85, wave * volFactor);
-                    smoothedBars[i] += (shaped - smoothedBars[i]) * 0.2;
-                }
-                targetBass = (smoothedBars[1] + smoothedBars[2]) * 0.5;
-                targetMid = (smoothedBars[8] + smoothedBars[10]) * 0.5;
-                targetTreble = (smoothedBars[16] + smoothedBars[19]) * 0.5;
-            } else if (!usedRealFft) {
-                for (let i = 0; i < BAR_COUNT; i++) {
-                    smoothedBars[i] *= 0.86;
-                }
-            }
-        } else {
-            zeroSignalFrames = 0;
-            for (let i = 0; i < BAR_COUNT; i++) {
-                smoothedBars[i] *= 0.84;
-            }
-        }
-
-        smoothBass += (targetBass - smoothBass) * (targetBass > smoothBass ? 0.42 : 0.14);
-        smoothMid += (targetMid - smoothMid) * (targetMid > smoothMid ? 0.4 : 0.15);
-        smoothTreble += (targetTreble - smoothTreble) * (targetTreble > smoothTreble ? 0.4 : 0.15);
-
-        let maxBar = 0;
-        for (let i = 0; i < BAR_COUNT; i++) {
-            if (smoothedBars[i] > maxBar) maxBar = smoothedBars[i];
-        }
-
-        if (stationAudioAura) {
-            stationAudioAura.style.display = 'block';
-            if (isPlaying || maxBar > 0.015) {
-                const energy = smoothBass * 0.5 + smoothMid * 0.32 + smoothTreble * 0.18;
-                const scale = 0.96 + smoothBass * 0.22 + smoothMid * 0.08;
-                const blur = (isLight ? 14 : 16) + energy * 18;
-                const opacity = isLight
-                    ? Math.min(0.68, 0.18 + energy * 0.52)
-                    : Math.min(0.95, 0.34 + energy * 0.62);
-                const hueShift = (190 + smoothBass * 120 + smoothTreble * 90 + time * 24) % 360;
-
-                stationAudioAura.style.transform = `scale(${scale.toFixed(3)})`;
-                stationAudioAura.style.filter = `blur(${blur.toFixed(1)}px)`;
-                stationAudioAura.style.opacity = opacity.toFixed(3);
-                stationAudioAura.style.background = `radial-gradient(circle, hsla(${hueShift}, 100%, ${isLight ? 58 : 62}%, 0.95) 0%, hsla(${(hueShift + 55) % 360}, 100%, ${isLight ? 54 : 55}%, 0.8) 50%, hsla(${(hueShift + 115) % 360}, 95%, 50%, 0.65) 100%)`;
-            } else {
-                stationAudioAura.style.transform = 'scale(0.95)';
-                stationAudioAura.style.filter = 'blur(12px)';
-                stationAudioAura.style.opacity = isLight ? '0.12' : '0.18';
-            }
-        }
-
-        if (maxBar > 0.01) {
-            canvasClearedIdle = false;
-            drawEqualizerGlow(isLight, volFactor || 0.7, time);
-        } else if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
-            eqCtx.clearRect(0, 0, canvasW, canvasH);
-            canvasClearedIdle = true;
-        }
-    }
-
-    animateAura();
-}
-
-// Toggle discovery grid & playlist sections
-function toggleBothSections(btn) {
-    const stations = document.getElementById('stations-grid');
-    const playlist = document.getElementById('quick-playlist-list');
-    if (!stations || !playlist) return;
-
-    if (stations.style.display === 'none') {
-        stations.style.display = stations.classList.contains('grid-layout') ? 'grid' : 'flex';
-        playlist.style.display = 'flex';
-        if (btn) btn.innerHTML = '<i data-lucide="chevron-down"></i>';
-    } else {
-        stations.style.display = 'none';
-        playlist.style.display = 'none';
-        if (btn) btn.innerHTML = '<i data-lucide="chevron-up"></i>';
-    }
-
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-}
-
-// Start
-init();
-
-// ==========================================================================
-// Block Radio Station Helper & Modal Functions
-// ==========================================================================
-function toggleBlockRadioMode() {
-    isBlockRadioModeActive = !isBlockRadioModeActive;
-    localStorage.setItem('fm_block_radio_mode', isBlockRadioModeActive ? 'true' : 'false');
-    if (isBlockRadioModeActive && quickControlsMenu) {
-        quickControlsMenu.style.display = 'none';
-    }
-    updateBlockRadioUI();
-    renderStations();
-    renderPlaylist();
-    showToast(
-        isBlockRadioModeActive ? 'Block Radio Mode Active - Checkboxes shown on stations' : 'Block Radio Mode Off - Checkboxes hidden',
-        isBlockRadioModeActive ? 'shield-alert' : 'shield-off'
-    );
-}
-window.toggleBlockRadioMode = toggleBlockRadioMode;
-
-function updateBlockRadioUI() {
-    const label = document.getElementById('block-radio-mode-label');
-    const btn = document.getElementById('block-radio-setting-btn');
-    if (label) label.textContent = isBlockRadioModeActive ? 'ON' : 'OFF';
-    if (btn) btn.classList.toggle('active', isBlockRadioModeActive);
-    if (quickControlsToggle) {
-        quickControlsToggle.classList.toggle('block-mode-active', isBlockRadioModeActive);
-    }
-
-    ['discovery-block-banner', 'quick-playlist-block-banner', 'playlist-block-banner'].forEach(id => {
-        const banner = document.getElementById(id);
-        if (banner) {
-            banner.style.display = isBlockRadioModeActive ? 'flex' : 'none';
-        }
-    });
-    updateBlockedBadge();
-    if (window.lucide) lucide.createIcons();
-}
-
-function handleStationBlockCheckbox(event, stationName) {
-    event.stopPropagation();
-    if (quickControlsMenu && quickControlsMenu.style.display !== 'none') {
-        quickControlsMenu.style.display = 'none';
-    }
-    if (event.target.checked) {
-        const added = addBlockedName(stationName);
-        if (!added) {
-            event.target.checked = false;
-        }
-    }
-}
-window.handleStationBlockCheckbox = handleStationBlockCheckbox;
-
-function openBlockRadioModal() {
-    if (quickControlsMenu) {
-        quickControlsMenu.style.display = 'none';
-    }
-    const modal = document.getElementById('block-radio-modal');
-    const input = document.getElementById('block-station-name-input');
-    if (modal) {
-        modal.classList.remove('hidden');
-        renderBlockedNamesList();
-        if (input) input.focus();
-    }
-}
-window.openBlockRadioModal = openBlockRadioModal;
-
-function saveBlockedNames() {
-    localStorage.setItem('fm_blocked_station_names', JSON.stringify(blockedStationNames));
-    updateBlockedBadge();
-}
-
-function updateBlockedBadge() {
-    const count = blockedStationNames.length;
-    const badge = document.getElementById('blocked-count-badge');
-    const modalCount = document.getElementById('blocked-list-count');
-    if (badge) {
-        badge.textContent = count;
-        badge.style.display = count > 0 ? 'inline-block' : 'none';
-    }
-    if (modalCount) modalCount.textContent = count;
-    document.querySelectorAll('.block-banner-count').forEach(el => {
-        el.textContent = count;
-    });
-}
-
-function addBlockedName(name) {
-    if (!name || !name.trim()) {
-        showToast('Please enter a station name to block', 'error');
-        return false;
-    }
-    const cleanName = name.trim();
-    const lower = cleanName.toLowerCase();
-    if (blockedStationNames.some(b => b.toLowerCase() === lower)) {
-        showToast(`"${cleanName}" is already in block list`, 'info');
-        return false;
-    }
-    blockedStationNames.push(cleanName);
-    saveBlockedNames();
-    showToast(`Blocked station: "${cleanName}"`, 'success');
-    renderBlockedNamesList();
-    refreshStationsAfterBlockChange();
-    return true;
-}
-
-function removeBlockedName(index) {
-    if (index >= 0 && index < blockedStationNames.length) {
-        const removed = blockedStationNames.splice(index, 1)[0];
-        saveBlockedNames();
-        showToast(`Unblocked: "${removed}"`, 'info');
-        renderBlockedNamesList();
-        refreshStationsAfterBlockChange();
-    }
-}
-window.removeBlockedName = removeBlockedName;
-
-function unblockAllNames() {
-    if (blockedStationNames.length === 0) {
-        showToast('No blocked stations to clear', 'info');
-        return;
-    }
-    blockedStationNames = [];
-    saveBlockedNames();
-    showToast('All blocked station names cleared', 'success');
-    renderBlockedNamesList();
-    refreshStationsAfterBlockChange();
-}
-
-function refreshStationsAfterBlockChange() {
-    const gridScroll = stationsGrid ? stationsGrid.scrollTop : 0;
-    const quickScroll = quickPlaylistList ? quickPlaylistList.scrollTop : 0;
-    const fullScroll = fullPlaylistList ? fullPlaylistList.scrollTop : 0;
-
-    const prevSource = currentSource;
-    const prevActiveStation = getActiveStation();
-
-    const baseList = rawFetchedStations.length > 0 ? rawFetchedStations : currentStations;
-    currentStations = filterStationsList(baseList, lastCountry || '');
-    if (resultsCount) {
-        resultsCount.textContent = `${currentStations.length} stations found`;
-    }
-
-    if (prevActiveStation && isNameBlocked(prevActiveStation.name)) {
-        stopRadioStream();
-        if (prevSource === 'search') {
-            currentStationIndex = currentStations.length > 0 ? 0 : -1;
-            if (currentStations.length > 0) {
-                updatePlayerUI(currentStations[0]);
-                if (playerStatus) playerStatus.textContent = 'Stopped';
-            }
-        } else if (prevSource === 'playlist') {
-            const nextUnblockedIdx = currentPlaylist.findIndex(s => !isNameBlocked(s?.name));
-            currentStationIndex = nextUnblockedIdx;
-            if (nextUnblockedIdx >= 0) {
-                updatePlayerUI(currentPlaylist[nextUnblockedIdx]);
-                if (playerStatus) playerStatus.textContent = 'Stopped';
-            }
-        }
-        showToast('Currently playing station was blocked', 'warning');
-    } else if (prevSource === 'search' && prevActiveStation) {
-        const updatedIndex = currentStations.findIndex(s => isSameStation(s, prevActiveStation));
-        if (updatedIndex > -1) {
-            currentStationIndex = updatedIndex;
-        }
-    }
-
-    renderStations();
-    renderPlaylist();
-
-    if (stationsGrid) stationsGrid.scrollTop = gridScroll;
-    if (quickPlaylistList) quickPlaylistList.scrollTop = quickScroll;
-    if (fullPlaylistList) fullPlaylistList.scrollTop = fullScroll;
-}
-
-function renderBlockedNamesList() {
-    const container = document.getElementById('blocked-names-list-container');
-    if (!container) return;
-    updateBlockedBadge();
-    if (blockedStationNames.length === 0) {
-        container.innerHTML = `<div class="empty-state" style="padding: 1rem;"><p style="font-size: 0.85rem; color: var(--text-muted);">No blocked station names.</p></div>`;
-        return;
-    }
-    container.innerHTML = blockedStationNames.map((name, idx) => `
-        <div class="blocked-name-item">
-            <span class="blocked-name-text">${escapeHtml(name)}</span>
-            <button class="unblock-btn" onclick="removeBlockedName(${idx})" title="Unblock station">
-                <i data-lucide="x" style="width: 14px; height: 14px;"></i>
-                <span>Unblock</span>
-            </button>
-        </div>
-    `).join('');
-    if (window.lucide) lucide.createIcons();
-}
-
-function setupBlockRadioModal() {
-    const blockBtn = document.getElementById('block-radio-setting-btn');
-    const modal = document.getElementById('block-radio-modal');
-    const closeBtn = document.getElementById('close-block-radio-modal');
-    const doneBtn = document.getElementById('block-modal-done-btn');
-    const submitBtn = document.getElementById('submit-block-name-btn');
-    const input = document.getElementById('block-station-name-input');
-    const unblockAllBtn = document.getElementById('unblock-all-names-btn');
-
-    if (blockBtn) {
-        blockBtn.onclick = (e) => {
-            if (e.target && e.target.closest('#open-block-list-modal-btn')) return;
-            e.stopPropagation();
-            toggleBlockRadioMode();
+        const endCtrlPtr = e => {
+          ctrlPointers.delete(e.pointerId);
+          if (isPinching && ctrlPointers.size < 2) {
+            isPinching = false;
+            cameraZoomSuppressClick = true;
+            setTimeout(() => { cameraZoomSuppressClick = false; }, 60);
+            resetZoomFeedback();
+          }
+          if (!dragging || (activePtrId !== null && e.pointerId !== activePtrId)) return;
+          dragging = false;
+          activePtrId = null;
+          if (moved) {
+            cameraZoomSuppressClick = true;
+            setTimeout(() => { cameraZoomSuppressClick = false; }, 60);
+            resetZoomFeedback();
+          }
         };
+
+        window.addEventListener('pointerup', endCtrlPtr);
+        window.addEventListener('pointercancel', endCtrlPtr);
+
+        if (dragBtn) {
+          dragBtn.addEventListener('dblclick', e => {
+            e.preventDefault();
+            setCameraZoom(DEFAULT_CAMERA_ZOOM);
+          });
+        }
+      }
+
+      // 2. Left & Right Edge Zoom Drag Handles on Camera Viewfinder
+      const bindEdgeZoom = (el, side) => {
+        if (!el) return;
+        let dragging = false;
+        let startX = 0;
+        let startZoom = DEFAULT_CAMERA_ZOOM;
+
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragging = true;
+          startX = e.clientX;
+          startZoom = state.cameraZoom ?? DEFAULT_CAMERA_ZOOM;
+          el.classList.add('edge-active');
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        el.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          const dx = e.clientX - startX;
+          const outwardDelta = side === 'left' ? -dx : dx;
+          const nextZoom = clampCameraZoom(startZoom + outwardDelta / 90);
+          setCameraZoom(nextZoom);
+          updateZoomFeedback(nextZoom, outwardDelta);
+        });
+
+        const endEdge = e => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('edge-active');
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          resetZoomFeedback();
+        };
+
+        el.addEventListener('pointerup', endEdge);
+        el.addEventListener('pointercancel', endEdge);
+      };
+      bindEdgeZoom(document.getElementById('cameraZoomEdgeLeft'), 'left');
+      bindEdgeZoom(document.getElementById('cameraZoomEdgeRight'), 'right');
+
+      // 3. Vertical Focus Drag Slider + Viewfinder 1-Finger Drag Up/Down Focus + 2-Finger Pinch Zoom
+      const focusTrack = document.getElementById('cameraFocusTrack');
+      const updateFocusHint = level => {
+        const pct = Math.round(clampCameraFocusLevel(level) * 100);
+        if (hintEl) hintEl.textContent = `Focus • ${pct}%`;
+      };
+      const resetFocusHint = () => {
+        resetCameraScanHint();
+      };
+
+      if (focusTrack) {
+        let fDragging = false;
+        let fStartY = 0;
+        let fStartLevel = 0.5;
+
+        focusTrack.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          fDragging = true;
+          fStartY = e.clientY;
+          fStartLevel = clampCameraFocusLevel(state.cameraFocusLevel ?? 0.5);
+          try { focusTrack.setPointerCapture(e.pointerId); } catch (_) {}
+          // Also allow jumping smoothly to touched track ratio or dragging vertically from current level
+          const tr = focusTrack.getBoundingClientRect();
+          if (tr.height > 10) {
+            const rel = Math.max(0, Math.min(1, 1 - (e.clientY - tr.top) / tr.height));
+            fStartLevel = rel;
+            setCameraManualFocus(rel);
+            updateFocusHint(rel);
+            pulseCameraFocusReticle();
+          }
+        });
+
+        focusTrack.addEventListener('pointermove', e => {
+          if (!fDragging) return;
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          const tr = focusTrack.getBoundingClientRect();
+          const span = Math.max(80, tr.height || 128);
+          // Drag up (dy < 0) increases focus; drag down (dy > 0) decreases focus
+          const dy = e.clientY - fStartY;
+          const nextLevel = clampCameraFocusLevel(fStartLevel - dy / span);
+          setCameraManualFocus(nextLevel);
+          updateFocusHint(nextLevel);
+        });
+
+        const endFocusTrack = e => {
+          if (!fDragging) return;
+          fDragging = false;
+          try { focusTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+          resetFocusHint();
+        };
+
+        focusTrack.addEventListener('pointerup', endFocusTrack);
+        focusTrack.addEventListener('pointercancel', endFocusTrack);
+      }
+
+      if (shell) {
+        const shellPointers = new Map();
+        let pinchActive = false;
+        let pinchStartDist = 0;
+        let pinchStartZoom = DEFAULT_CAMERA_ZOOM;
+        let focusDrag = null;
+        let lastTap = { time: 0, x: 0, y: 0 };
+        let lastMaxFocusAt = 0;
+
+        shell.addEventListener('pointerdown', e => {
+          if (e.target.closest('button, label, #cameraZoomControl, #cameraFocusControl, #cameraErrorBox, .pdf-zoom-edge')) return;
+          shellPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (shellPointers.size >= 2) {
+            pinchActive = true;
+            focusDrag = null;
+            const pts = Array.from(shellPointers.values());
+            pinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+            pinchStartZoom = state.cameraZoom ?? DEFAULT_CAMERA_ZOOM;
+            return;
+          }
+          focusDrag = {
+            ptrId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            startFocus: clampCameraFocusLevel(state.cameraFocusLevel ?? 0.5),
+            moved: false
+          };
+        });
+
+        shell.addEventListener('pointermove', e => {
+          if (!shellPointers.has(e.pointerId)) return;
+          shellPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pinchActive && shellPointers.size >= 2) {
+            if (e.cancelable) e.preventDefault();
+            const pts = Array.from(shellPointers.values());
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const delta = dist - pinchStartDist;
+            const nextZoom = clampCameraZoom(pinchStartZoom + delta / 90);
+            setCameraZoom(nextZoom);
+            updateZoomFeedback(nextZoom, delta);
+            return;
+          }
+          if (focusDrag && e.pointerId === focusDrag.ptrId && shellPointers.size === 1) {
+            const dx = e.clientX - focusDrag.startX;
+            const dy = e.clientY - focusDrag.startY;
+            if (!focusDrag.moved) {
+              if (Math.hypot(dx, dy) <= 8) return;
+              if (Math.abs(dy) >= Math.abs(dx)) {
+                focusDrag.moved = true;
+                pulseCameraFocusReticle(focusDrag.startX, focusDrag.startY);
+              } else {
+                focusDrag = null;
+                return;
+              }
+            }
+            if (focusDrag.moved) {
+              if (e.cancelable) e.preventDefault();
+              // Drag up (dy < 0) = increase focus; Drag down (dy > 0) = decrease focus
+              const nextFocus = clampCameraFocusLevel(focusDrag.startFocus - dy / 170);
+              setCameraManualFocus(nextFocus);
+              updateFocusHint(nextFocus);
+            }
+          }
+        });
+
+        const endShellPtr = e => {
+          const wasFocusTap = focusDrag && e.pointerId === focusDrag.ptrId && !focusDrag.moved && !pinchActive && e.type === 'pointerup';
+          const wasFocusDrag = focusDrag && e.pointerId === focusDrag.ptrId && focusDrag.moved;
+          if (focusDrag && e.pointerId === focusDrag.ptrId) {
+            focusDrag = null;
+          }
+          shellPointers.delete(e.pointerId);
+          if (pinchActive && shellPointers.size < 2) {
+            pinchActive = false;
+            resetZoomFeedback();
+          } else if (wasFocusDrag) {
+            resetFocusHint();
+          } else if (wasFocusTap) {
+            const now = performance.now();
+            const dist = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y);
+            if (lastTap.time && (now - lastTap.time) <= 380 && dist <= 44) {
+              lastTap.time = 0;
+              lastMaxFocusAt = now;
+              triggerCameraMaxClearFocus(e.clientX, e.clientY);
+            } else {
+              lastTap = { time: now, x: e.clientX, y: e.clientY };
+              triggerCameraTapFocus(e.clientX, e.clientY);
+            }
+          }
+        };
+        shell.addEventListener('pointerup', endShellPtr);
+        shell.addEventListener('pointercancel', endShellPtr);
+        shell.addEventListener('dblclick', e => {
+          if (e.target.closest('button, label, #cameraZoomControl, #cameraFocusControl, #cameraErrorBox, .pdf-zoom-edge')) return;
+          e.preventDefault();
+          const now = performance.now();
+          if (now - lastMaxFocusAt > 350) {
+            lastMaxFocusAt = now;
+            lastTap.time = 0;
+            triggerCameraMaxClearFocus(e.clientX, e.clientY);
+          }
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        const modal = document.getElementById('cameraModal');
+        if (modal && !modal.classList.contains('hidden')) syncCameraRatioUI();
+      });
     }
 
-    const closeModal = () => {
+    async function openCameraModal() {
+      state.cameraTorchOn = false;
+      state.cameraZoom = DEFAULT_CAMERA_ZOOM;
+      state.cameraDigitalZoom = DEFAULT_CAMERA_ZOOM;
+      state.cameraFocusMode = 'auto';
+      state.cameraFocusLevel = 0.5;
+      state.cameraFocusHwSupported = false;
+      state.cameraMaxClarityFilter = '';
+      clearTimeout(cameraFocusMaxSettleTimer);
+      cameraFocusMaxSettleTimer = null;
+      isCapturingCamera = false;
+      const reticle = document.getElementById('cameraFocusReticle');
+      if (reticle) {
+        reticle.classList.add('hidden');
+        reticle.classList.remove('is-max-focus');
+      }
+      const captureBtn = document.getElementById('cameraCaptureBtn');
+      if (captureBtn) captureBtn.disabled = false;
+      const modal = document.getElementById('cameraModal');
+      modal.classList.remove('hidden');
+      syncCameraGridUI();
+      syncCameraRatioUI();
+      syncCameraFocusUI();
+      requestAnimationFrame(() => syncCameraRatioUI());
+      try {
+        await startCameraStream();
+      } catch (err) {
+        console.error('openCameraModal error:', err);
+        showCameraError('Unable to start camera. Tap Retry Camera or import a photo instead.');
+      }
+    }
+
+    function syncCameraGridUI() {
+      const overlay = document.getElementById('cameraGridOverlay');
+      const btn = document.getElementById('cameraGridBtn');
+      if (overlay) overlay.classList.toggle('hidden', !state.cameraGridVisible);
+      if (btn) {
+        btn.className = state.cameraGridVisible
+          ? 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-indigo-600/40 border border-indigo-400/60 text-indigo-200 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition'
+          : 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-black/55 hover:bg-black/75 border border-white/20 text-slate-300 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition';
+      }
+    }
+
+    function toggleCameraGrid() {
+      state.cameraGridVisible = !state.cameraGridVisible;
+      syncCameraGridUI();
+    }
+
+    async function toggleCameraTorch() {
+      if (!state.cameraStream) return;
+      const track = state.cameraStream.getVideoTracks()[0];
+      if (!track || typeof track.applyConstraints !== 'function') return;
+      const next = !state.cameraTorchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: next }] });
+        state.cameraTorchOn = next;
+        const btn = document.getElementById('cameraTorchBtn');
+        if (btn) {
+          btn.textContent = next ? 'Flash On' : 'Flash';
+          btn.className = next
+            ? 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/60 text-amber-300 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition'
+            : 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-black/55 hover:bg-black/75 border border-white/20 text-slate-200 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition';
+        }
+      } catch (_) {
+        showToast('Flash is unavailable on this camera');
+      }
+    }
+
+    async function startCameraStream() {
+      const reqId = ++cameraStreamReqId;
+      stopCameraStream();
+      const video = document.getElementById('cameraVideo');
+      const errBox = document.getElementById('cameraErrorBox');
+      const torchBtn = document.getElementById('cameraTorchBtn');
+      errBox.classList.add('hidden');
+      if (torchBtn) torchBtn.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const isInsecure = typeof window !== 'undefined' && !window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+        showCameraError(
+          isInsecure
+            ? 'Camera requires HTTPS on mobile browsers. Tap Import Photo Instead.'
+            : 'Camera API is not supported in this browser.'
+        );
+        return;
+      }
+
+      state.cameraFacing = 'environment';
+      const isPortrait = window.innerHeight >= window.innerWidth;
+      const stdW = isPortrait ? 1080 : 1920;
+      const stdH = isPortrait ? 1920 : 1080;
+
+      // Prefer Full HD rear camera ('environment') to avoid 4K/HAL memory spikes & crashes on mobile
+      const attempts = [
+        { video: { facingMode: { exact: 'environment' }, width: { ideal: stdW }, height: { ideal: stdH } }, audio: false },
+        { video: { facingMode: { exact: 'environment' } }, audio: false },
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: stdW }, height: { ideal: stdH } }, audio: false },
+        { video: { facingMode: { ideal: 'environment' } }, audio: false },
+        { video: true, audio: false }
+      ];
+
+      let stream = null;
+      let lastErr = null;
+      for (const constraints of attempts) {
+        if (reqId !== cameraStreamReqId || document.getElementById('cameraModal').classList.contains('hidden')) {
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (stream) break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      if (!stream) {
+        if (reqId !== cameraStreamReqId) return;
+        let msg = 'Camera access was denied or unavailable.';
+        if (lastErr && lastErr.name === 'NotAllowedError') {
+          msg = 'Camera permission denied. Allow camera access and tap Retry Camera.';
+        } else if (lastErr && lastErr.name === 'NotReadableError') {
+          msg = 'Camera is in use by another app or failed to start. Tap Retry Camera.';
+        } else if (lastErr && lastErr.name === 'NotFoundError') {
+          msg = 'No rear camera found on this device. You can import a photo instead.';
+        }
+        showCameraError(msg);
+        return;
+      }
+
+      if (reqId !== cameraStreamReqId || document.getElementById('cameraModal').classList.contains('hidden')) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        return;
+      }
+
+      state.cameraStream = stream;
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        track.addEventListener('ended', () => {
+          if (isStoppingCameraStream || isCapturingCamera || reqId !== cameraStreamReqId) return;
+          const modal = document.getElementById('cameraModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            stopCameraStream();
+            showCameraError('Camera connection closed unexpectedly. Tap Retry Camera.');
+          }
+        });
+      }
+
+      video.srcObject = stream;
+      try { await video.play(); } catch (_) {}
+      await waitForVideoReady(video, reqId, 1500);
+
+      if (reqId !== cameraStreamReqId || document.getElementById('cameraModal').classList.contains('hidden')) {
+        stopCameraStream();
+        return;
+      }
+
+      if (track && typeof track.getCapabilities === 'function') {
+        try {
+          const caps = track.getCapabilities();
+          if (caps && caps.torch && torchBtn) {
+            torchBtn.textContent = 'Flash';
+            torchBtn.className = 'px-2 sm:px-2.5 py-1.5 rounded-xl bg-black/55 hover:bg-black/75 border border-white/20 text-xs font-semibold whitespace-nowrap backdrop-blur-sm transition';
+            torchBtn.classList.remove('hidden');
+          }
+          if (caps && Array.isArray(caps.focusMode)) {
+            const fd = caps.focusDistance;
+            state.cameraFocusHwSupported = Boolean(
+              caps.focusMode.includes('manual') && fd && typeof fd.min === 'number' && typeof fd.max === 'number' && fd.max > fd.min
+            );
+            if (state.cameraFocusMode === 'auto' && caps.focusMode.includes('continuous')) {
+              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+          }
+        } catch (_) {}
+      }
+      syncCameraFocusUI();
+      await applyCameraZoom(state.cameraZoom || DEFAULT_CAMERA_ZOOM);
+      syncCameraRatioUI();
+      resetCameraScanHint();
+    }
+
+    function stopCameraStream() {
+      isStoppingCameraStream = true;
+      try {
+        state.cameraTorchOn = false;
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach(t => {
+            try { t.stop(); } catch (_) {}
+          });
+          state.cameraStream = null;
+        }
+        const video = document.getElementById('cameraVideo');
+        if (video) {
+          try { video.pause(); } catch (_) {}
+          video.srcObject = null;
+          video.style.width = '';
+          video.style.height = '';
+          video.style.maxWidth = '';
+          video.style.maxHeight = '';
+          video.style.left = '';
+          video.style.top = '';
+          video.style.right = '';
+          video.style.bottom = '';
+          video.style.objectFit = '';
+          video.style.transform = '';
+          video.style.transformOrigin = '';
+          video.style.filter = '';
+        }
+        cameraZoomHwPending = null;
+        cameraFocusHwPending = null;
+        state.cameraMaxClarityFilter = '';
+        clearTimeout(cameraFocusMaxSettleTimer);
+        clearTimeout(cameraScanHintTimer);
+        cameraFocusMaxSettleTimer = null;
+        cameraScanHintTimer = null;
+      } finally {
+        isStoppingCameraStream = false;
+      }
+    }
+
+    function closeCameraModal() {
+      cameraStreamReqId++;
+      stopCameraStream();
+      document.getElementById('cameraModal').classList.add('hidden');
+    }
+
+    function closeCameraModalForGallery() {
+      const req = ++cameraStreamReqId;
+      stopCameraStream();
+      setTimeout(() => {
+        if (req !== cameraStreamReqId) return;
+        const modal = document.getElementById('cameraModal');
         if (modal) modal.classList.add('hidden');
-    };
-
-    if (closeBtn) closeBtn.onclick = closeModal;
-    if (doneBtn) doneBtn.onclick = closeModal;
-
-    if (modal) {
-        modal.onclick = (e) => {
-            if (e.target === modal) closeModal();
-        };
+      }, 80);
     }
 
-    const handleAdd = () => {
-        if (!input) return;
-        const val = input.value;
-        if (addBlockedName(val)) {
-            input.value = '';
+    function encodeCameraCropCanvas(drawable, sx, sy, sw, sh, focusFilter = '') {
+      const maxDim = 1920;
+      const scale = Math.min(1, maxDim / Math.max(sw, sh, 1));
+      const c = document.createElement('canvas');
+      try {
+        c.width = Math.max(1, Math.round(sw * scale));
+        c.height = Math.max(1, Math.round(sh * scale));
+        const ctx = c.getContext('2d');
+        if (!ctx) {
+          throw new Error('Unable to allocate camera capture buffer.');
         }
-    };
-
-    if (submitBtn) {
-        submitBtn.onclick = handleAdd;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        if (focusFilter) ctx.filter = focusFilter;
+        ctx.drawImage(drawable, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        ctx.filter = 'none';
+        const url = c.toDataURL('image/jpeg', 0.94);
+        if (!isValidImageDataUrl(url)) {
+          throw new Error('Captured photo could not be encoded.');
+        }
+        return url;
+      } finally {
+        freeCanvas(c);
+      }
     }
 
-    if (input) {
-        input.onkeydown = (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                handleAdd();
+    function drawCoveredCameraCrop(drawable, srcW, srcH, viewRatio, digitalZoom = 1, focusFilter = '') {
+      if (!drawable || !srcW || !srcH) {
+        throw new Error('Camera frame is not available.');
+      }
+      const srcRatio = srcW / Math.max(1, srcH);
+      let coverW = srcW;
+      let coverH = srcH;
+      if (viewRatio > 0.1 && Math.abs(srcRatio - viewRatio) > 0.01) {
+        if (srcRatio > viewRatio) {
+          coverW = srcH * viewRatio;
+        } else {
+          coverH = srcW / viewRatio;
+        }
+      }
+
+      const z = Math.max(MIN_CAMERA_ZOOM, Number(digitalZoom) || 1);
+      const sw = Math.min(srcW, Math.max(1, Math.round(coverW / z)));
+      // At <=100% zoom (except A4 scanner frame), preserve full sensor vertical height
+      const preserveFullHeight = z <= 1.005 && state.cameraRatio !== 'a4';
+      const sh = preserveFullHeight ? srcH : Math.min(srcH, Math.max(1, Math.round(coverH / z)));
+      const sx = Math.max(0, Math.round((srcW - sw) / 2));
+      const sy = preserveFullHeight ? 0 : Math.max(0, Math.round((srcH - sh) / 2));
+
+      return encodeCameraCropCanvas(drawable, sx, sy, sw, sh, focusFilter);
+    }
+
+    function captureVisibleScannerRegion(video, box, viewRatio, digitalZoom = 1, focusFilter = '') {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) throw new Error('Camera frame is not available.');
+
+      const vRect = video.getBoundingClientRect();
+      const bRect = box && box.getBoundingClientRect();
+      if (
+        vRect && bRect &&
+        vRect.width > 20 && vRect.height > 20 &&
+        bRect.width > 20 && bRect.height > 20 &&
+        Math.abs((vRect.width / vRect.height) - (vw / vh)) < 0.03
+      ) {
+        const interLeft = Math.max(vRect.left, bRect.left);
+        const interRight = Math.min(vRect.right, bRect.right);
+        const interTop = Math.max(vRect.top, bRect.top);
+        const interBottom = Math.min(vRect.bottom, bRect.bottom);
+        const interW = interRight - interLeft;
+        const interH = interBottom - interTop;
+        if (interW > 16 && interH > 16) {
+          const sx = Math.max(0, Math.round(((interLeft - vRect.left) / vRect.width) * vw));
+          const sy = Math.max(0, Math.round(((interTop - vRect.top) / vRect.height) * vh));
+          const sw = Math.min(vw - sx, Math.max(1, Math.round((interW / vRect.width) * vw)));
+          const sh = Math.min(vh - sy, Math.max(1, Math.round((interH / vRect.height) * vh)));
+          return encodeCameraCropCanvas(video, sx, sy, sw, sh, focusFilter);
+        }
+      }
+      return drawCoveredCameraCrop(video, vw, vh, viewRatio, digitalZoom, focusFilter);
+    }
+
+    async function captureCameraPhoto() {
+      if (isCapturingCamera) return;
+      const video = document.getElementById('cameraVideo');
+      const modal = document.getElementById('cameraModal');
+      const shell = document.getElementById('cameraShell');
+      if (!video || !state.cameraStream) {
+        showCameraError('Camera stream is closed. Tap Retry Camera.');
+        return;
+      }
+
+      isCapturingCamera = true;
+      const myReqId = cameraStreamReqId;
+      const captureBtn = document.getElementById('cameraCaptureBtn');
+      const beam = document.getElementById('cameraScannerBeam');
+      const flash = document.getElementById('cameraCaptureFlash');
+      const hint = document.getElementById('cameraScanHint');
+      if (captureBtn) captureBtn.disabled = true;
+      if (beam) beam.classList.add('is-capturing');
+      if (flash) flash.classList.remove('hidden');
+      if (hint) hint.textContent = 'Scanning document...';
+
+      const box = document.getElementById('cameraScannerBox');
+      const ratioOpt = getActiveCameraRatioOption();
+      const boxRect = box && box.getBoundingClientRect();
+      const rect = (boxRect && boxRect.width > 20 && boxRect.height > 20) ? boxRect : (shell || video).getBoundingClientRect();
+      const viewRatio = (rect.width && rect.height) ? (rect.width / rect.height) : ratioOpt.ratio;
+
+      try {
+        const ready = await waitForVideoReady(video, myReqId, 600);
+        if (myReqId !== cameraStreamReqId || (modal && modal.classList.contains('hidden'))) return;
+        const activeTrack = state.cameraStream && state.cameraStream.getVideoTracks()[0];
+        if (!ready || !video.videoWidth || !video.videoHeight || (activeTrack && activeTrack.readyState !== 'live')) {
+          throw new Error('Camera is not ready or was closed. Tap Retry Camera.');
+        }
+
+        const digitalZoom = state.cameraDigitalZoom || 1;
+        const focusFilter = getCameraFocusCssFilter();
+        // Capture exact scanner area (A4 document frame or full portrait scanner) with zoom & focus clarity
+        const dataUrl = captureVisibleScannerRegion(video, box, viewRatio, digitalZoom, focusFilter);
+        try { video.pause(); } catch (_) {}
+
+        await new Promise(r => setTimeout(r, 320));
+        if (myReqId !== cameraStreamReqId || (modal && modal.classList.contains('hidden'))) return;
+
+        // Free heavy live stream buffers before opening cropper canvases, keeping modal as fallback until cropView renders
+        stopCameraStream();
+        await openCropModeForCapture(dataUrl);
+        if (modal) modal.classList.add('hidden');
+      } catch (err) {
+        console.error('captureCameraPhoto error:', err);
+        stopCameraStream();
+        if (document.getElementById('cropView') && !document.getElementById('cropView').classList.contains('hidden')) {
+          closeCropMode();
+        }
+        showCameraError((err && err.message) ? err.message : 'Scan failed. Tap Retry Camera or import a photo instead.');
+      } finally {
+        isCapturingCamera = false;
+        if (captureBtn) captureBtn.disabled = false;
+        if (beam) beam.classList.remove('is-capturing');
+        if (flash) flash.classList.add('hidden');
+        resetCameraScanHint();
+      }
+    }
+
+    function openRenameModal() {
+      const input = document.getElementById('renamePdfInput');
+      input.value = state.pdfName;
+      document.getElementById('renameModal').classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function closeRenameModal() {
+      document.getElementById('renameModal').classList.add('hidden');
+    }
+
+    function confirmRenamePdf() {
+      const val = sanitizeFilename(document.getElementById('renamePdfInput').value);
+      state.pdfName = val;
+      updateWorkspaceUI();
+      closeRenameModal();
+      showToast(`Renamed to ${val}`);
+    }
+
+    // =========================================================================
+    // 5. PAGE NUMBER SETTINGS
+    // =========================================================================
+    function toRoman(num) {
+      const map = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+      let n = Math.max(1, num), res = '';
+      for (const [v, s] of map) { while (n >= v) { res += s; n -= v; } }
+      return res;
+    }
+
+    function getFormattedPageNumber(pageIdx) {
+      const pn = state.pageNumbers;
+      if (!pn.enabled) return '';
+      const total = state.pages.length;
+      if (pn.skipFront && pageIdx === 0) return '';
+      if (pn.skipLast && pageIdx === total - 1) return '';
+
+      const offset = pn.skipFront ? pageIdx - 1 : pageIdx;
+      const num = Math.max(1, (parseInt(pn.start, 10) || 1) + Math.max(0, offset));
+      const totalDisplay = Math.max(1, total - (pn.skipFront ? 1 : 0) - (pn.skipLast ? 1 : 0));
+
+      switch (pn.format) {
+        case 'page': return `Page ${num}`;
+        case 'slash': return `${num} / ${totalDisplay}`;
+        case 'pageOf': return `Page ${num} of ${totalDisplay}`;
+        case 'dash': return `- ${num} -`;
+        case 'roman': return toRoman(num);
+        default: return String(num);
+      }
+    }
+
+    function clampPageNumberFontSize(val) {
+      const n = parseInt(val, 10);
+      if (!Number.isFinite(n)) return 16;
+      return Math.max(8, Math.min(48, n));
+    }
+
+    function syncPageNumberFontSizeUI(rawVal) {
+      const slider = document.getElementById('pnFontSize');
+      const valEl = document.getElementById('pnFontSizeValue');
+      const prevEl = document.getElementById('pnFontSizePreview');
+      if (!slider) return;
+      const fs = clampPageNumberFontSize(rawVal !== undefined ? rawVal : slider.value);
+      slider.value = fs;
+      if (valEl) valEl.textContent = `${fs} px`;
+      if (prevEl) {
+        const startNum = Math.max(1, parseInt(document.getElementById('pnStart')?.value, 10) || 1);
+        const fmt = document.getElementById('pnFormat')?.value || 'simple';
+        const total = Math.max(startNum, state.pages.length || 5);
+        let sample = String(startNum);
+        if (fmt === 'page') sample = `Page ${startNum}`;
+        else if (fmt === 'slash') sample = `${startNum} / ${total}`;
+        else if (fmt === 'pageOf') sample = `Page ${startNum} of ${total}`;
+        else if (fmt === 'dash') sample = `- ${startNum} -`;
+        else if (fmt === 'roman') sample = toRoman(startNum);
+        prevEl.textContent = sample;
+        prevEl.style.fontSize = `${fs}px`;
+      }
+    }
+
+    function nudgePageNumberFontSize(delta) {
+      const slider = document.getElementById('pnFontSize');
+      if (!slider) return;
+      const next = clampPageNumberFontSize((parseInt(slider.value, 10) || 16) + delta);
+      syncPageNumberFontSizeUI(next);
+    }
+
+    function openPageNumberModal() {
+      const pn = state.pageNumbers;
+      document.getElementById('pnEnabled').checked = pn.enabled;
+      document.getElementById('pnPosition').value = pn.position;
+      document.getElementById('pnAlign').value = pn.align;
+      document.getElementById('pnStart').value = pn.start;
+      document.getElementById('pnFormat').value = pn.format;
+      document.getElementById('pnSkipFront').checked = pn.skipFront;
+      document.getElementById('pnSkipLast').checked = pn.skipLast;
+      syncPageNumberFontSizeUI(pn.fontSize || 16);
+      document.getElementById('pageNumberModal').classList.remove('hidden');
+    }
+
+    function closePageNumberModal() {
+      document.getElementById('pageNumberModal').classList.add('hidden');
+    }
+
+    function savePageNumberSettings() {
+      state.pageNumbers = {
+        enabled: document.getElementById('pnEnabled').checked,
+        position: document.getElementById('pnPosition').value,
+        align: document.getElementById('pnAlign').value,
+        start: Math.max(1, parseInt(document.getElementById('pnStart').value, 10) || 1),
+        format: document.getElementById('pnFormat').value,
+        fontSize: clampPageNumberFontSize(document.getElementById('pnFontSize')?.value),
+        skipFront: document.getElementById('pnSkipFront').checked,
+        skipLast: document.getElementById('pnSkipLast').checked
+      };
+      closePageNumberModal();
+      if (!document.getElementById('viewerView').classList.contains('hidden')) {
+        renderViewerOverlays();
+      }
+      showToast('Page number settings updated');
+    }
+
+    // =========================================================================
+    // 6. ROBUST FILE IMPORT (IMAGES, PDF.JS, WORD .DOCX / .TXT)
+    // =========================================================================
+    function triggerGalleryImport() {
+      const el = document.getElementById('galleryImportInput');
+      if (el) {
+        el.value = '';
+        el.click();
+      }
+    }
+
+    function triggerFileImport() {
+      const el = document.getElementById('fileImportInput');
+      if (el) {
+        el.value = '';
+        el.click();
+      }
+    }
+
+    function hasPdfMagicBytes(buffer) {
+      if (!buffer || buffer.byteLength < 5) return false;
+      const len = Math.min(1024, buffer.byteLength);
+      const bytes = new Uint8Array(buffer, 0, len);
+      for (let i = 0; i <= len - 5; i++) {
+        if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46 && bytes[i + 4] === 0x2D) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function ensurePdfJsLoaded() {
+      const getLib = () => window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+      const hasBoth = () => Boolean(getLib() && window.pdfjsWorker);
+
+      if (!hasBoth()) {
+        updateProgressOverlay({ subtitle: 'Loading PDF engine...' });
+        const cdns = [
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174',
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build',
+          'https://unpkg.com/pdfjs-dist@3.11.174/build'
+        ];
+        for (const base of cdns) {
+          if (hasBoth()) break;
+          try {
+            if (!getLib()) await loadExternalScript(`${base}/pdf.min.js`);
+            if (!window.pdfjsWorker) await loadExternalScript(`${base}/pdf.worker.min.js`);
+          } catch (_) {}
+        }
+      }
+
+      const lib = getLib();
+      if (!lib) throw new Error('PDF.js could not be loaded.');
+      window.pdfjsLib = lib;
+      return lib;
+    }
+
+    async function importImageFileToDataUrl(file) {
+      const objUrl = (typeof URL !== 'undefined' && URL.createObjectURL) ? URL.createObjectURL(file) : null;
+      try {
+        const src = objUrl || (await readFileAsDataURL(file));
+        const img = await loadImage(src);
+        const w = img.naturalWidth || 0;
+        const h = img.naturalHeight || 0;
+        const maxDim = 2200;
+        const mime = (file.type || '').toLowerCase();
+        if (w > 0 && h > 0 && Math.max(w, h) <= maxDim && ['image/jpeg', 'image/png', 'image/webp'].includes(mime)) {
+          return objUrl ? await readFileAsDataURL(file) : src;
+        }
+        if (w > 0 && h > 0) {
+          const scale = Math.min(1, maxDim / Math.max(w, h, 1));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const c = document.createElement('canvas');
+          try {
+            c.width = cw;
+            c.height = ch;
+            const ctx = c.getContext('2d');
+            if (ctx) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, cw, ch);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, cw, ch);
+              const encoded = c.toDataURL('image/jpeg', 0.93);
+              if (isValidImageDataUrl(encoded)) return encoded;
             }
-        };
-    }
-
-    if (unblockAllBtn) {
-        unblockAllBtn.onclick = unblockAllNames;
-    }
-
-    updateBlockRadioUI();
-    updateBlockedBadge();
-}
-
-function setupHowToPlayModal() {
-    const infoBtn = document.getElementById('header-info-btn');
-    const modal = document.getElementById('how-to-play-modal');
-    const closeBtn = document.getElementById('close-how-to-play-modal');
-    const doneBtn = document.getElementById('how-to-play-done-btn');
-
-    if (!infoBtn || !modal) return;
-
-    const openModal = () => {
-        modal.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-    };
-
-    const closeModal = () => {
-        modal.classList.add('hidden');
-    };
-
-    infoBtn.addEventListener('click', openModal);
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (doneBtn) doneBtn.addEventListener('click', closeModal);
-
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-            closeModal();
+          } finally {
+            freeCanvas(c);
+          }
         }
+        const fallbackUrl = await readFileAsDataURL(file);
+        await loadImage(fallbackUrl);
+        return fallbackUrl;
+      } finally {
+        if (objUrl) {
+          try { URL.revokeObjectURL(objUrl); } catch (_) {}
+        }
+      }
+    }
+
+    async function handleFileImport(event) {
+      const inputEl = event.target;
+      const files = Array.from(inputEl.files || []);
+      try {
+        await importFilesList(files);
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function importFilesList(files) {
+      if (!files || !files.length) return;
+
+      openProgressOverlay('Importing Files...', `Processing ${files.length} file(s)...`, true);
+      let addedCount = 0;
+      let singlePdfSummary = null;
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (state.operationCancelled) break;
+          const file = files[i];
+          const lowerName = (file.name || '').toLowerCase();
+          const ext = lowerName.split('.').pop() || '';
+          const mime = (file.type || '').toLowerCase();
+
+          try {
+            const isImageExt = ['jpg', 'jpeg', 'jfif', 'png', 'webp', 'gif', 'bmp', 'heic', 'heif', 'avif'].includes(ext);
+            let isPdf = lowerName.endsWith('.pdf') || mime.includes('pdf');
+            let preBuffer = null;
+
+            if (!isPdf && !mime.startsWith('image/') && !isImageExt && ext !== 'docx' && ext !== 'txt') {
+              try {
+                preBuffer = await readFileAsArrayBuffer(file);
+                if (hasPdfMagicBytes(preBuffer)) isPdf = true;
+              } catch (_) {}
+            }
+
+            if (isPdf) {
+              const pdfPages = await importPdfFile(file, preBuffer);
+              addedCount += pdfPages;
+              if (files.length === 1 && pdfPages > 0) {
+                singlePdfSummary = `Imported ${pdfPages} page${pdfPages > 1 ? 's' : ''} from ${file.name}`;
+              }
+            } else if (mime.startsWith('image/') || isImageExt) {
+              updateProgressOverlay({ title: 'Importing Images...', subtitle: file.name, current: i + 1, total: files.length });
+              const dataUrl = await importImageFileToDataUrl(file);
+              const thumbSrc = await generateThumbnail(dataUrl);
+              state.pages.push({
+                id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                title: file.name,
+                type: 'image',
+                baseSrc: dataUrl,
+                thumbSrc,
+                adjustments: createDefaultAdjustments()
+              });
+              addedCount++;
+              if (i % 3 === 0) await yieldToMain();
+            } else if (ext === 'docx') {
+              updateProgressOverlay({ title: 'Converting Word File...', subtitle: file.name, current: i + 1, total: files.length });
+              addedCount += await importDocxFile(file);
+            } else if (ext === 'txt') {
+              updateProgressOverlay({ title: 'Paginating Text File...', subtitle: file.name, current: i + 1, total: files.length });
+              const text = await file.text();
+              addedCount += await paginateTextToPages(text, file.name, 'word');
+            } else {
+              showToast(`Unsupported file: ${file.name}`);
+            }
+          } catch (err) {
+            console.error('Import error:', err);
+            if (err && err.name === 'PasswordException') {
+              showToast(`"${file.name}" is password-protected.`);
+            } else if (err && (err.name === 'InvalidPDFException' || err.name === 'FormatError')) {
+              showToast(`"${file.name}" is corrupted or not a valid PDF.`);
+            } else {
+              showToast(`Failed to import ${file.name}`);
+            }
+          }
+        }
+      } finally {
+        closeProgressOverlay();
+      }
+
+      await syncExistingTemplatePagesSize();
+      updateWorkspaceUI();
+      if (state.operationCancelled) {
+        showToast(`Import cancelled (${addedCount} page${addedCount === 1 ? '' : 's'} kept)`);
+      } else if (singlePdfSummary) {
+        showToast(singlePdfSummary);
+      } else if (addedCount > 0) {
+        showToast(`Imported ${addedCount} page${addedCount > 1 ? 's' : ''}!`);
+      }
+    }
+
+    async function importPdfFile(file, preBuffer = null) {
+      const pdfjsLib = await ensurePdfJsLoaded();
+      const arrayBuffer = preBuffer || (await readFileAsArrayBuffer(file));
+
+      let pdfDoc;
+      try {
+        pdfDoc = await pdfjsLib.getDocument({
+          data: new Uint8Array(arrayBuffer.slice(0)),
+          isEvalSupported: false,
+          useSystemFonts: true
+        }).promise;
+      } catch (firstErr) {
+        if (firstErr && firstErr.name === 'PasswordException') throw firstErr;
+        pdfDoc = await pdfjsLib.getDocument({
+          data: new Uint8Array(arrayBuffer.slice(0)),
+          disableWorker: true,
+          isEvalSupported: false
+        }).promise;
+      }
+
+      const totalPages = pdfDoc.numPages;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      let imported = 0;
+
+      for (let p = 1; p <= totalPages; p++) {
+        if (state.operationCancelled) break;
+        updateProgressOverlay({
+          title: 'Importing PDF...',
+          subtitle: `Importing PDF: Page ${p} of ${totalPages}...`,
+          current: p,
+          total: totalPages
+        });
+
+        const pdfPage = await pdfDoc.getPage(p);
+        const baseVp = pdfPage.getViewport({ scale: 1 });
+        const maxSide = Math.max(baseVp.width, baseVp.height) || 1;
+        const safeScale = Math.min(1.8, 1800 / maxSide);
+        const vp = pdfPage.getViewport({ scale: safeScale });
+
+        canvas.width = Math.max(1, Math.round(vp.width));
+        canvas.height = Math.max(1, Math.round(vp.height));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await pdfPage.render({ canvasContext: ctx, viewport: vp }).promise;
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        const thumbSrc = await generateThumbnail(dataUrl);
+
+        state.pages.push({
+          id: 'pg_' + Date.now() + '_' + p + '_' + Math.random().toString(36).slice(2, 6),
+          title: totalPages > 1 ? `${file.name} (p.${p})` : file.name,
+          type: 'pdf',
+          baseSrc: dataUrl,
+          thumbSrc,
+          adjustments: createDefaultAdjustments()
+        });
+        imported++;
+        if (p % 2 === 0) await yieldToMain();
+      }
+      return imported;
+    }
+
+    async function importDocxFile(file) {
+      const arrayBuffer = await readFileAsArrayBuffer(file);
+      let text = '';
+      if (window.mammoth) {
+        const result = await window.mammoth.extractRawText({ arrayBuffer });
+        text = (result.value || '').trim();
+      } else if (window.JSZip) {
+        const zip = await window.JSZip.loadAsync(arrayBuffer);
+        const docXml = zip.file('word/document.xml');
+        if (docXml) {
+          const xmlStr = await docXml.async('string');
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+          text = paragraphs.map(p =>
+            Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
+          ).join('\n').trim();
+        }
+      }
+      return paginateTextToPages(text || '(Empty Word Document)', file.name, 'word');
+    }
+
+    async function paginateTextToPages(rawText, fileName, type) {
+      const pageW = 1240, pageH = 1754;
+      const marginX = 95, marginTop = 105, marginBottom = 105;
+      const maxWidth = pageW - marginX * 2;
+      const fontSize = 26, lineHeight = 40;
+
+      const c = document.createElement('canvas');
+      c.width = pageW;
+      c.height = pageH;
+      const ctx = c.getContext('2d');
+      ctx.font = `${fontSize}px Inter, sans-serif`;
+
+      const wrappedLines = [];
+      const paragraphs = rawText.replace(/\r\n/g, '\n').split('\n');
+      for (const para of paragraphs) {
+        if (para.trim() === '') { wrappedLines.push(''); continue; }
+        const words = para.split(/\s+/);
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            wrappedLines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) wrappedLines.push(line);
+      }
+
+      const linesPerPage = Math.max(1, Math.floor((pageH - marginTop - marginBottom) / lineHeight));
+      const totalPages = Math.max(1, Math.ceil(wrappedLines.length / linesPerPage));
+      let created = 0;
+
+      for (let p = 0; p < totalPages; p++) {
+        if (state.operationCancelled) break;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageW, pageH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `${fontSize}px Inter, sans-serif`;
+        ctx.textBaseline = 'top';
+
+        const slice = wrappedLines.slice(p * linesPerPage, (p + 1) * linesPerPage);
+        slice.forEach((ln, idx) => ctx.fillText(ln, marginX, marginTop + idx * lineHeight));
+
+        const dataUrl = c.toDataURL('image/jpeg', 0.9);
+        const thumbSrc = await generateThumbnail(dataUrl);
+        state.pages.push({
+          id: 'pg_' + Date.now() + '_' + p + '_' + Math.random().toString(36).slice(2, 6),
+          title: totalPages > 1 ? `${fileName} (p.${p + 1})` : fileName,
+          type,
+          baseSrc: dataUrl,
+          thumbSrc,
+          adjustments: createDefaultAdjustments()
+        });
+        created++;
+        if (p % 3 === 0) await yieldToMain();
+      }
+      return created;
+    }
+
+    async function loadSamplePages() {
+      const samples = [
+        { title: 'Invoice_Scan_01.jpg', bg: '#f8fafc', accent: '#4f46e5', heading: 'INVOICE #2026-084', sub: 'DocuScan Enterprise Services', lines: ['Client: Horizon Digital Labs', 'Date: December 4, 2026', 'Amount Due: $2,450.00', 'Status: Approved for Processing'] },
+        { title: 'Project_Brief.docx', bg: '#ffffff', accent: '#059669', heading: 'Q4 Product Roadmap', sub: 'Executive Summary & Milestones', lines: ['1. Mobile-first PDF scanning engine', '2. Real-time 8-point border auto-detection', '3. Outward/Inward Zoom In & Zoom Out controls', '4. Fast large-PDF & ZIP export pipeline'] },
+        { title: 'Meeting_Notes.jpg', bg: '#fffbeb', accent: '#d97706', heading: 'Design Review Notes', sub: 'Sprint 14 Action Items', lines: ['• Finalize volume-style filter slider UI', '• Verify touch swipe navigation on mobile', '• Add Roman numeral page number formats', '• Complete QA pass before release'] }
+      ];
+
+      for (const s of samples) {
+        const c = document.createElement('canvas');
+        c.width = 794;
+        c.height = 1123;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = s.bg;
+        ctx.fillRect(36, 36, c.width - 72, c.height - 72);
+        ctx.fillStyle = s.accent;
+        ctx.fillRect(36, 36, c.width - 72, 18);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 42px Inter, sans-serif';
+        ctx.fillText(s.heading, 86, 150);
+        ctx.fillStyle = '#475569';
+        ctx.font = '24px Inter, sans-serif';
+        ctx.fillText(s.sub, 86, 195);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(86, 225); ctx.lineTo(708, 225); ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '24px Inter, sans-serif';
+        s.lines.forEach((line, idx) => ctx.fillText(line, 86, 290 + idx * 62));
+
+        const dataUrl = c.toDataURL('image/jpeg', 0.92);
+        const thumbSrc = await generateThumbnail(dataUrl);
+        state.pages.push({
+          id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          title: s.title,
+          type: 'image',
+          baseSrc: dataUrl,
+          thumbSrc,
+          adjustments: createDefaultAdjustments()
+        });
+      }
+      await syncExistingTemplatePagesSize();
+      updateWorkspaceUI();
+      showToast('3 sample pages loaded!');
+    }
+
+    // =========================================================================
+    // 7. WORKSPACE RENDERING (SINGLE GRID / LIST TOGGLE) & DRAG-AND-DROP
+    // =========================================================================
+    function toggleLayoutMode() {
+      const next = state.layoutMode === 'grid' ? 'list' : 'grid';
+      setLayoutMode(next);
+    }
+
+    function setLayoutMode(mode) {
+      state.layoutMode = mode === 'list' ? 'list' : 'grid';
+      const isGrid = state.layoutMode === 'grid';
+
+      const gridIcon = document.getElementById('layoutIconGrid');
+      const listIcon = document.getElementById('layoutIconList');
+      const labelEl = document.getElementById('layoutToggleLabel');
+      const toggleBtn = document.getElementById('layoutToggleBtn');
+
+      if (gridIcon) gridIcon.classList.toggle('hidden', !isGrid);
+      if (listIcon) listIcon.classList.toggle('hidden', isGrid);
+      if (labelEl) labelEl.textContent = isGrid ? 'Grid' : 'List';
+      if (toggleBtn) toggleBtn.title = isGrid ? 'Switch to List View' : 'Switch to Grid View';
+
+      updateWorkspaceUI();
+    }
+
+    function updateWorkspaceUI() {
+      const count = state.pages.length;
+      document.getElementById('workspacePageCount').textContent = `${count} ${count === 1 ? 'page' : 'pages'}`;
+      document.getElementById('workspacePdfName').textContent = state.pdfName;
+      document.getElementById('viewerPdfName').textContent = state.pdfName;
+
+      const emptyEl = document.getElementById('emptyState');
+      const container = document.getElementById('pagesContainer');
+      const docTools = document.getElementById('workspaceDocTools');
+
+      if (docTools) {
+        docTools.classList.toggle('hidden', !count);
+        docTools.classList.toggle('flex', Boolean(count));
+      }
+
+      if (!count) {
+        emptyEl.classList.remove('hidden');
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.classList.remove('hidden');
+      container.className = state.layoutMode === 'grid'
+        ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4'
+        : 'flex flex-col gap-2.5 max-w-4xl mx-auto';
+      container.innerHTML = '';
+
+      state.pages.forEach((page, idx) => {
+        const card = document.createElement('div');
+        card.draggable = true;
+        card.dataset.pageId = page.id;
+
+        card.addEventListener('dragstart', e => {
+          isDraggingCard = true;
+          draggedPageId = page.id;
+          card.classList.add('dragging-card');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', page.id);
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging-card');
+          document.querySelectorAll('.drag-over-card').forEach(el => el.classList.remove('drag-over-card'));
+          setTimeout(() => { isDraggingCard = false; draggedPageId = null; }, 80);
+        });
+        card.addEventListener('dragover', e => {
+          e.preventDefault();
+          if (draggedPageId && draggedPageId !== page.id) card.classList.add('drag-over-card');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over-card'));
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('drag-over-card');
+          const fromId = draggedPageId || e.dataTransfer.getData('text/plain');
+          if (!fromId || fromId === page.id) return;
+          const fromIdx = state.pages.findIndex(p => p.id === fromId);
+          const toIdx = state.pages.findIndex(p => p.id === page.id);
+          if (fromIdx === -1 || toIdx === -1) return;
+          const [moved] = state.pages.splice(fromIdx, 1);
+          state.pages.splice(toIdx, 0, moved);
+          updateWorkspaceUI();
+          showToast(`Moved page to position ${toIdx + 1}`);
+        });
+
+        const filterCss = getCssFilterString(page.adjustments);
+        const darkOpacity = page.adjustments.darkness / 100;
+        const previewSrc = page.thumbSrc || page.baseSrc;
+
+        if (state.layoutMode === 'grid') {
+          card.className = 'group relative t-surface border hover:border-indigo-500/70 rounded-2xl overflow-hidden shadow-md cursor-pointer transition-all';
+          card.innerHTML = `
+            <div onclick="if(!isDraggingCard) openViewerById('${page.id}')" class="relative aspect-[1/1.414] bg-slate-900/10 overflow-hidden flex items-center justify-center p-2">
+              <img src="${previewSrc}" loading="lazy" decoding="async" class="max-w-full max-h-full object-contain rounded shadow pointer-events-none" style="filter:${filterCss}" />
+              <div class="absolute inset-0 bg-black pointer-events-none" style="opacity:${darkOpacity}"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[11px] font-bold">${idx + 1}</span>
+            </div>
+            <div class="px-2.5 py-2 flex items-center justify-between gap-1 t-surface border-t">
+              <span class="text-xs t-text-sec truncate font-medium">${escapeHtml(page.title)}</span>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button onclick="event.stopPropagation(); movePage(${idx}, -1)" class="p-1 rounded-lg t-text-muted hover:text-indigo-400 transition" title="Move Back">◀</button>
+                <button onclick="event.stopPropagation(); movePage(${idx}, 1)" class="p-1 rounded-lg t-text-muted hover:text-indigo-400 transition" title="Move Forward">▶</button>
+                <button onclick="event.stopPropagation(); deletePageById('${page.id}')" class="p-1 rounded-lg t-text-muted hover:text-rose-400 transition" title="Delete">✕</button>
+              </div>
+            </div>
+          `;
+        } else {
+          card.className = 'group t-surface border hover:border-indigo-500/70 rounded-2xl p-2.5 flex items-center justify-between gap-3 shadow-sm cursor-pointer transition-all';
+          card.innerHTML = `
+            <div onclick="if(!isDraggingCard) openViewerById('${page.id}')" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="t-text-muted cursor-grab text-sm font-bold px-1">⋮⋮</div>
+              <div class="relative w-12 h-16 bg-slate-900/10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border t-border">
+                <img src="${previewSrc}" loading="lazy" decoding="async" class="max-w-full max-h-full object-contain pointer-events-none" style="filter:${filterCss}" />
+                <div class="absolute inset-0 bg-black pointer-events-none" style="opacity:${darkOpacity}"></div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold t-text truncate">Page ${idx + 1} — ${escapeHtml(page.title)}</div>
+                <div class="text-xs t-text-muted capitalize">${page.type} page</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="event.stopPropagation(); movePage(${idx}, -1)" class="px-2 py-1.5 rounded-lg t-elevated border text-xs" title="Move Up">▲</button>
+              <button onclick="event.stopPropagation(); movePage(${idx}, 1)" class="px-2 py-1.5 rounded-lg t-elevated border text-xs" title="Move Down">▼</button>
+              <button onclick="event.stopPropagation(); deletePageById('${page.id}')" class="px-2 py-1.5 rounded-lg t-elevated border hover:text-rose-400 text-xs" title="Delete">✕</button>
+            </div>
+          `;
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function movePage(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.pages.length) return;
+      const [item] = state.pages.splice(idx, 1);
+      state.pages.splice(target, 0, item);
+      updateWorkspaceUI();
+    }
+
+    function deletePageById(id) {
+      const idx = state.pages.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      state.pages.splice(idx, 1);
+      updateWorkspaceUI();
+      showToast('Page deleted');
+    }
+
+    // =========================================================================
+    // 8. FULL-SCREEN PAGE VIEWER, ZOOM ENGINE, FILTER TEMPLATES & BRIGHTNESS
+    // =========================================================================
+    function clampViewerPan() {
+      const canvas = document.getElementById('viewerCanvas');
+      const stage = document.getElementById('viewerStage');
+      if (!canvas || !stage) return;
+      const baseW = parseFloat(canvas.style.width) || canvas.clientWidth || 0;
+      const baseH = parseFloat(canvas.style.height) || canvas.clientHeight || 0;
+      const s = viewerZoomState.scale;
+      if (s <= 1.001) {
+        viewerZoomState.panX = 0;
+        viewerZoomState.panY = 0;
+        return;
+      }
+      const maxX = Math.max(0, (baseW * s - stage.clientWidth) / 2 + 40);
+      const maxY = Math.max(0, (baseH * s - stage.clientHeight) / 2 + 40);
+      viewerZoomState.panX = Math.max(-maxX, Math.min(maxX, viewerZoomState.panX));
+      viewerZoomState.panY = Math.max(-maxY, Math.min(maxY, viewerZoomState.panY));
+    }
+
+    function applyViewerZoomTransform(animate = false) {
+      const pageCard = document.getElementById('viewerPageCard');
+      const hud = document.getElementById('viewerZoomHud');
+      const pctEl = document.getElementById('viewerZoomPercent');
+      if (!pageCard) return;
+
+      clampViewerPan();
+      const s = viewerZoomState.scale;
+      const px = viewerZoomState.panX;
+      const py = viewerZoomState.panY;
+
+      pageCard.style.transition = animate ? 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pageCard.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${s})`;
+      pageCard.style.opacity = '1';
+
+      if (animate) {
+        setTimeout(() => { pageCard.style.transition = ''; }, 190);
+      }
+
+      const pct = Math.round(s * 100);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (hud) {
+        const isZoomed = s > 1.01;
+        hud.classList.toggle('hidden', !isZoomed);
+        hud.classList.toggle('flex', isZoomed);
+      }
+    }
+
+    function setViewerZoom(newScale, animate = false) {
+      const clamped = Math.max(viewerZoomState.minScale, Math.min(viewerZoomState.maxScale, newScale));
+      viewerZoomState.scale = Math.round(clamped * 100) / 100;
+      if (viewerZoomState.scale <= 1.01) {
+        viewerZoomState.scale = 1;
+        viewerZoomState.panX = 0;
+        viewerZoomState.panY = 0;
+      }
+      applyViewerZoomTransform(animate);
+    }
+
+    function resetViewerZoom(animate = true) {
+      viewerZoomState.scale = 1;
+      viewerZoomState.panX = 0;
+      viewerZoomState.panY = 0;
+      applyViewerZoomTransform(animate);
+    }
+
+    function syncViewerFilterTemplatesVisibility() {
+      const bar = document.getElementById('viewerFilterTemplatesBar');
+      if (!bar) return;
+      const viewerOpen = !document.getElementById('viewerView').classList.contains('hidden');
+      const brightnessOpen = !document.getElementById('brightnessPanel').classList.contains('hidden');
+      const eraserOpen = eraserState.active || !document.getElementById('eraserPanel').classList.contains('hidden');
+      const cropOpen = !document.getElementById('cropView').classList.contains('hidden');
+
+      const shouldShow = viewerOpen && state.pages.length > 0 && !brightnessOpen && !eraserOpen && !cropOpen;
+      bar.classList.toggle('hidden', !shouldShow);
+      const brightBtn = document.getElementById('viewerBrightnessBtn');
+      if (brightBtn) {
+        brightBtn.className = brightnessOpen
+          ? 'px-2 sm:px-2.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-400 text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition'
+          : 'px-2 sm:px-2.5 py-2 rounded-xl t-elevated border text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition';
+      }
+      const eraserBtn = document.getElementById('viewerEraserBtn');
+      if (eraserBtn) {
+        eraserBtn.className = eraserOpen
+          ? 'px-2 sm:px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400 text-rose-400 text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition'
+          : 'px-2 sm:px-2.5 py-2 rounded-xl t-elevated border text-[11px] sm:text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition';
+      }
+      if (shouldShow) {
+        renderFilterTemplatesBar();
+      }
+      requestAnimationFrame(fitViewerCanvasToStage);
+    }
+
+    function renderFilterTemplatesBar() {
+      const bar = document.getElementById('viewerFilterTemplatesBar');
+      const strip = document.getElementById('filterTemplatesStrip');
+      const page = state.pages[state.activePageIndex];
+      if (!bar || bar.classList.contains('hidden') || !strip || !page) return;
+
+      const previewSrc = page.thumbSrc || page.baseSrc;
+      strip.innerHTML = '';
+
+      PDF_FILTER_TEMPLATES.forEach(tpl => {
+        const isActive = adjustmentsMatch(page.adjustments, tpl.adj);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => applyFilterTemplate(tpl.id);
+        btn.className = isActive
+          ? 'shrink-0 flex flex-col items-center gap-1 p-1 rounded-xl border-2 border-indigo-500 bg-indigo-500/15 transition'
+          : 'shrink-0 flex flex-col items-center gap-1 p-1 rounded-xl border t-border-strong t-elevated hover:border-indigo-400 transition';
+
+        const filterCss = getCssFilterString(tpl.adj);
+        const darkOpacity = tpl.adj.darkness / 100;
+
+        btn.innerHTML = `
+          <div class="relative w-10 h-12 rounded-lg overflow-hidden bg-white border border-slate-500/30 flex items-center justify-center">
+            <img src="${previewSrc}" class="w-full h-full object-cover pointer-events-none" style="filter:${filterCss}" />
+            <div class="absolute inset-0 bg-black pointer-events-none" style="opacity:${darkOpacity}"></div>
+          </div>
+          <span class="text-[10px] font-semibold leading-none whitespace-nowrap px-0.5 ${isActive ? 'text-indigo-400' : 't-text-sec'}">${tpl.name}</span>
+        `;
+        strip.appendChild(btn);
+      });
+    }
+
+    function applyFilterTemplate(templateId) {
+      const page = state.pages[state.activePageIndex];
+      const tpl = PDF_FILTER_TEMPLATES.find(t => t.id === templateId);
+      if (!page || !tpl) return;
+
+      page.adjustments = { ...tpl.adj };
+      renderActiveViewerPage(true);
+      syncFilterUI();
+      renderFilterTemplatesBar();
+      showToast(`Applied "${tpl.name}" filter`);
+    }
+
+    function openViewerById(id) {
+      const idx = state.pages.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      state.activePageIndex = idx;
+      resetViewerZoom(false);
+      document.getElementById('viewerView').classList.remove('hidden');
+      document.getElementById('brightnessPanel').classList.add('hidden');
+      document.getElementById('viewerPdfName').textContent = state.pdfName;
+      syncViewerFilterTemplatesVisibility();
+      renderActiveViewerPage(true);
+    }
+
+    function closeViewer() {
+      isPageTransitioning = false;
+      if (eraserState.active) exitEraserMode(false);
+      resetViewerZoom(false);
+      const card = document.getElementById('viewerPageCard');
+      if (card) {
+        card.style.transition = '';
+        card.style.transform = '';
+        card.style.opacity = '1';
+      }
+      document.getElementById('viewerView').classList.add('hidden');
+      document.getElementById('brightnessPanel').classList.add('hidden');
+      document.getElementById('viewerFilterTemplatesBar').classList.add('hidden');
+      closeThreeDotsMenu();
+      updateWorkspaceUI();
+    }
+
+    function navigatePage(delta) {
+      if (eraserState.active) return;
+      const next = state.activePageIndex + delta;
+      if (next < 0 || next >= state.pages.length) return;
+      resetViewerZoom(false);
+      state.activePageIndex = next;
+      renderActiveViewerPage(true);
+    }
+
+    async function renderActiveViewerPage(applySharpnessNow = true) {
+      const page = state.pages[state.activePageIndex];
+      if (!page) { closeViewer(); return; }
+
+      document.getElementById('viewerPageIndicator').textContent = `Page ${state.activePageIndex + 1} of ${state.pages.length}`;
+      document.getElementById('viewerPrevBtn').disabled = state.activePageIndex === 0;
+      document.getElementById('viewerNextBtn').disabled = state.activePageIndex === state.pages.length - 1;
+
+      let img;
+      if (activeViewerImgCache.src === page.baseSrc && activeViewerImgCache.img) {
+        img = activeViewerImgCache.img;
+      } else {
+        try {
+          img = await loadImage(page.baseSrc);
+          activeViewerImgCache = { src: page.baseSrc, img };
+        } catch (err) {
+          console.error('Failed to load page image:', err);
+          return;
+        }
+      }
+
+      const canvas = document.getElementById('viewerCanvas');
+      const maxDim = 1400;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight, 1));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: page.adjustments.sharpness > 0 });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.filter = getCssFilterString(page.adjustments);
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.filter = 'none';
+
+      if (page.adjustments.darkness > 0) {
+        ctx.fillStyle = `rgba(0, 0, 0, ${page.adjustments.darkness / 100})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      if (applySharpnessNow && page.adjustments.sharpness > 0) {
+        applySharpenConvolution(ctx, w, h, page.adjustments.sharpness);
+      }
+
+      // Replay active eraser strokes so they never disappear on redraw/resize/undo
+      if (eraserState.active && eraserState.strokes.length) {
+        drawEraserStrokesOnContext(ctx, w, h, eraserState.strokes);
+      }
+
+      renderFilterTemplatesBar();
+      fitViewerCanvasToStage();
+      renderViewerOverlays();
+      syncFilterUI();
+    }
+
+    function fitViewerCanvasToStage() {
+      const viewer = document.getElementById('viewerView');
+      if (!viewer || viewer.classList.contains('hidden')) return;
+      const stage = document.getElementById('viewerStage');
+      const canvas = document.getElementById('viewerCanvas');
+      if (!stage || !canvas || !canvas.width || !canvas.height) return;
+
+      const styles = window.getComputedStyle(stage);
+      const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0) + 18;
+      const padY = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+      const availW = Math.max(100, stage.clientWidth - padX);
+      const availH = Math.max(100, stage.clientHeight - padY);
+
+      const scale = Math.min(availW / canvas.width, availH / canvas.height);
+      canvas.style.width = `${Math.floor(canvas.width * scale)}px`;
+      canvas.style.height = `${Math.floor(canvas.height * scale)}px`;
+      applyViewerZoomTransform(false);
+      renderViewerOverlays();
+    }
+
+    function initViewerStageObserver() {
+      const stage = document.getElementById('viewerStage');
+      if (stage && typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => fitViewerCanvasToStage());
+        ro.observe(stage);
+      }
+      window.addEventListener('resize', fitViewerCanvasToStage);
+    }
+
+    function renderViewerOverlays() {
+      const pnText = getFormattedPageNumber(state.activePageIndex);
+      const headerEl = document.getElementById('viewerHeaderNum');
+      const footerEl = document.getElementById('viewerFooterNum');
+      const alignCls = state.pageNumbers.align === 'left' ? 'text-left' : state.pageNumbers.align === 'right' ? 'text-right' : 'text-center';
+      const canvas = document.getElementById('viewerCanvas');
+      const dispW = (canvas && (parseFloat(canvas.style.width) || canvas.clientWidth)) || 520;
+      const pnFontSize = clampPageNumberFontSize(state.pageNumbers.fontSize);
+      const overlayFs = Math.max(9, Math.round(dispW * (pnFontSize / 720)));
+
+      if (pnText && (state.pageNumbers.position === 'header' || state.pageNumbers.position === 'both')) {
+        headerEl.textContent = pnText;
+        headerEl.className = `absolute top-2 inset-x-4 font-semibold text-slate-800 pointer-events-none leading-tight ${alignCls}`;
+        headerEl.style.fontSize = `${overlayFs}px`;
+      } else {
+        headerEl.className = 'hidden';
+      }
+
+      if (pnText && (state.pageNumbers.position === 'footer' || state.pageNumbers.position === 'both')) {
+        footerEl.textContent = pnText;
+        footerEl.className = `absolute bottom-2 inset-x-4 font-semibold text-slate-800 pointer-events-none leading-tight ${alignCls}`;
+        footerEl.style.fontSize = `${overlayFs}px`;
+      } else {
+        footerEl.className = 'hidden';
+      }
+    }
+
+    function applySharpenConvolution(ctx, w, h, amount) {
+      const strength = (amount / 100) * 0.85;
+      if (strength <= 0) return;
+      const srcData = ctx.getImageData(0, 0, w, h);
+      const src = srcData.data;
+      const out = ctx.createImageData(w, h);
+      const dst = out.data;
+      const center = 1 + 4 * strength;
+      const side = -strength;
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          const up = ((y - 1) * w + x) * 4;
+          const dn = ((y + 1) * w + x) * 4;
+          const lt = (y * w + (x - 1)) * 4;
+          const rt = (y * w + (x + 1)) * 4;
+          for (let c = 0; c < 3; c++) {
+            const val = src[i + c] * center + (src[up + c] + src[dn + c] + src[lt + c] + src[rt + c]) * side;
+            dst[i + c] = val < 0 ? 0 : val > 255 ? 255 : val;
+          }
+          dst[i + 3] = src[i + 3];
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    function toggleThreeDotsMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('threeDotsMenu').classList.toggle('hidden');
+    }
+
+    function closeThreeDotsMenu() {
+      document.getElementById('threeDotsMenu').classList.add('hidden');
+    }
+
+    function toggleBrightnessPanel(forceOpen) {
+      const panel = document.getElementById('brightnessPanel');
+      const shouldOpen = forceOpen !== undefined ? forceOpen : panel.classList.contains('hidden');
+      if (shouldOpen && eraserState.active) exitEraserMode(false);
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) syncFilterUI();
+      syncViewerFilterTemplatesVisibility();
+    }
+
+    function selectFilterParam(key) {
+      if (!FILTER_META[key]) return;
+      state.activeFilterKey = key;
+      document.querySelectorAll('.filter-sub-btn').forEach(btn => {
+        const active = btn.dataset.filter === key;
+        btn.className = active
+          ? 'filter-sub-btn px-2 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 bg-indigo-600 text-white transition'
+          : 'filter-sub-btn px-2 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 t-elevated border transition';
+      });
+      syncFilterUI();
+    }
+
+    function syncFilterUI() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const key = state.activeFilterKey;
+      const meta = FILTER_META[key];
+      const val = page.adjustments[key];
+      const slider = document.getElementById('filterVolumeSlider');
+      slider.min = meta.min;
+      slider.max = meta.max;
+      slider.value = val;
+      document.getElementById('activeFilterLabel').textContent = meta.label;
+      document.getElementById('activeFilterValue').textContent = `${val}${meta.unit}`;
+    }
+
+    function onFilterSliderInput(rawVal) {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const key = state.activeFilterKey;
+      const meta = FILTER_META[key];
+      const val = Math.max(meta.min, Math.min(meta.max, parseInt(rawVal, 10) || meta.def));
+      page.adjustments[key] = val;
+      document.getElementById('activeFilterValue').textContent = `${val}${meta.unit}`;
+
+      if (key === 'sharpness') {
+        clearTimeout(sharpenDebounceTimer);
+        sharpenDebounceTimer = setTimeout(() => renderActiveViewerPage(true), 70);
+      } else {
+        renderActiveViewerPage(false);
+      }
+    }
+
+    function nudgeFilter(delta) {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const key = state.activeFilterKey;
+      const meta = FILTER_META[key];
+      const next = Math.max(meta.min, Math.min(meta.max, page.adjustments[key] + delta));
+      document.getElementById('filterVolumeSlider').value = next;
+      onFilterSliderInput(next);
+    }
+
+    function resetActivePageFilters() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      page.adjustments = createDefaultAdjustments();
+      syncFilterUI();
+      renderActiveViewerPage(true);
+      showToast('Filters reset');
+    }
+
+    function applyFiltersToAllPages() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const snapshot = { ...page.adjustments };
+      state.pages.forEach(p => { p.adjustments = { ...snapshot }; });
+      updateWorkspaceUI();
+      showToast(`Applied filter to all ${state.pages.length} pages`);
+    }
+
+    // =========================================================================
+    // 8B. BULLETPROOF INTERACTIVE ERASER ENGINE
+    // =========================================================================
+    function toggleEraserMode() {
+      if (eraserState.active) exitEraserMode(true);
+      else openEraserMode();
+    }
+
+    function openEraserMode() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+
+      resetViewerZoom(false);
+      document.getElementById('brightnessPanel').classList.add('hidden');
+      eraserState.active = true;
+      eraserState.strokes = [];
+      eraserState.currentStroke = null;
+      eraserState.isDrawing = false;
+
+      const stage = document.getElementById('viewerStage');
+      if (stage) stage.classList.remove('viewer-draggable', 'is-dragging');
+      const hintEl = document.getElementById('viewerDragHint');
+      if (hintEl) hintEl.classList.add('hidden');
+      document.getElementById('zoomEdgeLeft').classList.add('hidden');
+      document.getElementById('zoomEdgeRight').classList.add('hidden');
+
+      const canvas = document.getElementById('viewerCanvas');
+      canvas.style.touchAction = 'none';
+      canvas.style.cursor = 'none';
+
+      // Hide/disable nav arrows so user can erase all the way to left/right edges
+      document.getElementById('viewerPrevBtn').classList.add('pointer-events-none', 'opacity-0');
+      document.getElementById('viewerNextBtn').classList.add('pointer-events-none', 'opacity-0');
+
+      document.getElementById('eraserPanel').classList.remove('hidden');
+      syncEraserUI();
+      syncViewerFilterTemplatesVisibility();
+      showToast('Eraser active — drag on page to erase');
+    }
+
+    function exitEraserMode(shouldRerender = true) {
+      eraserState.active = false;
+      eraserState.strokes = [];
+      eraserState.currentStroke = null;
+      eraserState.isDrawing = false;
+
+      const stage = document.getElementById('viewerStage');
+      if (stage) stage.classList.add('viewer-draggable');
+
+      document.getElementById('zoomEdgeLeft').classList.remove('hidden');
+      document.getElementById('zoomEdgeRight').classList.remove('hidden');
+
+      const canvas = document.getElementById('viewerCanvas');
+      if (canvas) {
+        canvas.style.touchAction = '';
+        canvas.style.cursor = '';
+      }
+
+      document.getElementById('viewerPrevBtn').classList.remove('pointer-events-none', 'opacity-0');
+      document.getElementById('viewerNextBtn').classList.remove('pointer-events-none', 'opacity-0');
+      document.getElementById('eraserCursor').classList.add('hidden');
+      document.getElementById('eraserPanel').classList.add('hidden');
+
+      syncViewerFilterTemplatesVisibility();
+
+      if (shouldRerender) {
+        renderActiveViewerPage(true);
+      } else {
+        requestAnimationFrame(fitViewerCanvasToStage);
+      }
+    }
+
+    function setEraserShape(shape) {
+      eraserState.shape = shape === 'square' ? 'square' : 'round';
+      syncEraserUI();
+    }
+
+    function onEraserSizeInput(rawVal) {
+      eraserState.size = Math.max(4, Math.min(120, parseInt(rawVal, 10) || 28));
+      syncEraserUI();
+    }
+
+    function nudgeEraserSize(delta) {
+      const next = Math.max(4, Math.min(120, eraserState.size + delta));
+      document.getElementById('eraserVolumeSlider').value = next;
+      onEraserSizeInput(next);
+    }
+
+    function setEraserColor(hex) {
+      eraserState.color = hex || '#ffffff';
+      const picker = document.getElementById('eraserColorPicker');
+      if (picker && /^#[0-9a-f]{6}$/i.test(eraserState.color)) picker.value = eraserState.color;
+      syncEraserUI();
+    }
+
+    function syncEraserUI() {
+      const isRound = eraserState.shape === 'round';
+      document.getElementById('eraserShapeRoundBtn').className = isRound
+        ? 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-indigo-600/20 transition'
+        : 'px-3.5 py-2 rounded-xl t-elevated border text-xs font-bold flex items-center gap-2 transition';
+      document.getElementById('eraserShapeSquareBtn').className = !isRound
+        ? 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-indigo-600/20 transition'
+        : 'px-3.5 py-2 rounded-xl t-elevated border text-xs font-bold flex items-center gap-2 transition';
+
+      document.getElementById('eraserVolumeSlider').value = eraserState.size;
+      document.getElementById('eraserSizeValue').textContent = `${eraserState.size} px`;
+
+      const dot = document.getElementById('eraserSizePreviewDot');
+      const dotPx = Math.max(6, Math.min(20, Math.round(eraserState.size / 5)));
+      dot.style.width = `${dotPx}px`;
+      dot.style.height = `${dotPx}px`;
+      dot.classList.toggle('rounded-full', isRound);
+      dot.classList.toggle('rounded-none', !isRound);
+
+      document.querySelectorAll('.eraser-swatch').forEach(btn => {
+        const active = btn.dataset.eraserColor.toLowerCase() === eraserState.color.toLowerCase();
+        btn.classList.toggle('border-indigo-500', active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-indigo-500/40', active);
+        btn.classList.toggle('border-slate-400/60', !active);
+      });
+
+      const undoBtn = document.getElementById('eraserUndoBtn');
+      const undoLabel = document.getElementById('eraserUndoLabel');
+      const count = eraserState.strokes.length;
+      if (undoBtn) undoBtn.disabled = count === 0;
+      if (undoLabel) undoLabel.textContent = count > 0 ? `Undo (${count})` : 'Undo';
+    }
+
+    function drawEraserStamp(ctx, x, y, sizePx, shape, color) {
+      ctx.fillStyle = color;
+      if (shape === 'square') {
+        const half = sizePx / 2;
+        ctx.fillRect(x - half, y - half, sizePx, sizePx);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, sizePx / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawEraserSegment(ctx, w, h, p0, p1, stroke) {
+      const minDim = Math.min(w, h);
+      const sizePx = Math.max(2, stroke.sizeRatio * minDim);
+      const x0 = p0.x * w, y0 = p0.y * h;
+      const x1 = p1.x * w, y1 = p1.y * h;
+
+      if (stroke.shape === 'round') {
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = sizePx;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      } else {
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const stepDist = Math.max(1, sizePx * 0.15);
+        const steps = Math.max(1, Math.ceil(dist / stepDist));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          drawEraserStamp(ctx, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, sizePx, 'square', stroke.color);
+        }
+      }
+    }
+
+    function drawEraserStrokesOnContext(ctx, w, h, strokes) {
+      const minDim = Math.min(w, h);
+      ctx.save();
+      for (const stroke of strokes) {
+        if (!stroke || !stroke.points.length) continue;
+        const sizePx = Math.max(2, stroke.sizeRatio * minDim);
+        const pts = stroke.points;
+        drawEraserStamp(ctx, pts[0].x * w, pts[0].y * h, sizePx, stroke.shape, stroke.color);
+        for (let i = 1; i < pts.length; i++) {
+          drawEraserSegment(ctx, w, h, pts[i - 1], pts[i], stroke);
+        }
+      }
+      ctx.restore();
+    }
+
+    function undoEraserStroke() {
+      if (!eraserState.strokes.length) return;
+      eraserState.strokes.pop();
+      syncEraserUI();
+      renderActiveViewerPage(true);
+    }
+
+    async function applyEraserStrokes() {
+      if (!eraserState.strokes.length) {
+        exitEraserMode(true);
+        return;
+      }
+      const page = state.pages[state.activePageIndex];
+      if (!page) { exitEraserMode(false); return; }
+
+      const img = await loadImage(page.baseSrc);
+      const offscreen = document.createElement('canvas');
+      offscreen.width = img.naturalWidth;
+      offscreen.height = img.naturalHeight;
+      const ctx = offscreen.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, offscreen.width, offscreen.height);
+      ctx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+      drawEraserStrokesOnContext(ctx, offscreen.width, offscreen.height, eraserState.strokes);
+
+      page.baseSrc = offscreen.toDataURL('image/jpeg', 0.94);
+      page.thumbSrc = await generateThumbnail(page.baseSrc);
+      activeViewerImgCache = { src: null, img: null };
+
+      exitEraserMode(true);
+      updateWorkspaceUI();
+      showToast('Eraser changes saved to page!');
+    }
+
+    function updateEraserCursor(e) {
+      const cursorEl = document.getElementById('eraserCursor');
+      const canvas = document.getElementById('viewerCanvas');
+      if (!eraserState.active || !cursorEl || !canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+      if (!inside && !eraserState.isDrawing) {
+        cursorEl.classList.add('hidden');
+        return;
+      }
+
+      const minDim = Math.min(rect.width, rect.height);
+      const displaySize = Math.max(4, (eraserState.size / 1000) * minDim);
+      cursorEl.style.left = `${e.clientX}px`;
+      cursorEl.style.top = `${e.clientY}px`;
+      cursorEl.style.width = `${displaySize}px`;
+      cursorEl.style.height = `${displaySize}px`;
+      cursorEl.classList.toggle('rounded-full', eraserState.shape === 'round');
+      cursorEl.classList.toggle('rounded-none', eraserState.shape === 'square');
+      cursorEl.classList.remove('hidden');
+    }
+
+    function initEraserPointerEvents() {
+      const canvas = document.getElementById('viewerCanvas');
+      const cursorEl = document.getElementById('eraserCursor');
+
+      const getNormPoint = e => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      };
+
+      canvas.addEventListener('pointerdown', e => {
+        if (!eraserState.active) return;
+        e.preventDefault();
+        e.stopPropagation();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        updateEraserCursor(e);
+
+        const pt = getNormPoint(e);
+        const stroke = {
+          shape: eraserState.shape,
+          sizeRatio: eraserState.size / 1000,
+          color: eraserState.color,
+          points: [pt]
+        };
+        eraserState.isDrawing = true;
+        eraserState.currentStroke = stroke;
+        eraserState.strokes.push(stroke);
+        syncEraserUI();
+
+        const ctx = canvas.getContext('2d');
+        const sizePx = Math.max(2, stroke.sizeRatio * Math.min(canvas.width, canvas.height));
+        drawEraserStamp(ctx, pt.x * canvas.width, pt.y * canvas.height, sizePx, stroke.shape, stroke.color);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!eraserState.active) return;
+        updateEraserCursor(e);
+        if (!eraserState.isDrawing || !eraserState.currentStroke) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const pt = getNormPoint(e);
+        const stroke = eraserState.currentStroke;
+        const prev = stroke.points[stroke.points.length - 1];
+        stroke.points.push(pt);
+
+        const ctx = canvas.getContext('2d');
+        drawEraserSegment(ctx, canvas.width, canvas.height, prev, pt, stroke);
+      });
+
+      const endStroke = e => {
+        if (!eraserState.isDrawing) return;
+        eraserState.isDrawing = false;
+        eraserState.currentStroke = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+      canvas.addEventListener('pointerleave', () => {
+        if (!eraserState.isDrawing && cursorEl) cursorEl.classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 9. EDIT PDF MODAL (STYLED TEXT + QUICK PAGE ACTIONS)
+    // =========================================================================
+    async function openEditPdfModal() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      if (eraserState.active) exitEraserMode(false);
+
+      textEditState.previewImg = await loadImage(page.baseSrc);
+      textEditState.x = 0.5;
+      textEditState.y = 0.5;
+
+      const reeditBtn = document.getElementById('reeditTemplateBtn');
+      reeditBtn.classList.toggle('hidden', !page.templateConfig);
+
+      document.getElementById('editPdfModal').classList.remove('hidden');
+      renderEditTextPreview();
+    }
+
+    function closeEditPdfModal() {
+      document.getElementById('editPdfModal').classList.add('hidden');
+    }
+
+    function drawStyledTextOnCanvas(ctx, width, height, cfg = textEditState) {
+      if (!cfg.text.trim()) return;
+      ctx.save();
+      const scaledSize = Math.max(10, Math.round(cfg.fontSize * (width / 1000)));
+      ctx.font = `${cfg.italic ? 'italic ' : ''}${cfg.bold ? 'bold ' : ''}${scaledSize}px ${cfg.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const px = cfg.x * width;
+      const py = cfg.y * height;
+      const textWidth = ctx.measureText(cfg.text).width;
+      const textHeight = scaledSize * 1.2;
+      const padX = scaledSize * 0.3;
+      const padY = scaledSize * 0.16;
+
+      if (cfg.bgEnabled) {
+        ctx.fillStyle = cfg.bgColor;
+        ctx.fillRect(px - textWidth / 2 - padX, py - textHeight / 2 - padY, textWidth + padX * 2, textHeight + padY * 2);
+      }
+
+      ctx.fillStyle = cfg.color;
+      ctx.fillText(cfg.text, px, py);
+
+      if (cfg.underline) {
+        const uy = py + scaledSize * 0.42;
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = Math.max(2, scaledSize / 16);
+        ctx.beginPath();
+        ctx.moveTo(px - textWidth / 2, uy);
+        ctx.lineTo(px + textWidth / 2, uy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderEditTextPreview() {
+      const img = textEditState.previewImg;
+      if (!img) return;
+      const canvas = document.getElementById('editTextPreviewCanvas');
+      const maxDim = 1000;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight, 1));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      drawStyledTextOnCanvas(ctx, canvas.width, canvas.height);
+    }
+
+    async function applyStyledTextToPage() {
+      if (!textEditState.text.trim()) {
+        showToast('Enter some text first');
+        return;
+      }
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const img = await loadImage(page.baseSrc);
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      drawStyledTextOnCanvas(ctx, c.width, c.height);
+
+      page.baseSrc = c.toDataURL('image/jpeg', 0.94);
+      page.thumbSrc = await generateThumbnail(page.baseSrc);
+      activeViewerImgCache = { src: null, img: null };
+
+      textEditState.text = '';
+      document.getElementById('editTextInput').value = '';
+      closeEditPdfModal();
+      renderActiveViewerPage(true);
+      updateWorkspaceUI();
+      showToast('Styled text applied to page!');
+    }
+
+    function initEditTextControls() {
+      const setBtnActive = (btn, active) => {
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+      };
+
+      document.getElementById('editTextInput').addEventListener('input', e => { textEditState.text = e.target.value; renderEditTextPreview(); });
+      document.getElementById('editFontFamily').addEventListener('change', e => { textEditState.fontFamily = e.target.value; renderEditTextPreview(); });
+      document.getElementById('editFontSize').addEventListener('input', e => {
+        textEditState.fontSize = Math.max(12, Math.min(160, parseInt(e.target.value, 10) || 44));
+        renderEditTextPreview();
+      });
+      document.getElementById('editTextColor').addEventListener('input', e => { textEditState.color = e.target.value; renderEditTextPreview(); });
+
+      const btnBgToggle = document.getElementById('btnTextBgToggle');
+      document.getElementById('editTextBgColor').addEventListener('input', e => {
+        textEditState.bgColor = e.target.value;
+        if (!textEditState.bgEnabled) {
+          textEditState.bgEnabled = true;
+          btnBgToggle.textContent = 'BG: On';
+          setBtnActive(btnBgToggle, true);
+        }
+        renderEditTextPreview();
+      });
+
+      const btnBold = document.getElementById('btnTextBold');
+      const btnItalic = document.getElementById('btnTextItalic');
+      const btnUnderline = document.getElementById('btnTextUnderline');
+
+      btnBold.addEventListener('click', () => { textEditState.bold = !textEditState.bold; setBtnActive(btnBold, textEditState.bold); renderEditTextPreview(); });
+      btnItalic.addEventListener('click', () => { textEditState.italic = !textEditState.italic; setBtnActive(btnItalic, textEditState.italic); renderEditTextPreview(); });
+      btnUnderline.addEventListener('click', () => { textEditState.underline = !textEditState.underline; setBtnActive(btnUnderline, textEditState.underline); renderEditTextPreview(); });
+      btnBgToggle.addEventListener('click', () => {
+        textEditState.bgEnabled = !textEditState.bgEnabled;
+        btnBgToggle.textContent = textEditState.bgEnabled ? 'BG: On' : 'BG: Off';
+        setBtnActive(btnBgToggle, textEditState.bgEnabled);
+        renderEditTextPreview();
+      });
+
+      const nudge = (dx, dy) => {
+        textEditState.x = Math.max(0.05, Math.min(0.95, textEditState.x + dx));
+        textEditState.y = Math.max(0.05, Math.min(0.95, textEditState.y + dy));
+        renderEditTextPreview();
+      };
+      document.getElementById('btnMoveLeft').addEventListener('click', () => nudge(-0.025, 0));
+      document.getElementById('btnMoveRight').addEventListener('click', () => nudge(0.025, 0));
+      document.getElementById('btnMoveUp').addEventListener('click', () => nudge(0, -0.025));
+      document.getElementById('btnMoveDown').addEventListener('click', () => nudge(0, 0.025));
+
+      const previewCanvas = document.getElementById('editTextPreviewCanvas');
+      const placeAtPointer = e => {
+        const rect = previewCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        textEditState.x = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+        textEditState.y = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
+        renderEditTextPreview();
+      };
+      previewCanvas.addEventListener('pointerdown', e => { textEditState.dragging = true; placeAtPointer(e); });
+      previewCanvas.addEventListener('pointermove', e => { if (textEditState.dragging) placeAtPointer(e); });
+      window.addEventListener('pointerup', () => { textEditState.dragging = false; });
+    }
+
+    async function quickRotateActivePage(deg) {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const img = await loadImage(page.baseSrc);
+      const rad = (deg * Math.PI) / 180;
+      const swap = Math.abs(deg) % 180 === 90;
+      const c = document.createElement('canvas');
+      c.width = swap ? img.naturalHeight : img.naturalWidth;
+      c.height = swap ? img.naturalWidth : img.naturalHeight;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+
+      page.baseSrc = c.toDataURL('image/jpeg', 0.94);
+      page.thumbSrc = await generateThumbnail(page.baseSrc);
+      activeViewerImgCache = { src: null, img: null };
+      textEditState.previewImg = await loadImage(page.baseSrc);
+      renderEditTextPreview();
+      await renderActiveViewerPage(true);
+      await syncExistingTemplatePagesSize();
+      updateWorkspaceUI();
+      showToast(`Rotated ${deg}°`);
+    }
+
+    function duplicateActivePage() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      const clone = {
+        ...page,
+        id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: `${page.title} (Copy)`,
+        adjustments: { ...page.adjustments },
+        templateConfig: page.templateConfig ? { ...page.templateConfig } : undefined
+      };
+      state.pages.splice(state.activePageIndex + 1, 0, clone);
+      state.activePageIndex++;
+      renderActiveViewerPage(true);
+      updateWorkspaceUI();
+      showToast('Page duplicated');
+    }
+
+    function deleteActivePage() {
+      if (!state.pages.length) return;
+      state.pages.splice(state.activePageIndex, 1);
+      if (!state.pages.length) {
+        closeViewer();
+        showToast('Page deleted');
+        return;
+      }
+      state.activePageIndex = Math.min(state.activePageIndex, state.pages.length - 1);
+      renderActiveViewerPage(true);
+      updateWorkspaceUI();
+      showToast('Page deleted');
+    }
+
+    function reeditActiveTemplatePage() {
+      const page = state.pages[state.activePageIndex];
+      if (!page || !page.templateConfig) return;
+      openTemplateModal(page.type === 'last' ? 'last' : 'front', page);
+    }
+
+    // =========================================================================
+    // 10. FREE-CORNER PERSPECTIVE CROP & CRYSTAL-CLEAR DOCUMENT ENGINE
+    // =========================================================================
+    function createFullCorners() {
+      return {
+        tl: { x: 0, y: 0 },
+        tr: { x: 1, y: 0 },
+        br: { x: 1, y: 1 },
+        bl: { x: 0, y: 1 }
+      };
+    }
+
+    function cloneCorners(c) {
+      return {
+        tl: { x: c.tl.x, y: c.tl.y },
+        tr: { x: c.tr.x, y: c.tr.y },
+        br: { x: c.br.x, y: c.br.y },
+        bl: { x: c.bl.x, y: c.bl.y }
+      };
+    }
+
+    function cornersFromRect(x, y, w, h) {
+      return {
+        tl: { x, y },
+        tr: { x: x + w, y },
+        br: { x: x + w, y: y + h },
+        bl: { x, y: y + h }
+      };
+    }
+
+    function getCornerBoundingBox(c = state.crop.corners) {
+      const minX = Math.min(c.tl.x, c.tr.x, c.br.x, c.bl.x);
+      const maxX = Math.max(c.tl.x, c.tr.x, c.br.x, c.bl.x);
+      const minY = Math.min(c.tl.y, c.tr.y, c.br.y, c.bl.y);
+      const maxY = Math.max(c.tl.y, c.tr.y, c.br.y, c.bl.y);
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    }
+
+    function isValidConvexQuad(c) {
+      const pts = [c.tl, c.tr, c.br, c.bl];
+      for (const p of pts) {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+        if (p.x < -0.0001 || p.x > 1.0001 || p.y < -0.0001 || p.y > 1.0001) return false;
+      }
+      const cross = (a, b, d) => (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x);
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % 4];
+        const d = pts[(i + 2) % 4];
+        if (cross(a, b, d) <= 0.008) return false;
+        if (Math.hypot(b.x - a.x, b.y - a.y) < 0.08) return false;
+      }
+      return true;
+    }
+
+    function pointInQuad(px, py, c = state.crop.corners) {
+      const pts = [c.tl, c.tr, c.br, c.bl];
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % 4];
+        const cr = (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x);
+        if (cr < 0) return false;
+      }
+      return true;
+    }
+
+    function showCropError(msg) {
+      const banner = document.getElementById('cropErrorBanner');
+      const msgEl = document.getElementById('cropErrorMsg');
+      if (msgEl && msg) msgEl.textContent = msg;
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function hideCropError() {
+      const banner = document.getElementById('cropErrorBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function clearCropPreviewCache() {
+      if (state.crop.previewCache && typeof state.crop.previewCache === 'object') {
+        Object.values(state.crop.previewCache).forEach(freeCanvas);
+      }
+      state.crop.previewCache = {};
+    }
+
+    async function initCropSession(src, fromCamera, defaultEnhance, autoDetectOnOpen) {
+      if (!src) throw new Error('Captured photo is empty.');
+      const img = await loadImage(src);
+      if (!img || !img.naturalWidth || !img.naturalHeight) {
+        throw new Error('Captured image could not be decoded.');
+      }
+      hideCropError();
+      clearCropPreviewCache();
+      freeCanvas(state.crop.rawCanvas);
+      freeCanvas(state.crop.previewRawCanvas);
+
+      state.crop.sourceImg = img;
+      state.crop.rawCanvas = null;
+      state.crop.previewRawCanvas = null;
+      state.crop.previewCache = {};
+      state.crop.fromCamera = fromCamera;
+      state.crop.rotation = 0;
+      state.crop.ratioKey = 'original';
+      state.crop.aspectRatio = null;
+      state.crop.enhanceMode = defaultEnhance;
+      state.crop.corners = createFullCorners();
+      state.crop.activeHandle = null;
+      state.crop.isMovingBox = false;
+      state.crop.moveStartPtr = null;
+      state.crop.moveStartCorners = null;
+      state.crop.startRect = null;
+
+      const backLbl = document.getElementById('cropBackLabel');
+      const titleEl = document.getElementById('cropViewTitle');
+      const applyLbl = document.getElementById('applyCropBtnLabel');
+      if (backLbl) backLbl.textContent = fromCamera ? 'Retake' : 'Back';
+      if (titleEl) titleEl.textContent = fromCamera ? (state.cameraRatio === 'a4' ? 'Adjust A4 Corners' : 'Adjust Corners') : 'Crop & Enhance';
+      if (applyLbl) applyLbl.textContent = fromCamera ? (state.cameraRatio === 'a4' ? 'Add A4 to PDF' : 'Add to PDF') : 'Crop';
+
+      document.getElementById('cropView').classList.remove('hidden');
+      syncViewerFilterTemplatesVisibility();
+      renderCropCanvas();
+      syncCropRatioButtons();
+      syncCropEnhanceButtons();
+
+      if (autoDetectOnOpen) {
+        autoDetectDocumentQuad(false);
+      }
+      fitCropCanvasToStage();
+      requestAnimationFrame(fitCropCanvasToStage);
+      updateCropOverlayUI();
+    }
+
+    async function openCropModeForCapture(dataUrl) {
+      if (eraserState.active) exitEraserMode(false);
+      await initCropSession(dataUrl, true, 'crystal', false);
+    }
+
+    async function openCropMode() {
+      const page = state.pages[state.activePageIndex];
+      if (!page) return;
+      if (eraserState.active) exitEraserMode(false);
+      const defaultEnhance = (!page.cropEnhanced && (page.type === 'camera' || page.type === 'image'))
+        ? 'crystal'
+        : 'original';
+      try {
+        await initCropSession(page.baseSrc, false, defaultEnhance, false);
+      } catch (err) {
+        console.error('openCropMode error:', err);
+      }
+    }
+
+    function closeCropMode() {
+      document.getElementById('cropView').classList.add('hidden');
+      hideCropLoupe();
+      hideCropError();
+      state.crop.fromCamera = false;
+      state.crop.sourceImg = null;
+      clearCropPreviewCache();
+      freeCanvas(state.crop.rawCanvas);
+      freeCanvas(state.crop.previewRawCanvas);
+      state.crop.rawCanvas = null;
+      state.crop.previewRawCanvas = null;
+      const cropCanvas = document.getElementById('cropCanvas');
+      if (cropCanvas) freeCanvas(cropCanvas);
+      syncViewerFilterTemplatesVisibility();
+    }
+
+    async function handleCropBack() {
+      const wasCamera = state.crop.fromCamera;
+      closeCropMode();
+      if (wasCamera) {
+        await openCameraModal();
+      }
+    }
+
+    function setCropEnhanceMode(mode) {
+      if (!['crystal', 'original', 'magic', 'bw'].includes(mode)) mode = 'crystal';
+      state.crop.enhanceMode = mode;
+      syncCropEnhanceButtons();
+      renderCropPreview();
+    }
+
+    function syncCropEnhanceButtons() {
+      document.querySelectorAll('.crop-enhance-btn').forEach(btn => {
+        const active = btn.dataset.enhance === state.crop.enhanceMode;
+        btn.className = active
+          ? 'crop-enhance-btn shrink-0 px-3 py-1 rounded-xl bg-emerald-600 text-white border border-emerald-500 text-xs font-bold transition'
+          : 'crop-enhance-btn shrink-0 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition';
+      });
+    }
+
+    function syncCropRatioButtons() {
+      document.querySelectorAll('.crop-ratio-btn').forEach(btn => {
+        const active = btn.dataset.ratio === state.crop.ratioKey;
+        btn.className = active
+          ? 'crop-ratio-btn shrink-0 px-3 py-1 rounded-xl bg-indigo-600 text-white border border-indigo-500 text-xs font-bold transition'
+          : 'crop-ratio-btn shrink-0 px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition';
+      });
+    }
+
+    function resetCropCorners() {
+      state.crop.ratioKey = 'original';
+      state.crop.aspectRatio = null;
+      state.crop.corners = createFullCorners();
+      syncCropRatioButtons();
+      updateCropOverlayUI();
+      showToast('Full image corners restored');
+    }
+
+    function getNormalizedAspectRatio() {
+      const targetRatio = state.crop.aspectRatio;
+      if (!targetRatio) return null;
+      const c = document.getElementById('cropCanvas');
+      if (!c || !c.width || !c.height) return null;
+      return targetRatio * (c.height / c.width);
+    }
+
+    function applyAspectRatioBox(targetRatio) {
+      const c = document.getElementById('cropCanvas');
+      if (!c || !c.width || !c.height || !targetRatio) return;
+      const normRatio = targetRatio * (c.height / c.width);
+      const maxSpan = 0.90;
+      let w, h;
+      if (normRatio >= 1) {
+        w = maxSpan;
+        h = w / normRatio;
+        if (h > maxSpan) {
+          h = maxSpan;
+          w = h * normRatio;
+        }
+      } else {
+        h = maxSpan;
+        w = h * normRatio;
+        if (w > maxSpan) {
+          w = maxSpan;
+          h = w / normRatio;
+        }
+      }
+      const x = Math.max(0, (1 - w) / 2);
+      const y = Math.max(0, (1 - h) / 2);
+      state.crop.corners = cornersFromRect(x, y, Math.min(1, w), Math.min(1, h));
+      updateCropOverlayUI();
+    }
+
+    function setCropRatio(key, forceDetect = false) {
+      if (!(key in CROP_RATIOS)) key = 'original';
+      state.crop.ratioKey = key;
+      state.crop.aspectRatio = CROP_RATIOS[key];
+      syncCropRatioButtons();
+
+      if (key === 'original') {
+        if (forceDetect) {
+          autoDetectDocumentQuad(true);
+        } else {
+          state.crop.corners = createFullCorners();
+          updateCropOverlayUI();
+        }
+      } else {
+        applyAspectRatioBox(state.crop.aspectRatio);
+      }
+    }
+
+    function renderCropCanvas() {
+      const img = state.crop.sourceImg;
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      const deg = ((state.crop.rotation % 360) + 360) % 360;
+      const swap = deg === 90 || deg === 270;
+      const rawW = swap ? img.naturalHeight : img.naturalWidth;
+      const rawH = swap ? img.naturalWidth : img.naturalHeight;
+      const maxWorkingDim = 2200;
+      const scale = Math.min(1, maxWorkingDim / Math.max(rawW, rawH, 1));
+
+      clearCropPreviewCache();
+      freeCanvas(state.crop.rawCanvas);
+      freeCanvas(state.crop.previewRawCanvas);
+
+      const rawCanvas = document.createElement('canvas');
+      rawCanvas.width = Math.max(1, Math.round(rawW * scale));
+      rawCanvas.height = Math.max(1, Math.round(rawH * scale));
+      const rctx = rawCanvas.getContext('2d');
+      if (!rctx) throw new Error('Unable to allocate crop working canvas.');
+      rctx.save();
+      rctx.fillStyle = '#ffffff';
+      rctx.fillRect(0, 0, rawCanvas.width, rawCanvas.height);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = 'high';
+      rctx.translate(rawCanvas.width / 2, rawCanvas.height / 2);
+      rctx.rotate((deg * Math.PI) / 180);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      rctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      rctx.restore();
+      state.crop.rawCanvas = rawCanvas;
+
+      const maxPreviewDim = 1200;
+      const prevScale = Math.min(1, maxPreviewDim / Math.max(rawCanvas.width, rawCanvas.height, 1));
+      const prevCanvas = document.createElement('canvas');
+      prevCanvas.width = Math.max(1, Math.round(rawCanvas.width * prevScale));
+      prevCanvas.height = Math.max(1, Math.round(rawCanvas.height * prevScale));
+      const pctx = prevCanvas.getContext('2d');
+      if (!pctx) throw new Error('Unable to allocate crop preview canvas.');
+      pctx.imageSmoothingEnabled = true;
+      pctx.imageSmoothingQuality = 'high';
+      pctx.drawImage(rawCanvas, 0, 0, prevCanvas.width, prevCanvas.height);
+      state.crop.previewRawCanvas = prevCanvas;
+
+      const c = document.getElementById('cropCanvas');
+      c.width = prevCanvas.width;
+      c.height = prevCanvas.height;
+      renderCropPreview();
+    }
+
+    function renderCropPreview() {
+      const prevRaw = state.crop.previewRawCanvas;
+      const c = document.getElementById('cropCanvas');
+      if (!prevRaw || !c) return;
+      if (c.width !== prevRaw.width || c.height !== prevRaw.height) {
+        c.width = prevRaw.width;
+        c.height = prevRaw.height;
+      }
+
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const mode = state.crop.enhanceMode || 'original';
+      const cacheKey = `${((state.crop.rotation % 360) + 360) % 360}_${mode}`;
+
+      if (mode === 'original') {
+        ctx.drawImage(prevRaw, 0, 0);
+      } else if (state.crop.previewCache && state.crop.previewCache[cacheKey]) {
+        ctx.drawImage(state.crop.previewCache[cacheKey], 0, 0);
+      } else {
+        if (!state.crop.previewCache) state.crop.previewCache = {};
+        const keys = Object.keys(state.crop.previewCache);
+        if (keys.length >= 2) {
+          freeCanvas(state.crop.previewCache[keys[0]]);
+          delete state.crop.previewCache[keys[0]];
+        }
+        const cached = document.createElement('canvas');
+        cached.width = prevRaw.width;
+        cached.height = prevRaw.height;
+        const cctx = cached.getContext('2d');
+        if (cctx) {
+          cctx.drawImage(prevRaw, 0, 0);
+          enhanceDocumentCanvas(cached, mode);
+          state.crop.previewCache[cacheKey] = cached;
+          ctx.drawImage(cached, 0, 0);
+        } else {
+          ctx.drawImage(prevRaw, 0, 0);
+        }
+      }
+
+      fitCropCanvasToStage();
+      updateCropOverlayUI();
+    }
+
+    function fitCropCanvasToStage() {
+      const view = document.getElementById('cropView');
+      if (!view || view.classList.contains('hidden')) return;
+      const stage = document.getElementById('cropStage');
+      const canvas = document.getElementById('cropCanvas');
+      if (!stage || !canvas || !canvas.width || !canvas.height) return;
+
+      const styles = window.getComputedStyle(stage);
+      const padX = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+      const padY = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+      const availW = Math.max(80, stage.clientWidth - padX);
+      const availH = Math.max(80, stage.clientHeight - padY);
+      const scale = Math.min(availW / canvas.width, availH / canvas.height);
+
+      canvas.style.width = `${Math.max(40, Math.floor(canvas.width * scale))}px`;
+      canvas.style.height = `${Math.max(40, Math.floor(canvas.height * scale))}px`;
+      updateCropOverlayUI();
+    }
+
+    function rotateCropCanvas(deltaDeg) {
+      const prev = cloneCorners(state.crop.corners);
+      state.crop.rotation = (state.crop.rotation + deltaDeg + 360) % 360;
+      renderCropCanvas();
+
+      if (state.crop.aspectRatio) {
+        applyAspectRatioBox(state.crop.aspectRatio);
+        return;
+      }
+
+      const normDelta = ((deltaDeg % 360) + 360) % 360;
+      if (normDelta === 90) {
+        state.crop.corners = {
+          tl: { x: 1 - prev.bl.y, y: prev.bl.x },
+          tr: { x: 1 - prev.tl.y, y: prev.tl.x },
+          br: { x: 1 - prev.tr.y, y: prev.tr.x },
+          bl: { x: 1 - prev.br.y, y: prev.br.x }
+        };
+      } else if (normDelta === 270) {
+        state.crop.corners = {
+          tl: { x: prev.tr.y, y: 1 - prev.tr.x },
+          tr: { x: prev.br.y, y: 1 - prev.br.x },
+          br: { x: prev.bl.y, y: 1 - prev.bl.x },
+          bl: { x: prev.tl.y, y: 1 - prev.tl.x }
+        };
+      } else {
+        state.crop.corners = createFullCorners();
+      }
+      if (!isValidConvexQuad(state.crop.corners)) {
+        state.crop.corners = createFullCorners();
+      }
+      updateCropOverlayUI();
+    }
+
+    function fitLineRansac(pts, horizontal) {
+      if (!pts || pts.length < 10) return null;
+      let bestInliers = [];
+      const n = pts.length;
+      const step = Math.max(1, Math.floor(n / 18));
+
+      for (let i = 0; i < n; i += step) {
+        for (let j = i + Math.max(2, Math.floor(n / 6)); j < n; j += step) {
+          const p1 = pts[i], p2 = pts[j];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 12) continue;
+
+          if (horizontal) {
+            if (Math.abs(dx) < 1e-3 || Math.abs(dy / dx) > 0.65) continue;
+          } else {
+            if (Math.abs(dy) < 1e-3 || Math.abs(dx / dy) > 0.65) continue;
+          }
+
+          const nx = -dy / len;
+          const ny = dx / len;
+          const c = -(nx * p1.x + ny * p1.y);
+          const inliers = [];
+          for (let k = 0; k < n; k++) {
+            const dist = Math.abs(nx * pts[k].x + ny * pts[k].y + c);
+            if (dist <= 2.6) inliers.push(pts[k]);
+          }
+          if (inliers.length > bestInliers.length) {
+            bestInliers = inliers;
+          }
+        }
+      }
+
+      if (bestInliers.length < Math.max(8, Math.floor(n * 0.35))) return null;
+
+      // Least-squares fit over best inliers (y = m*x + b if horizontal, x = m*y + b if vertical)
+      let s1 = 0, s2 = 0, s11 = 0, s12 = 0;
+      const mCount = bestInliers.length;
+      for (const p of bestInliers) {
+        const u = horizontal ? p.x : p.y;
+        const v = horizontal ? p.y : p.x;
+        s1 += u;
+        s2 += v;
+        s11 += u * u;
+        s12 += u * v;
+      }
+      const denom = mCount * s11 - s1 * s1;
+      if (Math.abs(denom) < 1e-6) return null;
+      const slope = (mCount * s12 - s1 * s2) / denom;
+      const intercept = (s2 - slope * s1) / mCount;
+      if (Math.abs(slope) > 0.65) return null;
+
+      return horizontal
+        ? { a: slope, b: -1, c: intercept }
+        : { a: -1, b: slope, c: intercept };
+    }
+
+    function intersectLines(L1, L2) {
+      if (!L1 || !L2) return null;
+      const det = L1.a * L2.b - L2.a * L1.b;
+      if (Math.abs(det) < 1e-6) return null;
+      return {
+        x: (L1.b * L2.c - L2.b * L1.c) / det,
+        y: (L2.a * L1.c - L1.a * L2.c) / det
+      };
+    }
+
+    function autoDetectDocumentQuad(showFeedback = true) {
+      const c = state.crop.rawCanvas || document.getElementById('cropCanvas');
+      if (!c || !c.width || !c.height) return false;
+      let detected = null;
+
+      try {
+        const sw = 180;
+        const sh = Math.max(60, Math.round((c.height / c.width) * sw));
+        const sample = document.createElement('canvas');
+        sample.width = sw;
+        sample.height = sh;
+        const sctx = sample.getContext('2d', { willReadFrequently: true });
+        sctx.drawImage(c, 0, 0, sw, sh);
+        const rgba = sctx.getImageData(0, 0, sw, sh).data;
+
+        const lum = new Float32Array(sw * sh);
+        for (let i = 0; i < sw * sh; i++) {
+          const idx = i * 4;
+          lum[i] = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+        }
+
+        // Light 3x3 smoothing to suppress paper text noise
+        const smooth = new Float32Array(sw * sh);
+        for (let y = 0; y < sh; y++) {
+          for (let x = 0; x < sw; x++) {
+            const x0 = Math.max(0, x - 1), x1 = Math.min(sw - 1, x + 1);
+            const y0 = Math.max(0, y - 1), y1 = Math.min(sh - 1, y + 1);
+            const val = (
+              lum[y0 * sw + x0] + 2 * lum[y0 * sw + x] + lum[y0 * sw + x1] +
+              2 * lum[y * sw + x0] + 4 * lum[y * sw + x] + 2 * lum[y * sw + x1] +
+              lum[y1 * sw + x0] + 2 * lum[y1 * sw + x] + lum[y1 * sw + x1]
+            ) / 16;
+            smooth[y * sw + x] = val;
+          }
+        }
+
+        const grad = new Float32Array(sw * sh);
+        for (let y = 1; y < sh - 1; y++) {
+          for (let x = 1; x < sw - 1; x++) {
+            const gx = smooth[y * sw + (x + 1)] - smooth[y * sw + (x - 1)];
+            const gy = smooth[(y + 1) * sw + x] - smooth[(y - 1) * sw + x];
+            grad[y * sw + x] = Math.hypot(gx, gy);
+          }
+        }
+
+        const topPts = [], botPts = [], leftPts = [], rightPts = [];
+        const xStart = Math.floor(sw * 0.14), xEnd = Math.ceil(sw * 0.86);
+        const yStart = Math.floor(sh * 0.14), yEnd = Math.ceil(sh * 0.86);
+        const maxScanY = Math.floor(sh * 0.45);
+        const maxScanX = Math.floor(sw * 0.45);
+
+        for (let x = xStart; x <= xEnd; x += 2) {
+          let bestTopY = -1, bestTopScore = 18;
+          for (let y = 3; y < maxScanY; y++) {
+            const g = grad[y * sw + x];
+            const stepDiff = Math.abs(smooth[Math.min(sh - 1, y + 3) * sw + x] - smooth[Math.max(0, y - 3) * sw + x]);
+            if (g > bestTopScore && stepDiff > 16) {
+              bestTopScore = g;
+              bestTopY = y;
+              if (g > 38) break;
+            }
+          }
+          if (bestTopY > 2) topPts.push({ x, y: bestTopY });
+
+          let bestBotY = -1, bestBotScore = 18;
+          for (let y = sh - 4; y > sh - maxScanY; y--) {
+            const g = grad[y * sw + x];
+            const stepDiff = Math.abs(smooth[Math.min(sh - 1, y + 3) * sw + x] - smooth[Math.max(0, y - 3) * sw + x]);
+            if (g > bestBotScore && stepDiff > 16) {
+              bestBotScore = g;
+              bestBotY = y;
+              if (g > 38) break;
+            }
+          }
+          if (bestBotY > 0) botPts.push({ x, y: bestBotY });
+        }
+
+        for (let y = yStart; y <= yEnd; y += 2) {
+          let bestLeftX = -1, bestLeftScore = 18;
+          for (let x = 3; x < maxScanX; x++) {
+            const g = grad[y * sw + x];
+            const stepDiff = Math.abs(smooth[y * sw + Math.min(sw - 1, x + 3)] - smooth[y * sw + Math.max(0, x - 3)]);
+            if (g > bestLeftScore && stepDiff > 16) {
+              bestLeftScore = g;
+              bestLeftX = x;
+              if (g > 38) break;
+            }
+          }
+          if (bestLeftX > 2) leftPts.push({ x: bestLeftX, y });
+
+          let bestRightX = -1, bestRightScore = 18;
+          for (let x = sw - 4; x > sw - maxScanX; x--) {
+            const g = grad[y * sw + x];
+            const stepDiff = Math.abs(smooth[y * sw + Math.min(sw - 1, x + 3)] - smooth[y * sw + Math.max(0, x - 3)]);
+            if (g > bestRightScore && stepDiff > 16) {
+              bestRightScore = g;
+              bestRightX = x;
+              if (g > 38) break;
+            }
+          }
+          if (bestRightX > 0) rightPts.push({ x: bestRightX, y });
+        }
+
+        const Ltop = fitLineRansac(topPts, true);
+        const Lbot = fitLineRansac(botPts, true);
+        const Lleft = fitLineRansac(leftPts, false);
+        const Lright = fitLineRansac(rightPts, false);
+
+        if (Ltop && Lbot && Lleft && Lright) {
+          const tlPx = intersectLines(Ltop, Lleft);
+          const trPx = intersectLines(Ltop, Lright);
+          const brPx = intersectLines(Lbot, Lright);
+          const blPx = intersectLines(Lbot, Lleft);
+          if (tlPx && trPx && brPx && blPx) {
+            const clamp01 = v => Math.min(1, Math.max(0, v));
+            const cand = {
+              tl: { x: clamp01(tlPx.x / sw), y: clamp01(tlPx.y / sh) },
+              tr: { x: clamp01(trPx.x / sw), y: clamp01(trPx.y / sh) },
+              br: { x: clamp01(brPx.x / sw), y: clamp01(brPx.y / sh) },
+              bl: { x: clamp01(blPx.x / sw), y: clamp01(blPx.y / sh) }
+            };
+            const area = 0.5 * Math.abs(
+              (cand.tl.x * cand.tr.y - cand.tr.x * cand.tl.y) +
+              (cand.tr.x * cand.br.y - cand.br.x * cand.tr.y) +
+              (cand.br.x * cand.bl.y - cand.bl.x * cand.br.y) +
+              (cand.bl.x * cand.tl.y - cand.tl.x * cand.bl.y)
+            );
+            if (area > 0.16 && area < 0.96 && isValidConvexQuad(cand)) {
+              detected = cand;
+            }
+          }
+        }
+
+        // Secondary fallback for solid uniform border scans
+        if (!detected) {
+          const cornerAvg = (lum[0] + lum[sw - 1] + lum[(sh - 1) * sw] + lum[sh * sw - 1]) / 4;
+          let minX = sw, minY = sh, maxX = 0, maxY = 0;
+          for (let y = 1; y < sh - 1; y++) {
+            for (let x = 1; x < sw - 1; x++) {
+              if (Math.abs(lum[y * sw + x] - cornerAvg) > 22) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          const bw = (maxX - minX) / sw;
+          const bh = (maxY - minY) / sh;
+          if (bw > 0.35 && bh > 0.35 && bw < 0.97 && bh < 0.97) {
+            const cand = cornersFromRect(
+              Math.max(0.01, minX / sw),
+              Math.max(0.01, minY / sh),
+              Math.min(0.98, bw),
+              Math.min(0.98, bh)
+            );
+            if (isValidConvexQuad(cand)) detected = cand;
+          }
+        }
+      } catch (_) {}
+
+      if (detected) {
+        state.crop.corners = detected;
+        updateCropOverlayUI();
+        if (showFeedback) showToast('Document corners auto-detected');
+        return true;
+      }
+
+      if (showFeedback) {
+        state.crop.corners = createFullCorners();
+        updateCropOverlayUI();
+        showToast('No inner border detected — drag corners freely');
+      }
+      return false;
+    }
+
+    function updateCropOverlayUI() {
+      const c = state.crop.corners;
+      const toSvg = p => `${(p.x * 1000).toFixed(2)},${(p.y * 1000).toFixed(2)}`;
+      const polyStr = `${toSvg(c.tl)} ${toSvg(c.tr)} ${toSvg(c.br)} ${toSvg(c.bl)}`;
+
+      const maskPath = document.getElementById('cropMaskPath');
+      const quadFill = document.getElementById('cropQuadFill');
+      const quadOutline = document.getElementById('cropQuadOutline');
+      if (maskPath) {
+        const x0 = (c.tl.x * 1000).toFixed(2), y0 = (c.tl.y * 1000).toFixed(2);
+        const x1 = (c.tr.x * 1000).toFixed(2), y1 = (c.tr.y * 1000).toFixed(2);
+        const x2 = (c.br.x * 1000).toFixed(2), y2 = (c.br.y * 1000).toFixed(2);
+        const x3 = (c.bl.x * 1000).toFixed(2), y3 = (c.bl.y * 1000).toFixed(2);
+        maskPath.setAttribute('d', `M0,0 H1000 V1000 H0 Z M${x0},${y0} L${x1},${y1} L${x2},${y2} L${x3},${y3} Z`);
+      }
+      if (quadFill) quadFill.setAttribute('points', polyStr);
+      if (quadOutline) quadOutline.setAttribute('points', polyStr);
+
+      const lerpPt = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      const setLine = (id, p1, p2) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('x1', (p1.x * 1000).toFixed(2));
+        el.setAttribute('y1', (p1.y * 1000).toFixed(2));
+        el.setAttribute('x2', (p2.x * 1000).toFixed(2));
+        el.setAttribute('y2', (p2.y * 1000).toFixed(2));
+      };
+      setLine('cropGridH1', lerpPt(c.tl, c.bl, 1 / 3), lerpPt(c.tr, c.br, 1 / 3));
+      setLine('cropGridH2', lerpPt(c.tl, c.bl, 2 / 3), lerpPt(c.tr, c.br, 2 / 3));
+      setLine('cropGridV1', lerpPt(c.tl, c.tr, 1 / 3), lerpPt(c.bl, c.br, 1 / 3));
+      setLine('cropGridV2', lerpPt(c.tl, c.tr, 2 / 3), lerpPt(c.bl, c.br, 2 / 3));
+
+      const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const handleCoords = {
+        tl: c.tl,
+        t: mid(c.tl, c.tr),
+        tr: c.tr,
+        r: mid(c.tr, c.br),
+        br: c.br,
+        b: mid(c.br, c.bl),
+        bl: c.bl,
+        l: mid(c.bl, c.tl)
+      };
+
+      document.querySelectorAll('.crop-handle').forEach(el => {
+        const pt = handleCoords[el.dataset.handle];
+        if (pt) {
+          el.style.left = `${pt.x * 100}%`;
+          el.style.top = `${pt.y * 100}%`;
+        }
+      });
+    }
+
+    function updateCropLoupe(normPt, clientX) {
+      const loupe = document.getElementById('cropLoupe');
+      const src = document.getElementById('cropCanvas');
+      const stage = document.getElementById('cropStage');
+      if (!loupe || !src || !stage || !src.width || !src.height) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const loupeSize = loupe.offsetWidth || 112;
+      const placeRight = clientX < stageRect.left + stageRect.width / 2;
+      loupe.style.top = `${Math.round(stageRect.top + 12)}px`;
+      loupe.style.left = placeRight
+        ? `${Math.round(stageRect.right - loupeSize - 12)}px`
+        : `${Math.round(stageRect.left + 12)}px`;
+      loupe.classList.remove('hidden');
+
+      const lw = loupe.width;
+      const lh = loupe.height;
+      const lctx = loupe.getContext('2d');
+      lctx.fillStyle = '#0f172a';
+      lctx.fillRect(0, 0, lw, lh);
+
+      const sampleSpan = Math.max(48, Math.round(Math.min(src.width, src.height) * 0.14));
+      const cx = normPt.x * src.width;
+      const cy = normPt.y * src.height;
+      const rawSx = cx - sampleSpan / 2;
+      const rawSy = cy - sampleSpan / 2;
+      const csx = Math.max(0, rawSx);
+      const csy = Math.max(0, rawSy);
+      const cex = Math.min(src.width, rawSx + sampleSpan);
+      const cey = Math.min(src.height, rawSy + sampleSpan);
+      const csw = cex - csx;
+      const csh = cey - csy;
+      if (csw > 0 && csh > 0) {
+        const dx = ((csx - rawSx) / sampleSpan) * lw;
+        const dy = ((csy - rawSy) / sampleSpan) * lh;
+        const dw = (csw / sampleSpan) * lw;
+        const dh = (csh / sampleSpan) * lh;
+        lctx.imageSmoothingEnabled = true;
+        lctx.imageSmoothingQuality = 'high';
+        lctx.drawImage(src, csx, csy, csw, csh, dx, dy, dw, dh);
+      }
+
+      // Precision crosshair
+      lctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+      lctx.lineWidth = 2;
+      lctx.beginPath();
+      lctx.moveTo(lw / 2 - 14, lh / 2);
+      lctx.lineTo(lw / 2 + 14, lh / 2);
+      lctx.moveTo(lw / 2, lh / 2 - 14);
+      lctx.lineTo(lw / 2, lh / 2 + 14);
+      lctx.stroke();
+
+      lctx.fillStyle = '#ffffff';
+      lctx.beginPath();
+      lctx.arc(lw / 2, lh / 2, 3, 0, Math.PI * 2);
+      lctx.fill();
+    }
+
+    function hideCropLoupe() {
+      const loupe = document.getElementById('cropLoupe');
+      if (loupe) loupe.classList.add('hidden');
+    }
+
+    function moveCornerSafely(key, nx, ny) {
+      const clampedX = Math.min(1, Math.max(0, nx));
+      const clampedY = Math.min(1, Math.max(0, ny));
+      const old = state.crop.corners[key];
+
+      const test = candidate => {
+        const next = cloneCorners(state.crop.corners);
+        next[key] = candidate;
+        return isValidConvexQuad(next) ? next : null;
+      };
+
+      let valid = test({ x: clampedX, y: clampedY });
+      if (valid) { state.crop.corners = valid; return; }
+
+      valid = test({ x: clampedX, y: old.y });
+      if (valid) { state.crop.corners = valid; return; }
+
+      valid = test({ x: old.x, y: clampedY });
+      if (valid) { state.crop.corners = valid; return; }
+
+      let lo = 0, hi = 1, best = null;
+      for (let i = 0; i < 8; i++) {
+        const midT = (lo + hi) / 2;
+        const cand = test({
+          x: old.x + (clampedX - old.x) * midT,
+          y: old.y + (clampedY - old.y) * midT
+        });
+        if (cand) { best = cand; lo = midT; }
+        else { hi = midT; }
+      }
+      if (best) state.crop.corners = best;
+    }
+
+    function moveEdgeSafely(edgeKey, dx, dy) {
+      const base = state.crop.moveStartCorners;
+      if (!base) return;
+      const pairMap = { t: ['tl', 'tr'], r: ['tr', 'br'], b: ['br', 'bl'], l: ['bl', 'tl'] };
+      const pair = pairMap[edgeKey];
+      if (!pair) return;
+
+      const tryScale = t => {
+        const next = cloneCorners(base);
+        for (const k of pair) {
+          next[k] = {
+            x: Math.min(1, Math.max(0, base[k].x + dx * t)),
+            y: Math.min(1, Math.max(0, base[k].y + dy * t))
+          };
+        }
+        return isValidConvexQuad(next) ? next : null;
+      };
+
+      let valid = tryScale(1);
+      if (valid) { state.crop.corners = valid; return; }
+
+      let lo = 0, hi = 1, best = null;
+      for (let i = 0; i < 8; i++) {
+        const m = (lo + hi) / 2;
+        const cand = tryScale(m);
+        if (cand) { best = cand; lo = m; }
+        else { hi = m; }
+      }
+      if (best) state.crop.corners = best;
+    }
+
+    function initCropHandles() {
+      const stage = document.getElementById('cropStage');
+      if (stage && typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => fitCropCanvasToStage());
+        ro.observe(stage);
+      }
+      window.addEventListener('resize', fitCropCanvasToStage);
+
+      const overlaySvg = document.getElementById('cropOverlaySvg');
+
+      const startBoxMove = e => {
+        e.preventDefault();
+        try { overlaySvg.setPointerCapture(e.pointerId); } catch (_) {}
+        state.crop.isMovingBox = true;
+        state.crop.activeHandle = null;
+        state.crop.startRect = document.getElementById('cropCanvas').getBoundingClientRect();
+        state.crop.moveStartPtr = { x: e.clientX, y: e.clientY };
+        state.crop.moveStartCorners = cloneCorners(state.crop.corners);
+      };
+
+      // Mobile-friendly proximity grab: corners get priority before whole-quad move
+      if (overlaySvg) {
+        overlaySvg.addEventListener('pointerdown', e => {
+          if (state.crop.activeHandle || state.crop.isMovingBox) return;
+          const rect = document.getElementById('cropCanvas').getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return;
+          const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+
+          const c = state.crop.corners;
+          let bestKey = null, bestPxDist = 32;
+          for (const k of ['tl', 'tr', 'br', 'bl']) {
+            const pxDist = Math.hypot((c[k].x - nx) * rect.width, (c[k].y - ny) * rect.height);
+            if (pxDist < bestPxDist) {
+              bestPxDist = pxDist;
+              bestKey = k;
+            }
+          }
+          if (bestKey) {
+            e.preventDefault();
+            try { overlaySvg.setPointerCapture(e.pointerId); } catch (_) {}
+            state.crop.activeHandle = bestKey;
+            state.crop.startRect = rect;
+            state.crop.moveStartPtr = { x: e.clientX, y: e.clientY };
+            state.crop.moveStartCorners = cloneCorners(state.crop.corners);
+            updateCropLoupe(state.crop.corners[bestKey], e.clientX);
+          } else if (pointInQuad(nx, ny)) {
+            startBoxMove(e);
+          }
+        });
+
+        overlaySvg.addEventListener('pointermove', e => {
+          if (state.crop.isMovingBox) {
+            const rect = state.crop.startRect;
+            if (!rect || !rect.width || !rect.height) return;
+            const sc = state.crop.moveStartCorners;
+            const bb = getCornerBoundingBox(sc);
+            let dx = (e.clientX - state.crop.moveStartPtr.x) / rect.width;
+            let dy = (e.clientY - state.crop.moveStartPtr.y) / rect.height;
+            dx = Math.max(-bb.x, Math.min(1 - (bb.x + bb.w), dx));
+            dy = Math.max(-bb.y, Math.min(1 - (bb.y + bb.h), dy));
+            state.crop.corners = {
+              tl: { x: sc.tl.x + dx, y: sc.tl.y + dy },
+              tr: { x: sc.tr.x + dx, y: sc.tr.y + dy },
+              br: { x: sc.br.x + dx, y: sc.br.y + dy },
+              bl: { x: sc.bl.x + dx, y: sc.bl.y + dy }
+            };
+            updateCropOverlayUI();
+          } else if (state.crop.activeHandle) {
+            applyHandlePointerMove(e, state.crop.activeHandle);
+          }
+        });
+
+        const endOverlayDrag = e => {
+          if (state.crop.isMovingBox) {
+            state.crop.isMovingBox = false;
+          }
+          if (state.crop.activeHandle) {
+            state.crop.activeHandle = null;
+            hideCropLoupe();
+          }
+          try { overlaySvg.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        overlaySvg.addEventListener('pointerup', endOverlayDrag);
+        overlaySvg.addEventListener('pointercancel', endOverlayDrag);
+      }
+
+      function applyHandlePointerMove(e, h) {
+        const rect = state.crop.startRect;
+        if (!rect || !rect.width || !rect.height) return;
+
+        const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        const normRatio = getNormalizedAspectRatio();
+
+        if (!normRatio) {
+          if (h === 'tl' || h === 'tr' || h === 'br' || h === 'bl') {
+            moveCornerSafely(h, nx, ny);
+            updateCropLoupe(state.crop.corners[h], e.clientX);
+          } else {
+            const dx = (e.clientX - state.crop.moveStartPtr.x) / rect.width;
+            const dy = (e.clientY - state.crop.moveStartPtr.y) / rect.height;
+            moveEdgeSafely(h, dx, dy);
+          }
+          updateCropOverlayUI();
+          return;
+        }
+
+        // Aspect-ratio locked rectangle mode
+        const minSize = 0.10;
+        const b = getCornerBoundingBox(state.crop.corners);
+        let left = b.x, top = b.y, right = b.x + b.w, bottom = b.y + b.h;
+        const minW = Math.max(minSize, minSize * normRatio);
+        const minH = minW / normRatio;
+
+        if (h.length === 2) {
+          const isW = h.includes('l');
+          const isN = h.includes('t');
+          const anchorX = isW ? right : left;
+          const anchorY = isN ? bottom : top;
+          const maxW = isW ? anchorX : (1 - anchorX);
+          const maxH = isN ? anchorY : (1 - anchorY);
+
+          let desiredW = Math.max(0, isW ? (anchorX - nx) : (nx - anchorX));
+          let desiredH = desiredW / normRatio;
+          if (desiredW < minW) { desiredW = minW; desiredH = minH; }
+          if (desiredW > maxW) { desiredW = maxW; desiredH = desiredW / normRatio; }
+          if (desiredH > maxH) { desiredH = maxH; desiredW = desiredH * normRatio; }
+
+          if (desiredW > 0.04 && desiredH > 0.04) {
+            left = isW ? anchorX - desiredW : anchorX;
+            top = isN ? anchorY - desiredH : anchorY;
+            state.crop.corners = cornersFromRect(Math.max(0, left), Math.max(0, top), Math.min(1, desiredW), Math.min(1, desiredH));
+            updateCropLoupe(state.crop.corners[h], e.clientX);
+          }
+        } else if (h === 'r' || h === 'l') {
+          const anchorX = h === 'l' ? right : left;
+          const centerY = (top + bottom) / 2;
+          const maxW = h === 'l' ? anchorX : (1 - anchorX);
+          const maxH = Math.min(centerY, 1 - centerY) * 2;
+
+          let desiredW = Math.max(0, h === 'l' ? (anchorX - nx) : (nx - anchorX));
+          let desiredH = desiredW / normRatio;
+          if (desiredW < minW) { desiredW = minW; desiredH = minH; }
+          if (desiredW > maxW) { desiredW = maxW; desiredH = desiredW / normRatio; }
+          if (desiredH > maxH) { desiredH = maxH; desiredW = desiredH * normRatio; }
+
+          if (desiredW > 0.04 && desiredH > 0.04) {
+            left = h === 'l' ? anchorX - desiredW : anchorX;
+            top = Math.max(0, Math.min(1 - desiredH, centerY - desiredH / 2));
+            state.crop.corners = cornersFromRect(Math.max(0, left), top, desiredW, desiredH);
+          }
+        } else if (h === 't' || h === 'b') {
+          const anchorY = h === 't' ? bottom : top;
+          const centerX = (left + right) / 2;
+          const maxH = h === 't' ? anchorY : (1 - anchorY);
+          const maxW = Math.min(centerX, 1 - centerX) * 2;
+
+          let desiredH = Math.max(0, h === 't' ? (anchorY - ny) : (ny - anchorY));
+          let desiredW = desiredH * normRatio;
+          if (desiredH < minH) { desiredH = minH; desiredW = minW; }
+          if (desiredH > maxH) { desiredH = maxH; desiredW = desiredH * normRatio; }
+          if (desiredW > maxW) { desiredW = maxW; desiredH = desiredW / normRatio; }
+
+          if (desiredW > 0.04 && desiredH > 0.04) {
+            top = h === 't' ? anchorY - desiredH : anchorY;
+            left = Math.max(0, Math.min(1 - desiredW, centerX - desiredW / 2));
+            state.crop.corners = cornersFromRect(left, Math.max(0, top), desiredW, desiredH);
+          }
+        }
+        updateCropOverlayUI();
+      }
+
+      document.querySelectorAll('.crop-handle').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+          state.crop.activeHandle = handle.dataset.handle;
+          state.crop.isMovingBox = false;
+          state.crop.startRect = document.getElementById('cropCanvas').getBoundingClientRect();
+          state.crop.moveStartPtr = { x: e.clientX, y: e.clientY };
+          state.crop.moveStartCorners = cloneCorners(state.crop.corners);
+          if (['tl', 'tr', 'br', 'bl'].includes(state.crop.activeHandle)) {
+            updateCropLoupe(state.crop.corners[state.crop.activeHandle], e.clientX);
+          }
+        });
+
+        handle.addEventListener('pointermove', e => {
+          if (!state.crop.activeHandle || state.crop.activeHandle !== handle.dataset.handle) return;
+          applyHandlePointerMove(e, handle.dataset.handle);
+        });
+
+        const endHandle = e => {
+          if (state.crop.activeHandle === handle.dataset.handle) {
+            state.crop.activeHandle = null;
+            hideCropLoupe();
+            try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+        };
+        handle.addEventListener('pointerup', endHandle);
+        handle.addEventListener('pointercancel', endHandle);
+      });
+    }
+
+    function perspectiveWarpCanvas(srcCanvas, corners, targetRatio = null) {
+      if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) {
+        throw new Error('Source image buffer is unavailable.');
+      }
+      const srcW = srcCanvas.width;
+      const srcH = srcCanvas.height;
+      const p0 = { x: corners.tl.x * srcW, y: corners.tl.y * srcH };
+      const p1 = { x: corners.tr.x * srcW, y: corners.tr.y * srcH };
+      const p2 = { x: corners.br.x * srcW, y: corners.br.y * srcH };
+      const p3 = { x: corners.bl.x * srcW, y: corners.bl.y * srcH };
+
+      const isAxisRect =
+        Math.abs(p0.x - p3.x) < 1.5 &&
+        Math.abs(p1.x - p2.x) < 1.5 &&
+        Math.abs(p0.y - p1.y) < 1.5 &&
+        Math.abs(p3.y - p2.y) < 1.5;
+
+      const maxOutDim = 2200;
+
+      if (isAxisRect) {
+        const sx = Math.max(0, Math.round(Math.min(p0.x, p3.x)));
+        const sy = Math.max(0, Math.round(Math.min(p0.y, p1.y)));
+        const sw = Math.max(20, Math.min(srcW - sx, Math.round(Math.max(p1.x, p2.x) - sx)));
+        const sh = Math.max(20, Math.min(srcH - sy, Math.round(Math.max(p3.y, p2.y) - sy)));
+        const scale = Math.min(1, maxOutDim / Math.max(sw, sh, 1));
+        const outW = Math.max(20, Math.round(sw * scale));
+        const outH = Math.max(20, Math.round(sh * scale));
+
+        const out = document.createElement('canvas');
+        out.width = outW;
+        out.height = outH;
+        const octx = out.getContext('2d');
+        if (!octx) {
+          freeCanvas(out);
+          throw new Error('Unable to allocate crop output buffer.');
+        }
+        octx.fillStyle = '#ffffff';
+        octx.fillRect(0, 0, outW, outH);
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+        return out;
+      }
+
+      const wTop = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      const wBot = Math.hypot(p2.x - p3.x, p2.y - p3.y);
+      const hLeft = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+      const hRight = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+
+      let rawW = Math.max(20, Math.max(wTop, wBot));
+      let rawH = Math.max(20, Math.max(hLeft, hRight));
+      if (targetRatio) {
+        rawH = Math.max(20, rawW / targetRatio);
+      }
+
+      const outScale = Math.min(1, maxOutDim / Math.max(rawW, rawH, 1));
+      const outW = Math.max(20, Math.round(rawW * outScale));
+      const outH = Math.max(20, Math.round(rawH * outScale));
+
+      // Heckbert projective mapping from unit square [0,1]^2 -> quad (p0,p1,p2,p3)
+      const dx1 = p1.x - p2.x, dx2 = p3.x - p2.x, sumX = p0.x - p1.x + p2.x - p3.x;
+      const dy1 = p1.y - p2.y, dy2 = p3.y - p2.y, sumY = p0.y - p1.y + p2.y - p3.y;
+      const denom = dx1 * dy2 - dx2 * dy1;
+      let g = 0, h = 0;
+      if (Math.abs(denom) > 1e-7 && (Math.abs(sumX) > 1e-6 || Math.abs(sumY) > 1e-6)) {
+        g = (sumX * dy2 - sumY * dx2) / denom;
+        h = (dx1 * sumY - dy1 * sumX) / denom;
+      }
+      const a = p1.x - p0.x + g * p1.x;
+      const b = p3.x - p0.x + h * p3.x;
+      const c = p0.x;
+      const d = p1.y - p0.y + g * p1.y;
+      const e = p3.y - p0.y + h * p3.y;
+      const f = p0.y;
+
+      const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      if (!sctx) throw new Error('Unable to read source crop canvas.');
+      const srcData = sctx.getImageData(0, 0, srcW, srcH).data;
+      const out = document.createElement('canvas');
+      out.width = outW;
+      out.height = outH;
+      const octx = out.getContext('2d');
+      if (!octx) {
+        freeCanvas(out);
+        throw new Error('Unable to allocate crop output buffer.');
+      }
+      const outImg = octx.createImageData(outW, outH);
+      const dst = outImg.data;
+
+      const maxSX = srcW - 1;
+      const maxSY = srcH - 1;
+      const invW = outW > 1 ? 1 / (outW - 1) : 0;
+      const invH = outH > 1 ? 1 / (outH - 1) : 0;
+
+      for (let oy = 0; oy < outH; oy++) {
+        const v = oy * invH;
+        const bv = b * v + c;
+        const ev = e * v + f;
+        const hv = h * v + 1;
+        const rowOffset = oy * outW * 4;
+
+        for (let ox = 0; ox < outW; ox++) {
+          const u = ox * invW;
+          const wDen = g * u + hv;
+          const invDen = wDen > 1e-6 ? 1 / wDen : 1;
+          let sx = (a * u + bv) * invDen;
+          let sy = (d * u + ev) * invDen;
+
+          if (sx < 0) sx = 0; else if (sx > maxSX) sx = maxSX;
+          if (sy < 0) sy = 0; else if (sy > maxSY) sy = maxSY;
+
+          const x0 = sx | 0;
+          const y0 = sy | 0;
+          const x1 = x0 < maxSX ? x0 + 1 : maxSX;
+          const y1 = y0 < maxSY ? y0 + 1 : maxSY;
+          const fx = sx - x0;
+          const fy = sy - y0;
+          const ifx = 1 - fx;
+          const ify = 1 - fy;
+
+          const i00 = (y0 * srcW + x0) * 4;
+          const i10 = (y0 * srcW + x1) * 4;
+          const i01 = (y1 * srcW + x0) * 4;
+          const i11 = (y1 * srcW + x1) * 4;
+
+          const w00 = ifx * ify;
+          const w10 = fx * ify;
+          const w01 = ifx * fy;
+          const w11 = fx * fy;
+
+          const di = rowOffset + ox * 4;
+          dst[di]     = srcData[i00]     * w00 + srcData[i10]     * w10 + srcData[i01]     * w01 + srcData[i11]     * w11;
+          dst[di + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+          dst[di + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+          dst[di + 3] = 255;
+        }
+      }
+
+      octx.putImageData(outImg, 0, 0);
+      return out;
+    }
+
+    function enhanceDocumentCanvas(canvas, mode) {
+      if (!canvas || mode === 'original') return canvas;
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w < 4 || h < 4) return canvas;
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return canvas;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // 1. Fast coarse illumination grid (block bright envelope -> removes uneven shadows & color casts)
+      const gw = Math.min(84, Math.max(12, Math.round(w / 18)));
+      const gh = Math.min(112, Math.max(12, Math.round(h / 18)));
+      const gSize = gw * gh;
+      let bgR = new Float32Array(gSize);
+      let bgG = new Float32Array(gSize);
+      let bgB = new Float32Array(gSize);
+      const cellLums = new Float32Array(gSize);
+
+      for (let gy = 0; gy < gh; gy++) {
+        const y0 = Math.floor((gy * h) / gh);
+        const y1 = Math.max(y0 + 1, Math.floor(((gy + 1) * h) / gh));
+        const yStep = Math.max(1, Math.floor((y1 - y0) / 4));
+        for (let gx = 0; gx < gw; gx++) {
+          const x0 = Math.floor((gx * w) / gw);
+          const x1 = Math.max(x0 + 1, Math.floor(((gx + 1) * w) / gw));
+          const xStep = Math.max(1, Math.floor((x1 - x0) / 4));
+
+          let bestLum = -1, br = 255, bg = 255, bb = 255;
+          for (let y = y0; y < y1; y += yStep) {
+            for (let x = x0; x < x1; x += xStep) {
+              const i = (y * w + x) * 4;
+              const l = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              if (l > bestLum) {
+                bestLum = l;
+                br = data[i]; bg = data[i + 1]; bb = data[i + 2];
+              }
+            }
+          }
+          const gi = gy * gw + gx;
+          bgR[gi] = br; bgG[gi] = bg; bgB[gi] = bb;
+          cellLums[gi] = bestLum;
+        }
+      }
+
+      // Estimate global paper white from 80th percentile of block luminance
+      const sortedLums = Float32Array.from(cellLums).sort();
+      const globalPaperLum = Math.max(110, sortedLums[Math.min(gSize - 1, Math.floor(gSize * 0.80))]);
+
+      // Two 3x3 morphological max-dilations so dark headings/graphics adopt neighboring paper brightness
+      for (let pass = 0; pass < 2; pass++) {
+        const nR = new Float32Array(gSize);
+        const nG = new Float32Array(gSize);
+        const nB = new Float32Array(gSize);
+        for (let gy = 0; gy < gh; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            let maxL = -1, mr = 0, mg = 0, mb = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = Math.min(gh - 1, Math.max(0, gy + dy));
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = Math.min(gw - 1, Math.max(0, gx + dx));
+                const gi = ny * gw + nx;
+                const l = 0.299 * bgR[gi] + 0.587 * bgG[gi] + 0.114 * bgB[gi];
+                if (l > maxL) {
+                  maxL = l; mr = bgR[gi]; mg = bgG[gi]; mb = bgB[gi];
+                }
+              }
+            }
+            const outIdx = gy * gw + gx;
+            nR[outIdx] = mr; nG[outIdx] = mg; nB[outIdx] = mb;
+          }
+        }
+        bgR = nR; bgG = nG; bgB = nB;
+      }
+
+      // Two 3x3 smoothing passes on the illumination grid + paper floor guard
+      const minBgFloor = globalPaperLum * 0.46;
+      for (let pass = 0; pass < 2; pass++) {
+        const sR = new Float32Array(gSize);
+        const sG = new Float32Array(gSize);
+        const sB = new Float32Array(gSize);
+        for (let gy = 0; gy < gh; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = Math.min(gh - 1, Math.max(0, gy + dy));
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = Math.min(gw - 1, Math.max(0, gx + dx));
+                const gi = ny * gw + nx;
+                sumR += bgR[gi]; sumG += bgG[gi]; sumB += bgB[gi];
+                cnt++;
+              }
+            }
+            const outIdx = gy * gw + gx;
+            sR[outIdx] = Math.max(minBgFloor, sumR / cnt);
+            sG[outIdx] = Math.max(minBgFloor, sumG / cnt);
+            sB[outIdx] = Math.max(minBgFloor, sumB / cnt);
+          }
+        }
+        bgR = sR; bgG = sG; bgB = sB;
+      }
+
+      const smoothstep = (e0, e1, x) => {
+        const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      const isMagic = mode === 'magic';
+      const isBw = mode === 'bw';
+      const contrastBoost = isMagic ? 1.44 : 1.32;
+      const satBoost = isMagic ? 1.62 : 1.15;
+
+      // 2. Illumination division + white-paper cleanup + ink contrast enhancement
+      for (let y = 0; y < h; y++) {
+        const gyf = ((y + 0.5) / h) * gh - 0.5;
+        const gy0 = Math.max(0, Math.min(gh - 1, Math.floor(gyf)));
+        const gy1 = Math.min(gh - 1, gy0 + 1);
+        const fy = Math.max(0, Math.min(1, gyf - gy0));
+        const ify = 1 - fy;
+
+        for (let x = 0; x < w; x++) {
+          const gxf = ((x + 0.5) / w) * gw - 0.5;
+          const gx0 = Math.max(0, Math.min(gw - 1, Math.floor(gxf)));
+          const gx1 = Math.min(gw - 1, gx0 + 1);
+          const fx = Math.max(0, Math.min(1, gxf - gx0));
+          const ifx = 1 - fx;
+
+          const i00 = gy0 * gw + gx0;
+          const i10 = gy0 * gw + gx1;
+          const i01 = gy1 * gw + gx0;
+          const i11 = gy1 * gw + gx1;
+
+          const w00 = ifx * ify, w10 = fx * ify, w01 = ifx * fy, w11 = fx * fy;
+          const lr = Math.max(45, bgR[i00] * w00 + bgR[i10] * w10 + bgR[i01] * w01 + bgR[i11] * w11);
+          const lg = Math.max(45, bgG[i00] * w00 + bgG[i10] * w10 + bgG[i01] * w01 + bgG[i11] * w11);
+          const lb = Math.max(45, bgB[i00] * w00 + bgB[i10] * w10 + bgB[i01] * w01 + bgB[i11] * w11);
+
+          const gainR = Math.min(2.25, 255 / lr);
+          const gainG = Math.min(2.25, 255 / lg);
+          const gainB = Math.min(2.25, 255 / lb);
+
+          const idx = (y * w + x) * 4;
+          let nr = Math.min(255, data[idx] * gainR);
+          let ng = Math.min(255, data[idx + 1] * gainG);
+          let nb = Math.min(255, data[idx + 2] * gainB);
+
+          const lum = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+
+          if (isBw) {
+            // High-clarity grayscale B&W document curve
+            let bw = lum;
+            if (bw > 205) {
+              const t = smoothstep(205, 234, bw);
+              bw = bw + (255 - bw) * t;
+            } else {
+              bw = Math.max(0, Math.min(255, 165 + (bw - 165) * 1.48));
+              if (bw < 115) bw *= 0.85;
+            }
+            data[idx] = bw;
+            data[idx + 1] = bw;
+            data[idx + 2] = bw;
+          } else {
+            const chroma = Math.max(nr, ng, nb) - Math.min(nr, ng, nb);
+
+            // Clean paper noise only on near-white low-chroma background pixels
+            const whiteness = smoothstep(214, 242, lum) * (1 - smoothstep(22, 56, chroma));
+            if (whiteness > 0.001) {
+              nr += (255 - nr) * whiteness;
+              ng += (255 - ng) * whiteness;
+              nb += (255 - nb) * whiteness;
+            }
+
+            // Crisp ink/text contrast without crushing colorful highlights
+            const inkWeight = 1 - smoothstep(185, 238, lum);
+            if (inkWeight > 0.001) {
+              const pivot = 178;
+              const effContrast = 1 + (contrastBoost - 1) * inkWeight;
+              nr = Math.max(0, Math.min(255, pivot + (nr - pivot) * effContrast));
+              ng = Math.max(0, Math.min(255, pivot + (ng - pivot) * effContrast));
+              nb = Math.max(0, Math.min(255, pivot + (nb - pivot) * effContrast));
+            }
+
+            // Gentle color vibrancy on stamps, signatures, and diagrams
+            if (chroma > 10 && satBoost > 1) {
+              const lum2 = 0.299 * nr + 0.587 * ng + 0.114 * nb;
+              nr = Math.max(0, Math.min(255, lum2 + (nr - lum2) * satBoost));
+              ng = Math.max(0, Math.min(255, lum2 + (ng - lum2) * satBoost));
+              nb = Math.max(0, Math.min(255, lum2 + (nb - lum2) * satBoost));
+            }
+
+            data[idx] = nr;
+            data[idx + 1] = ng;
+            data[idx + 2] = nb;
+          }
+        }
+      }
+
+      // 3. Thresholded edge-aware unsharp mask using a 2-row rolling buffer (saves >20MB on mobile)
+      const rowStride = w * 4;
+      let prevRow = new Uint8ClampedArray(rowStride);
+      let currRow = new Uint8ClampedArray(rowStride);
+      prevRow.set(data.subarray(0, rowStride));
+      currRow.set(data.subarray(rowStride, rowStride * 2));
+
+      const sharpStrength = isBw ? 0.65 : isMagic ? 0.58 : 0.55;
+      const noiseGate = 4.5;
+
+      for (let y = 1; y < h - 1; y++) {
+        const nextOff = (y + 1) * rowStride;
+        const outOff = y * rowStride;
+        for (let x = 1; x < w - 1; x++) {
+          const xi = x * 4;
+          const xl = xi - 4;
+          const xr = xi + 4;
+          const di = outOff + xi;
+          const dnC = nextOff + xi;
+          const dnL = nextOff + xl;
+          const dnR = nextOff + xr;
+
+          for (let c = 0; c < 3; c++) {
+            const center = currRow[xi + c];
+            const blur = (
+              4 * center +
+              2 * (prevRow[xi + c] + data[dnC + c] + currRow[xl + c] + currRow[xr + c]) +
+              prevRow[xl + c] + prevRow[xr + c] + data[dnL + c] + data[dnR + c]
+            ) * 0.0625;
+            const diff = center - blur;
+            if (diff > noiseGate || diff < -noiseGate) {
+              const v = center + diff * sharpStrength;
+              data[di + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+            }
+          }
+        }
+        if (y + 1 < h - 1) {
+          prevRow.set(data.subarray(nextOff, nextOff + rowStride));
+          const tmp = prevRow;
+          prevRow = currRow;
+          currRow = tmp;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    async function applyCropAndProceed() {
+      hideCropError();
+      const c = state.crop.corners;
+      const eps = 0.002;
+      const isFullRect =
+        c.tl.x <= eps && c.tl.y <= eps &&
+        c.tr.x >= 1 - eps && c.tr.y <= eps &&
+        c.br.x >= 1 - eps && c.br.y >= 1 - eps &&
+        c.bl.x <= eps && c.bl.y >= 1 - eps;
+      const isUnchangedRotation = ((state.crop.rotation % 360) + 360) % 360 === 0;
+      const isOriginalEnhance = state.crop.enhanceMode === 'original';
+
+      if (!state.crop.fromCamera && isFullRect && isUnchangedRotation && isOriginalEnhance) {
+        closeCropMode();
+        showToast('Original image kept without crop changes');
+        return;
+      }
+
+      const applyBtn = document.getElementById('applyCropBtn');
+      if (applyBtn) applyBtn.disabled = true;
+
+      let out = null;
+      try {
+        clearCropPreviewCache();
+        const srcCanvas = state.crop.rawCanvas || document.getElementById('cropCanvas');
+        let targetRatio = state.crop.aspectRatio;
+        if (!targetRatio && state.crop.fromCamera && state.cameraRatio === 'a4') {
+          const quadW = Math.max(
+            Math.hypot((c.tr.x - c.tl.x) * srcCanvas.width, (c.tr.y - c.tl.y) * srcCanvas.height),
+            Math.hypot((c.br.x - c.bl.x) * srcCanvas.width, (c.br.y - c.bl.y) * srcCanvas.height)
+          );
+          const quadH = Math.max(
+            Math.hypot((c.bl.x - c.tl.x) * srcCanvas.width, (c.bl.y - c.tl.y) * srcCanvas.height),
+            Math.hypot((c.br.x - c.tr.x) * srcCanvas.width, (c.br.y - c.tr.y) * srcCanvas.height)
+          );
+          const rawRatio = quadW / Math.max(1, quadH);
+          if (rawRatio >= 0.45 && rawRatio <= 2.2) {
+            targetRatio = rawRatio > 1.05 ? (297 / 210) : (210 / 297);
+          }
+        }
+        out = perspectiveWarpCanvas(srcCanvas, c, targetRatio);
+        enhanceDocumentCanvas(out, state.crop.enhanceMode);
+
+        const newBase = out.toDataURL('image/jpeg', 0.94);
+        if (!isValidImageDataUrl(newBase)) {
+          throw new Error('Unable to encode cropped document image.');
+        }
+        freeCanvas(out);
+        out = null;
+
+        const thumbSrc = await generateThumbnail(newBase);
+        const enhanceApplied = state.crop.enhanceMode !== 'original';
+
+        if (state.crop.fromCamera) {
+          const newPage = {
+            id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            title: `Camera_Scan_${state.pages.length + 1}.jpg`,
+            type: 'camera',
+            baseSrc: newBase,
+            thumbSrc,
+            cropEnhanced: enhanceApplied,
+            adjustments: createDefaultAdjustments()
+          };
+          state.pages.push(newPage);
+          closeCropMode();
+          await syncExistingTemplatePagesSize();
+          updateWorkspaceUI();
+          openViewerById(newPage.id);
+          showToast(
+            state.cameraRatio === 'a4'
+              ? 'A4 document added to PDF!'
+              : (enhanceApplied ? 'Crystal-clear document captured!' : 'Photo cropped & saved!')
+          );
+        } else {
+          const page = state.pages[state.activePageIndex];
+          if (page) {
+            page.baseSrc = newBase;
+            page.thumbSrc = thumbSrc;
+            if (enhanceApplied) {
+              page.cropEnhanced = true;
+              page.adjustments = createDefaultAdjustments();
+            }
+          }
+          activeViewerImgCache = { src: null, img: null };
+          closeCropMode();
+          renderActiveViewerPage(true);
+          await syncExistingTemplatePagesSize();
+          updateWorkspaceUI();
+          showToast(enhanceApplied ? 'Crystal-clear crop applied!' : 'Crop & rotation applied');
+        }
+      } catch (err) {
+        console.error('applyCropAndProceed error:', err);
+        showCropError((err && err.message) ? err.message : 'Unable to apply crop. Please try again.');
+      } finally {
+        if (out) freeCanvas(out);
+        if (applyBtn) applyBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 11. MERGED "ADD FRONT PG" TEMPLATE MODAL (MATCHES IMPORTED DOCUMENT SIZE)
+    // =========================================================================
+    async function getReferenceDocumentDimensions(target = 'front') {
+      const docPages = state.pages.filter(p => p.type !== 'front' && p.type !== 'last');
+      let refPage = null;
+      if (docPages.length) {
+        refPage = target === 'last' ? docPages[docPages.length - 1] : docPages[0];
+      } else if (state.pages.length) {
+        refPage = state.pages[0];
+      }
+      if (!refPage) return { width: 794, height: 1123 };
+      try {
+        const decoded = await decodeImageFast(refPage.baseSrc);
+        const w = Math.max(200, Math.round(decoded.width));
+        const h = Math.max(200, Math.round(decoded.height));
+        if (decoded.close) decoded.close();
+        return { width: w, height: h };
+      } catch (_) {
+        return { width: 794, height: 1123 };
+      }
+    }
+
+    async function syncTemplateCanvasSize(target = state.templateTarget) {
+      const c = document.getElementById('templatePreviewCanvas');
+      if (!c) return;
+      const dims = await getReferenceDocumentDimensions(target);
+      if (c.width !== dims.width || c.height !== dims.height) {
+        c.width = dims.width;
+        c.height = dims.height;
+      }
+    }
+
+    async function syncExistingTemplatePagesSize() {
+      const hasTemplates = state.pages.some(p => (p.type === 'front' || p.type === 'last') && p.templateConfig);
+      if (!hasTemplates) return;
+      const docPages = state.pages.filter(p => p.type !== 'front' && p.type !== 'last');
+      if (!docPages.length) return;
+
+      const work = document.createElement('canvas');
+      for (const page of state.pages) {
+        if ((page.type !== 'front' && page.type !== 'last') || !page.templateConfig) continue;
+        const dims = await getReferenceDocumentDimensions(page.type);
+        work.width = dims.width;
+        work.height = dims.height;
+        renderTemplateOnCanvas(work, page.templateConfig);
+        page.baseSrc = work.toDataURL('image/jpeg', 0.94);
+        page.thumbSrc = await generateThumbnail(page.baseSrc);
+      }
+    }
+
+    async function setTemplateTarget(target) {
+      state.templateTarget = target === 'last' ? 'last' : 'front';
+      const isFront = state.templateTarget === 'front';
+
+      document.getElementById('tplTargetFrontBtn').className = isFront
+        ? 'py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold transition'
+        : 'py-2 px-3 rounded-xl t-text-muted hover:t-text text-xs sm:text-sm font-bold transition';
+      document.getElementById('tplTargetLastBtn').className = !isFront
+        ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold transition'
+        : 'py-2 px-3 rounded-xl t-text-muted hover:t-text text-xs sm:text-sm font-bold transition';
+
+      if (!state.editingTemplatePageId) {
+        document.getElementById('templateSubmitBtn').textContent = isFront ? 'Insert Front Page' : 'Insert Last Page';
+        const titleEl = document.getElementById('tplTitle');
+        const subEl = document.getElementById('tplSubtitle');
+        if (isFront && titleEl.value === 'Thank You') {
+          titleEl.value = state.pdfName.replace(/_/g, ' ');
+          subEl.value = 'Official Document Portfolio';
+        } else if (!isFront && titleEl.value === state.pdfName.replace(/_/g, ' ')) {
+          titleEl.value = 'Thank You';
+          subEl.value = 'End of Document & Summary';
+        }
+        await syncTemplateCanvasSize(state.templateTarget);
+        if (state.templateTarget !== target) return;
+        renderTemplatePreview();
+      }
+    }
+
+    async function openTemplateModal(target = 'front', existingPage = null) {
+      state.templateTarget = target === 'last' ? 'last' : 'front';
+      state.editingTemplatePageId = existingPage ? existingPage.id : null;
+
+      const isFront = state.templateTarget === 'front';
+      document.getElementById('templatePlacementWrap').classList.toggle('hidden', Boolean(existingPage));
+      document.getElementById('templateModalTitle').textContent = existingPage
+        ? 'Edit Template Page'
+        : 'Add Front Pg — Page Template';
+      document.getElementById('templateSubmitBtn').textContent = existingPage ? 'Update Page' : (isFront ? 'Insert Front Page' : 'Insert Last Page');
+
+      const cfg = existingPage?.templateConfig || {
+        style: isFront ? 'executive' : 'dark',
+        title: isFront ? state.pdfName.replace(/_/g, ' ') : 'Thank You',
+        subtitle: isFront ? 'Official Document Portfolio' : 'End of Document & Summary',
+        author: 'DocuScan Studio',
+        date: new Date().toLocaleDateString(),
+        notes: isFront ? 'Prepared with DocuScan Studio' : 'For inquiries, please contact the author.',
+        accent: isFront ? '#4f46e5' : '#059669'
+      };
+
+      document.getElementById('tplStyle').value = cfg.style === 'closing' ? 'dark' : cfg.style;
+      document.getElementById('tplTitle').value = cfg.title;
+      document.getElementById('tplSubtitle').value = cfg.subtitle;
+      document.getElementById('tplAuthor').value = cfg.author;
+      document.getElementById('tplDate').value = cfg.date;
+      document.getElementById('tplNotes').value = cfg.notes;
+      document.getElementById('tplAccent').value = cfg.accent;
+
+      await setTemplateTarget(state.templateTarget);
+      if (state.editingTemplatePageId) {
+        await syncTemplateCanvasSize(state.templateTarget);
+      }
+      document.getElementById('templateModal').classList.remove('hidden');
+      renderTemplatePreview();
+    }
+
+    function closeTemplateModal() {
+      document.getElementById('templateModal').classList.add('hidden');
+      state.editingTemplatePageId = null;
+    }
+
+    function getCurrentTemplateConfig() {
+      return {
+        style: document.getElementById('tplStyle').value,
+        title: document.getElementById('tplTitle').value || 'Document Title',
+        subtitle: document.getElementById('tplSubtitle').value || '',
+        author: document.getElementById('tplAuthor').value || '',
+        date: document.getElementById('tplDate').value || '',
+        notes: document.getElementById('tplNotes').value || '',
+        accent: document.getElementById('tplAccent').value || '#4f46e5'
+      };
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const lines = [];
+      const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n');
+      for (const para of paragraphs) {
+        if (para.trim() === '') {
+          lines.push('');
+          continue;
+        }
+        const words = para.split(/\s+/);
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            if (ctx.measureText(word).width > maxWidth) {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                  lines.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              current = chunk;
+            } else {
+              current = word;
+            }
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines;
+    }
+
+    function renderTemplatePreview() {
+      const cfg = getCurrentTemplateConfig();
+      const c = document.getElementById('templatePreviewCanvas');
+      if (c) renderTemplateOnCanvas(c, cfg);
+    }
+
+    function renderTemplateOnCanvas(c, cfg) {
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      const sx = W / 794;
+      const sy = H / 1123;
+      const su = Math.min(sx, sy);
+
+      const isDark = cfg.style === 'dark';
+      ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      if (cfg.style === 'executive') {
+        const barW = Math.round(56 * su);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(0, 0, barW, H);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(barW, 0, W - barW, Math.round(200 * sy));
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(Math.round(110 * su), Math.round(260 * sy), Math.round(120 * su), Math.max(4, Math.round(8 * su)));
+      } else if (cfg.style === 'minimal') {
+        const pad = Math.round(48 * su);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = Math.max(3, Math.round(6 * su));
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+      } else if (cfg.style === 'academic') {
+        const barH = Math.max(14, Math.round(36 * sy));
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(0, 0, W, barH);
+        ctx.fillRect(0, H - barH, W, barH);
+      } else {
+        const barH = Math.max(12, Math.round(24 * sy));
+        const pad = Math.round(54 * su);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(0, 0, W, barH);
+        ctx.fillRect(0, H - barH, W, barH);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = Math.max(2, Math.round(3 * su));
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+      }
+
+      const isExecutive = cfg.style === 'executive';
+      ctx.textAlign = isExecutive ? 'left' : 'center';
+      ctx.textBaseline = 'top';
+      const tx = isExecutive ? Math.round(110 * su) : W / 2;
+      const maxTextWidth = Math.max(120, isExecutive ? W - Math.round(170 * su) : W - Math.round(180 * su));
+
+      const titleLen = cfg.title.length;
+      const baseTitleSize = titleLen > 140 ? 32 : titleLen > 80 ? 38 : titleLen > 40 ? 44 : 52;
+      const titleFontSize = Math.max(14, Math.round(baseTitleSize * su));
+      const titleLineHeight = Math.round(titleFontSize * 1.24);
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = `bold ${titleFontSize}px Inter, sans-serif`;
+      const titleLines = wrapCanvasText(ctx, cfg.title, maxTextWidth);
+
+      let cursorY = Math.round((titleLines.length > 4 ? 290 : 330) * sy);
+      const maxTitleBottom = Math.round(690 * sy);
+      for (const line of titleLines) {
+        if (cursorY + titleLineHeight > maxTitleBottom) break;
+        ctx.fillText(line, tx, cursorY);
+        cursorY += titleLineHeight;
+      }
+
+      cursorY += Math.round(22 * sy);
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
+      const subFontSize = Math.max(11, Math.round(26 * su));
+      ctx.font = `${subFontSize}px Inter, sans-serif`;
+      const subLines = wrapCanvasText(ctx, cfg.subtitle, maxTextWidth);
+      const subLineHeight = Math.round(36 * su);
+      const maxSubBottom = Math.round(790 * sy);
+      for (const line of subLines) {
+        if (cursorY + subLineHeight > maxSubBottom) break;
+        ctx.fillText(line, tx, cursorY);
+        cursorY += subLineHeight;
+      }
+
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
+      ctx.font = `600 ${Math.max(10, Math.round(24 * su))}px Inter, sans-serif`;
+      ctx.fillText(cfg.author, tx, Math.round(825 * sy));
+      ctx.font = `${Math.max(10, Math.round(22 * su))}px Inter, sans-serif`;
+      ctx.fillText(cfg.date, tx, Math.round(868 * sy));
+
+      const noteLines = wrapCanvasText(ctx, cfg.notes, maxTextWidth);
+      let noteY = Math.round(922 * sy);
+      const noteStep = Math.max(14, Math.round(30 * su));
+      for (const line of noteLines.slice(0, 3)) {
+        ctx.fillText(line, tx, noteY);
+        noteY += noteStep;
+      }
+    }
+
+    async function insertTemplatePage() {
+      await syncTemplateCanvasSize(state.templateTarget);
+      renderTemplatePreview();
+      const cfg = getCurrentTemplateConfig();
+      const dataUrl = document.getElementById('templatePreviewCanvas').toDataURL('image/jpeg', 0.94);
+      const thumbSrc = await generateThumbnail(dataUrl);
+
+      if (state.editingTemplatePageId) {
+        const page = state.pages.find(p => p.id === state.editingTemplatePageId);
+        if (page) {
+          page.baseSrc = dataUrl;
+          page.thumbSrc = thumbSrc;
+          page.templateConfig = cfg;
+        }
+      } else {
+        const newPage = {
+          id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: state.templateTarget === 'front' ? 'Front_Cover_Page' : 'Last_Closing_Page',
+          type: state.templateTarget,
+          baseSrc: dataUrl,
+          thumbSrc,
+          adjustments: createDefaultAdjustments(),
+          templateConfig: cfg
+        };
+        if (state.templateTarget === 'front') {
+          state.pages.unshift(newPage);
+          state.activePageIndex = 0;
+        } else {
+          state.pages.push(newPage);
+          state.activePageIndex = state.pages.length - 1;
+        }
+      }
+
+      activeViewerImgCache = { src: null, img: null };
+      closeTemplateModal();
+      updateWorkspaceUI();
+      if (!document.getElementById('viewerView').classList.contains('hidden')) {
+        renderActiveViewerPage(true);
+      }
+      showToast('Template page saved!');
+    }
+
+    // =========================================================================
+    // 12. FAST LARGE-PDF & INSTANT ZIP EXPORT ENGINE
+    // =========================================================================
+    let exportFileNameEdited = false;
+    let exportCountsFallback = {};
+
+    function loadExportSaveCounts() {
+      try {
+        const raw = localStorage.getItem('docuscan_save_counts');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (_) {}
+      return exportCountsFallback;
+    }
+
+    function persistExportSaveCounts(counts) {
+      exportCountsFallback = { ...counts };
+      try { localStorage.setItem('docuscan_save_counts', JSON.stringify(counts)); } catch (_) {}
+    }
+
+    function getExportCountKey(baseName, fmt = 'pdf') {
+      const clean = sanitizeFilename(baseName).toLowerCase();
+      return `${fmt === 'zip' ? 'zip' : 'pdf'}::${clean}`;
+    }
+
+    function getNextExportFileName(baseName, fmt = state.exportFormat) {
+      const cleanBase = sanitizeFilename(baseName);
+      const counts = loadExportSaveCounts();
+      const count = parseInt(counts[getExportCountKey(cleanBase, fmt)], 10) || 0;
+      return count > 0 ? `${cleanBase} ${count + 1}` : cleanBase;
+    }
+
+    function resolveExportBaseAndNum(inputName, currentBase, fmt) {
+      const cleanInput = sanitizeFilename(inputName);
+      const cleanCurrent = sanitizeFilename(currentBase);
+      const escaped = cleanCurrent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const m = cleanInput.match(new RegExp(`^${escaped}\\s+(\\d+)$`, 'i'));
+      if (m) {
+        return { baseName: cleanCurrent, saveNum: Math.max(1, parseInt(m[1], 10) || 1) };
+      }
+      if (cleanInput.toLowerCase() === cleanCurrent.toLowerCase()) {
+        return { baseName: cleanCurrent, saveNum: 1 };
+      }
+      return { baseName: cleanInput, saveNum: 1 };
+    }
+
+    function recordExportSaveCount(baseName, saveNum, fmt) {
+      const counts = loadExportSaveCounts();
+      const key = getExportCountKey(baseName, fmt);
+      const prev = parseInt(counts[key], 10) || 0;
+      counts[key] = Math.max(prev, saveNum);
+      persistExportSaveCounts(counts);
+    }
+
+    function triggerBrowserDownload(blob, downloadName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = downloadName;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function openSaveModal() {
+      if (!state.pages.length) { showToast('Add at least one page first'); return; }
+      exportFileNameEdited = false;
+      document.getElementById('exportFileName').value = getNextExportFileName(state.pdfName, state.exportFormat);
+      setExportPageFit(state.exportPageFit);
+      updateExportHints();
+      document.getElementById('saveModal').classList.remove('hidden');
+    }
+
+    function closeSaveModal() {
+      document.getElementById('saveModal').classList.add('hidden');
+    }
+
+    function setExportFormat(fmt) {
+      state.exportFormat = fmt;
+      document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+        const active = btn.dataset.format === fmt;
+        btn.className = active
+          ? 'export-fmt-btn p-3 rounded-xl bg-indigo-600/15 border-2 border-indigo-500 text-left transition'
+          : 'export-fmt-btn p-3 rounded-xl t-elevated border-2 text-left transition';
+      });
+      document.getElementById('exportPageFitWrap').classList.toggle('hidden', fmt !== 'pdf');
+      if (!exportFileNameEdited) {
+        const nameInput = document.getElementById('exportFileName');
+        if (nameInput) nameInput.value = getNextExportFileName(state.pdfName, fmt);
+      }
+      updateExportHints();
+    }
+
+    function setExportQuality(q) {
+      state.exportQuality = q;
+      document.querySelectorAll('.export-qual-btn').forEach(btn => {
+        const active = btn.dataset.quality === q;
+        btn.className = active
+          ? 'export-qual-btn py-2.5 px-2 rounded-xl bg-indigo-600 border border-indigo-500 text-white text-center transition'
+          : 'export-qual-btn py-2.5 px-2 rounded-xl t-elevated border text-center transition';
+      });
+      updateExportHints();
+    }
+
+    function setExportPageFit(fit) {
+      state.exportPageFit = fit;
+      document.querySelectorAll('.export-fit-btn').forEach(btn => {
+        const active = btn.dataset.fit === fit;
+        btn.className = active
+          ? 'export-fit-btn py-2 px-3 rounded-xl bg-indigo-600 border border-indigo-500 text-xs font-semibold text-white transition'
+          : 'export-fit-btn py-2 px-3 rounded-xl t-elevated border text-xs font-semibold transition';
+      });
+      updateExportHints();
+    }
+
+    function updateExportHints() {
+      const count = state.pages.length;
+      const turbo = document.getElementById('exportTurboToggle')?.checked;
+      document.getElementById('exportPageSummary').textContent = `${count} ${count === 1 ? 'page' : 'pages'} ready`;
+      const sizeLabel = state.exportPageFit === 'a4' ? 'A4 Size • ' : '';
+      document.getElementById('exportSpeedHint').textContent = state.exportFormat === 'zip'
+        ? 'Instant STORE ZIP'
+        : `${sizeLabel}${turbo ? 'Turbo Fast-Path ON' : 'Standard compression'}`;
+    }
+
+    async function preparePageForExport(page, pageIdx, qCfg, turboMode) {
+      const decoded = await decodeImageFast(page.baseSrc);
+      const origW = decoded.width;
+      const origH = decoded.height;
+      const pnText = getFormattedPageNumber(pageIdx);
+      const hasFilters = !isDefaultAdjustments(page.adjustments);
+      const isJpeg = page.baseSrc.startsWith('data:image/jpeg');
+      const maxDim = Math.max(origW, origH);
+
+      if (turboMode && isJpeg && !hasFilters && !pnText && maxDim <= qCfg.maxDim) {
+        if (decoded.close) decoded.close();
+        return { imgData: page.baseSrc, width: origW, height: origH };
+      }
+
+      const scale = Math.min(qCfg.scale, qCfg.maxDim / Math.max(1, maxDim));
+      const w = Math.max(1, Math.round(origW * scale));
+      const h = Math.max(1, Math.round(origH * scale));
+
+      if (!sharedExportCanvas) sharedExportCanvas = document.createElement('canvas');
+      sharedExportCanvas.width = w;
+      sharedExportCanvas.height = h;
+      const ctx = sharedExportCanvas.getContext('2d', { willReadFrequently: page.adjustments.sharpness > 0 });
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      if (hasFilters) {
+        ctx.filter = getCssFilterString(page.adjustments);
+        ctx.drawImage(decoded.drawable, 0, 0, w, h);
+        ctx.filter = 'none';
+        if (page.adjustments.darkness > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${page.adjustments.darkness / 100})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+        if (page.adjustments.sharpness > 0) {
+          applySharpenConvolution(ctx, w, h, page.adjustments.sharpness);
+        }
+      } else {
+        ctx.drawImage(decoded.drawable, 0, 0, w, h);
+      }
+      if (decoded.close) decoded.close();
+
+      if (pnText) {
+        const pnFontSize = clampPageNumberFontSize(state.pageNumbers.fontSize);
+        const fs = Math.max(8, Math.round(w * (pnFontSize / 720)));
+        ctx.save();
+        ctx.font = `600 ${fs}px Inter, sans-serif`;
+        ctx.fillStyle = '#1e293b';
+        ctx.textAlign = state.pageNumbers.align;
+        ctx.textBaseline = 'middle';
+        const tx = state.pageNumbers.align === 'left' ? w * 0.05 : state.pageNumbers.align === 'right' ? w * 0.95 : w * 0.5;
+        if (state.pageNumbers.position === 'header' || state.pageNumbers.position === 'both') {
+          ctx.fillText(pnText, tx, Math.max(fs * 0.75, h * 0.04));
+        }
+        if (state.pageNumbers.position === 'footer' || state.pageNumbers.position === 'both') {
+          ctx.fillText(pnText, tx, Math.min(h - fs * 0.75, h * 0.96));
+        }
+        ctx.restore();
+      }
+
+      return { imgData: sharedExportCanvas.toDataURL('image/jpeg', qCfg.jpeg), width: w, height: h };
+    }
+
+    async function executeExport() {
+      const rawInputName = sanitizeFilename(document.getElementById('exportFileName').value || state.pdfName);
+      const { baseName, saveNum } = resolveExportBaseAndNum(rawInputName, state.pdfName, state.exportFormat);
+      const fileName = rawInputName;
+      state.pdfName = baseName;
+      updateWorkspaceUI();
+
+      const turboMode = document.getElementById('exportTurboToggle').checked;
+      const qualityMap = {
+        sd:       { scale: 0.7,  jpeg: 0.68, maxDim: 1150 },
+        standard: { scale: 1.0,  jpeg: 0.85, maxDim: 1750 },
+        hd:       { scale: 1.35, jpeg: 0.94, maxDim: 2400 }
+      };
+      const q = qualityMap[state.exportQuality];
+      const total = state.pages.length;
+
+      closeSaveModal();
+      openProgressOverlay(
+        state.exportFormat === 'pdf' ? 'Building PDF...' : 'Creating Image ZIP...',
+        turboMode ? 'Turbo Fast-Path active' : 'Processing pages...',
+        true
+      );
+
+      try {
+        if (state.exportFormat === 'pdf') {
+          const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+          if (!JsPDFCtor) throw new Error('jsPDF library is not available.');
+
+          const compression = turboMode ? 'FAST' : 'MEDIUM';
+          const isA4 = state.exportPageFit === 'a4';
+          let pdf = null;
+
+          for (let i = 0; i < total; i++) {
+            if (state.operationCancelled) break;
+            updateProgressOverlay({ current: i + 1, total, subtitle: `Embedding page ${i + 1}...` });
+
+            const { imgData, width, height } = await preparePageForExport(state.pages[i], i, q, turboMode);
+            const orientation = width > height ? 'l' : 'p';
+
+            if (isA4) {
+              const a4W = orientation === 'l' ? 841.89 : 595.28;
+              const a4H = orientation === 'l' ? 595.28 : 841.89;
+              if (!pdf) pdf = new JsPDFCtor({ orientation, unit: 'pt', format: 'a4', compress: true });
+              else pdf.addPage('a4', orientation);
+              const ratio = Math.min(a4W / width, a4H / height);
+              const drawW = width * ratio, drawH = height * ratio;
+              pdf.addImage(imgData, 'JPEG', (a4W - drawW) / 2, (a4H - drawH) / 2, drawW, drawH, undefined, compression);
+            } else {
+              if (!pdf) pdf = new JsPDFCtor({ orientation, unit: 'px', format: [width, height], compress: true });
+              else pdf.addPage([width, height], orientation);
+              pdf.addImage(imgData, 'JPEG', 0, 0, width, height, undefined, compression);
+            }
+            if (i % 3 === 0) await yieldToMain();
+          }
+
+          if (!state.operationCancelled && pdf) {
+            updateProgressOverlay({ subtitle: 'Finalizing PDF...', pct: 100 });
+            await yieldToMain();
+            try {
+              const pdfBlob = pdf.output('blob');
+              triggerBrowserDownload(pdfBlob, `${fileName}.pdf`);
+            } catch (_) {
+              pdf.save(`${fileName}.pdf`);
+            }
+            recordExportSaveCount(baseName, saveNum, 'pdf');
+            const sec = ((performance.now() - progressStartTime) / 1000).toFixed(1);
+            showToast(`Saved ${fileName}.pdf (${total} pages in ${sec}s)`);
+          } else if (state.operationCancelled) {
+            showToast('PDF export cancelled');
+          }
+        } else {
+          if (!window.JSZip) throw new Error('JSZip library is not available.');
+          const zip = new window.JSZip();
+
+          for (let i = 0; i < total; i++) {
+            if (state.operationCancelled) break;
+            updateProgressOverlay({ current: i + 1, total, subtitle: `Adding image ${i + 1}...`, pct: Math.round(((i + 1) / total) * 85) });
+            const { imgData } = await preparePageForExport(state.pages[i], i, q, turboMode);
+            zip.file(`${fileName}_page_${String(i + 1).padStart(3, '0')}.jpg`, imgData.split(',')[1], {
+              base64: true,
+              compression: 'STORE'
+            });
+            if (i % 4 === 0) await yieldToMain();
+          }
+
+          if (!state.operationCancelled) {
+            updateProgressOverlay({ subtitle: 'Packaging ZIP...', pct: 90 });
+            const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, meta => {
+              updateProgressOverlay({ subtitle: 'Packaging ZIP...', pct: 85 + Math.round(meta.percent * 0.15) });
+            });
+            if (!state.operationCancelled) {
+              triggerBrowserDownload(blob, `${fileName}_images.zip`);
+              recordExportSaveCount(baseName, saveNum, 'zip');
+              const sec = ((performance.now() - progressStartTime) / 1000).toFixed(1);
+              showToast(`Saved ${fileName}_images.zip (${total} images in ${sec}s)`);
+            }
+          } else {
+            showToast('ZIP export cancelled');
+          }
+        }
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast(err.message || 'Export failed.');
+      } finally {
+        closeProgressOverlay();
+      }
+    }
+
+    // =========================================================================
+    // 13. OUTWARD/INWARD ZOOM, SWIPE GESTURES, KEYBOARD & INITIALIZATION
+    // =========================================================================
+    let isPageTransitioning = false;
+
+    async function animatePageSwitch(direction) {
+      const nextIdx = state.activePageIndex + direction;
+      if (nextIdx < 0 || nextIdx >= state.pages.length) return;
+
+      const pageCard = document.getElementById('viewerPageCard');
+      if (!pageCard) {
+        navigatePage(direction);
+        return;
+      }
+
+      isPageTransitioning = true;
+      try {
+        resetViewerZoom(false);
+        const exitX = direction > 0 ? '-105%' : '105%';
+        const enterX = direction > 0 ? '42%' : '-42%';
+
+        pageCard.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
+        pageCard.style.transform = `translateX(${exitX})`;
+        pageCard.style.opacity = '0';
+
+        await new Promise(resolve => setTimeout(resolve, 185));
+
+        state.activePageIndex = nextIdx;
+        await renderActiveViewerPage(true);
+
+        pageCard.style.transition = 'none';
+        pageCard.style.transform = `translateX(${enterX})`;
+        pageCard.style.opacity = '0.2';
+
+        void pageCard.offsetWidth;
+
+        pageCard.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+        pageCard.style.transform = 'translateX(0px)';
+        pageCard.style.opacity = '1';
+
+        await new Promise(resolve => setTimeout(resolve, 230));
+      } finally {
+        pageCard.style.transition = '';
+        pageCard.style.transform = '';
+        pageCard.style.opacity = '1';
+        isPageTransitioning = false;
+      }
+    }
+
+    function initViewerZoomEdges() {
+      const hintEl = document.getElementById('viewerDragHint');
+      const bindEdge = (el, side) => {
+        if (!el) return;
+        let dragging = false;
+        let startX = 0;
+        let startScale = 1;
+
+        el.addEventListener('pointerdown', e => {
+          if (eraserState.active || isPageTransitioning) return;
+          e.preventDefault();
+          e.stopPropagation();
+          dragging = true;
+          startX = e.clientX;
+          startScale = viewerZoomState.scale;
+          el.classList.add('edge-active');
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        el.addEventListener('pointermove', e => {
+          if (!dragging || eraserState.active) return;
+          e.preventDefault();
+          e.stopPropagation();
+
+          const dx = e.clientX - startX;
+          // Outward drag = Zoom In (Left edge dragged left OR Right edge dragged right)
+          // Inward drag  = Zoom Out (Left edge dragged right OR Right edge dragged left)
+          const outwardDelta = side === 'left' ? -dx : dx;
+          const nextScale = startScale + outwardDelta / 120;
+          setViewerZoom(nextScale, false);
+
+          if (hintEl) {
+            const pct = Math.round(viewerZoomState.scale * 100);
+            hintEl.textContent = outwardDelta >= 0 ? `Zoom In • ${pct}%` : `Zoom Out • ${pct}%`;
+            hintEl.classList.remove('hidden');
+          }
+        });
+
+        const endEdge = e => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove('edge-active');
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (hintEl) hintEl.classList.add('hidden');
+        };
+
+        el.addEventListener('pointerup', endEdge);
+        el.addEventListener('pointercancel', endEdge);
+      };
+
+      bindEdge(document.getElementById('zoomEdgeLeft'), 'left');
+      bindEdge(document.getElementById('zoomEdgeRight'), 'right');
+    }
+
+    function initViewerGestures() {
+      const stage = document.getElementById('viewerStage');
+      const pageCard = document.getElementById('viewerPageCard');
+      const hintEl = document.getElementById('viewerDragHint');
+
+      // Track multiple pointers for 2-finger outward/inward pinch-to-zoom
+      const activePointers = new Map();
+      let isPinching = false;
+      let startPinchDist = 0;
+      let startPinchScale = 1;
+
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let startPanX = 0;
+      let startPanY = 0;
+      let startTime = 0;
+      let currentDx = 0;
+      let isDragging = false;
+      let isPanning = false;
+      let lastTapTime = 0;
+
+      const hideHint = () => {
+        if (hintEl) hintEl.classList.add('hidden');
+      };
+
+      const getPinchDistance = () => {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      };
+
+      const springBack = () => {
+        hideHint();
+        applyViewerZoomTransform(true);
+      };
+
+      stage.addEventListener('pointerdown', e => {
+        if (eraserState.active || isPageTransitioning) return;
+        if (e.target.closest('button') || e.target.closest('.pdf-zoom-edge')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+
+        // 2-finger pinch gesture: drag outward left/right = Zoom In, inward left/right = Zoom Out
+        if (activePointers.size === 2) {
+          isPinching = true;
+          isDragging = false;
+          isPanning = false;
+          stage.classList.remove('is-dragging');
+          startPinchDist = Math.max(10, getPinchDistance());
+          startPinchScale = viewerZoomState.scale;
+          return;
+        }
+
+        if (activePointers.size > 2) return;
+
+        // Single-pointer double-tap / double-click quick zoom toggle
+        const now = performance.now();
+        if (now - lastTapTime < 280) {
+          lastTapTime = 0;
+          if (viewerZoomState.scale > 1.05) resetViewerZoom(true);
+          else setViewerZoom(2.0, true);
+          return;
+        }
+        lastTapTime = now;
+
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        startPanX = viewerZoomState.panX;
+        startPanY = viewerZoomState.panY;
+        startTime = now;
+        currentDx = 0;
+
+        if (viewerZoomState.scale > 1.01) {
+          isPanning = true;
+          isDragging = false;
+          stage.classList.add('is-dragging');
+        } else {
+          isDragging = true;
+          isPanning = false;
+          stage.classList.add('is-dragging');
+          pageCard.style.transition = 'none';
+        }
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (eraserState.active) return;
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Active 2-finger outward/inward pinch zoom
+        if (isPinching && activePointers.size >= 2) {
+          const dist = getPinchDistance();
+          const ratio = dist / startPinchDist;
+          const nextScale = startPinchScale * ratio;
+          setViewerZoom(nextScale, false);
+          if (hintEl) {
+            const pct = Math.round(viewerZoomState.scale * 100);
+            hintEl.textContent = ratio >= 1 ? `Zoom In • ${pct}%` : `Zoom Out • ${pct}%`;
+            hintEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        // Panning when zoomed in
+        if (isPanning && e.pointerId === activePointerId) {
+          viewerZoomState.panX = startPanX + (e.clientX - startX);
+          viewerZoomState.panY = startPanY + (e.clientY - startY);
+          applyViewerZoomTransform(false);
+          return;
+        }
+
+        // Single-pointer page swipe when at 100% zoom
+        if (!isDragging || e.pointerId !== activePointerId) return;
+
+        const rawDx = e.clientX - startX;
+        currentDx = rawDx;
+
+        const hasPrev = state.activePageIndex > 0;
+        const hasNext = state.activePageIndex < state.pages.length - 1;
+        const atBoundary = (rawDx > 0 && !hasPrev) || (rawDx < 0 && !hasNext);
+
+        const visualDx = atBoundary ? rawDx * 0.25 : rawDx;
+        const opacity = atBoundary
+          ? 1 - Math.min(0.12, Math.abs(visualDx) / 500)
+          : 1 - Math.min(0.35, Math.abs(visualDx) / 550);
+
+        pageCard.style.transform = `translate3d(${visualDx}px, 0, 0) scale(1)`;
+        pageCard.style.opacity = String(opacity);
+
+        if (hintEl) {
+          if (rawDx <= -40 && hasNext) {
+            hintEl.textContent = 'Next Page →';
+            hintEl.classList.remove('hidden');
+          } else if (rawDx >= 40 && hasPrev) {
+            hintEl.textContent = '← Previous Page';
+            hintEl.classList.remove('hidden');
+          } else {
+            hintEl.classList.add('hidden');
+          }
+        }
+      });
+
+      const finishPointer = e => {
+        activePointers.delete(e.pointerId);
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (isPinching) {
+          if (activePointers.size < 2) {
+            isPinching = false;
+            hideHint();
+          }
+          return;
+        }
+
+        if (isPanning && e.pointerId === activePointerId) {
+          isPanning = false;
+          activePointerId = null;
+          stage.classList.remove('is-dragging');
+          applyViewerZoomTransform(true);
+          return;
+        }
+
+        if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+
+        isDragging = false;
+        stage.classList.remove('is-dragging');
+        activePointerId = null;
+        hideHint();
+
+        if (eraserState.active) {
+          springBack();
+          return;
+        }
+
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(currentDx) / elapsed;
+        const passedThreshold = Math.abs(currentDx) >= 55 || (Math.abs(currentDx) >= 24 && velocity >= 0.45);
+
+        const hasPrev = state.activePageIndex > 0;
+        const hasNext = state.activePageIndex < state.pages.length - 1;
+
+        if (passedThreshold && currentDx < 0 && hasNext) {
+          animatePageSwitch(1);
+        } else if (passedThreshold && currentDx > 0 && hasPrev) {
+          animatePageSwitch(-1);
+        } else {
+          springBack();
+        }
+      };
+
+      stage.addEventListener('pointerup', finishPointer);
+      stage.addEventListener('pointercancel', finishPointer);
+
+      // Smooth mouse wheel / trackpad pinch zoom
+      stage.addEventListener('wheel', e => {
+        if (eraserState.active) return;
+        e.preventDefault();
+        const delta = -e.deltaY * (e.ctrlKey ? 0.01 : 0.0025);
+        setViewerZoom(viewerZoomState.scale + delta, false);
+      }, { passive: false });
+    }
+
+    function closeTopmostModal() {
+      const modalOrder = [
+        ['editPdfModal', closeEditPdfModal],
+        ['cameraModal', closeCameraModal],
+        ['renameModal', closeRenameModal],
+        ['pageNumberModal', closePageNumberModal],
+        ['templateModal', closeTemplateModal],
+        ['saveModal', closeSaveModal],
+        ['cropView', closeCropMode]
+      ];
+      for (const [id, fn] of modalOrder) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          fn();
+          return true;
+        }
+      }
+      if (eraserState.active) {
+        exitEraserMode(true);
+        return true;
+      }
+      return false;
+    }
+
+    function initGlobalListeners() {
+      document.addEventListener('click', e => {
+        const menu = document.getElementById('threeDotsMenu');
+        if (!menu.classList.contains('hidden') && !e.target.closest('#threeDotsMenu') && !e.target.closest('#threeDotsBtn')) {
+          closeThreeDotsMenu();
+        }
+      });
+
+      const ws = document.getElementById('workspaceView');
+      ws.addEventListener('dragover', e => {
+        if (isDraggingCard) return;
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }
+      });
+      ws.addEventListener('drop', e => {
+        if (isDraggingCard) return;
+        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (files.length) {
+          e.preventDefault();
+          importFilesList(files);
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (closeTopmostModal()) return;
+        }
+        const viewerOpen = !document.getElementById('viewerView').classList.contains('hidden');
+        const cropOpen = !document.getElementById('cropView').classList.contains('hidden');
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (!viewerOpen || cropOpen || eraserState.active || tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight') navigatePage(1);
+        if (e.key === 'ArrowLeft') navigatePage(-1);
+        if (e.key === '+' || e.key === '=') setViewerZoom(viewerZoomState.scale + 0.25, true);
+        if (e.key === '-') setViewerZoom(viewerZoomState.scale - 0.25, true);
+        if (e.key === '0') resetViewerZoom(true);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initCropHandles();
+      initCameraZoomControls();
+      initEditTextControls();
+      initEraserPointerEvents();
+      initViewerZoomEdges();
+      initViewerGestures();
+      initViewerStageObserver();
+      initGlobalListeners();
+      updateWorkspaceUI();
     });
-}
-
-
