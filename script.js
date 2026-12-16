@@ -2869,8 +2869,9 @@ function isMobilePortraitDockEligible() {
 }
 
 function shouldShowDockedHeroWhilePlaying() {
-    const hasActiveStream = Boolean(audioPlayer && !audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src || hlsInstance));
-    return Boolean(isRadioDesiredOn || hasActiveStream);
+    const activeStation = typeof getActiveStation === 'function' ? getActiveStation() : null;
+    const hasActiveStream = Boolean(audioPlayer && (audioPlayer.currentSrc || audioPlayer.src || hlsInstance));
+    return Boolean(activeStation || isRadioDesiredOn || hasActiveStream);
 }
 
 function syncMobilePortraitDockGeometry(heroSec) {

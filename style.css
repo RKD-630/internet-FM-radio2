@@ -4408,61 +4408,34 @@ body.mobile-portrait-hero-docked #hero-section .now-playing-card {
     flex-direction: row !important;
     align-items: center !important;
     text-align: left !important;
-    padding: 0.5rem 0.85rem !important;
-    gap: 0.7rem !important;
-    border-radius: 1rem !important;
+    padding: 0.36rem 0.72rem !important;
+    gap: 0.5rem !important;
+    border-radius: 0.85rem !important;
     max-width: 100% !important;
     background: rgba(15, 23, 42, 0.94) !important;
     border: 1px solid rgba(99, 102, 241, 0.4) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section .now-playing-card.playing {
     border-color: rgba(0, 243, 255, 0.65) !important;
-    box-shadow: 0 8px 26px rgba(0, 243, 255, 0.2), 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+    box-shadow: 0 6px 20px rgba(0, 243, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.5) !important;
 }
 
 body[data-theme="light"].mobile-portrait-hero-docked #hero-section .now-playing-card {
     background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid rgba(37, 99, 235, 0.28) !important;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
 }
 
 body[data-theme="light"].mobile-portrait-hero-docked #hero-section .now-playing-card.playing {
     border-color: rgba(6, 182, 212, 0.55) !important;
-    box-shadow: 0 8px 22px rgba(6, 182, 212, 0.2), 0 10px 26px rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 6px 18px rgba(6, 182, 212, 0.2), 0 8px 20px rgba(15, 23, 42, 0.12) !important;
 }
 
-body.mobile-portrait-hero-docked #hero-section .station-visual {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
-    max-width: 44px !important;
-    max-height: 44px !important;
-    padding: 0 !important;
-    border-radius: 0.65rem !important;
-    flex-shrink: 0 !important;
-    overflow: hidden !important;
-}
-
-body.mobile-portrait-hero-docked #hero-section .vinyl-wrapper {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 0.65rem !important;
-    animation: none !important;
-    box-shadow: none !important;
-}
-
-body.mobile-portrait-hero-docked #hero-section #current-station-info-img {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 0.65rem !important;
-    object-fit: contain !important;
-}
-
+body.mobile-portrait-hero-docked #hero-section .station-visual,
 body.mobile-portrait-hero-docked #hero-section .station-audio-aura,
 body.mobile-portrait-hero-docked #hero-section #station-eq-canvas,
 body.mobile-portrait-hero-docked #hero-section .vinyl-groove,
@@ -4478,19 +4451,20 @@ body.mobile-portrait-hero-docked #hero-section .station-details {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    gap: 0.22rem !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section h1#current-station-name {
     order: 1 !important;
-    font-size: 0.94rem !important;
+    font-size: 0.78rem !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
     margin: 0 !important;
-    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -4499,20 +4473,23 @@ body.mobile-portrait-hero-docked #hero-section h1#current-station-name {
 body.mobile-portrait-hero-docked #hero-section .lcd-meta-row {
     order: 2 !important;
     margin: 0 !important;
-    gap: 0.45rem !important;
-    justify-content: flex-start !important;
-    width: 100% !important;
+    gap: 0.35rem !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section #player-status {
-    padding: 0.16rem 0.58rem !important;
-    font-size: 0.66rem !important;
+    padding: 0.14rem 0.48rem !important;
+    font-size: 0.58rem !important;
     line-height: 1.2 !important;
+    white-space: nowrap !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section .app-mute-indicator {
-    padding: 0.14rem 0.5rem !important;
-    font-size: 0.64rem !important;
+    padding: 0.12rem 0.44rem !important;
+    font-size: 0.56rem !important;
+    white-space: nowrap !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
