@@ -2856,6 +2856,94 @@ function setupHeroVolumeDrag() {
     heroSec.addEventListener('touchcancel', endTouch);
 }
 
+let stationMarqueeRafId = null;
+
+function ensureStationNameTrackNodes(h1) {
+    if (!h1) return null;
+    let track = h1.querySelector('.station-name-marquee-track');
+    if (!track) {
+        const text = (h1.textContent || 'Choose a Station').trim();
+        h1.textContent = '';
+        track = document.createElement('span');
+        track.className = 'station-name-marquee-track';
+        const copy1 = document.createElement('span');
+        copy1.className = 'station-name-copy';
+        copy1.textContent = text;
+        const copy2 = document.createElement('span');
+        copy2.className = 'station-name-copy station-name-dup';
+        copy2.setAttribute('aria-hidden', 'true');
+        copy2.textContent = text;
+        track.appendChild(copy1);
+        track.appendChild(copy2);
+        h1.appendChild(track);
+    }
+    return track;
+}
+
+function setStationNameDisplay(name) {
+    if (!currentStationName) return;
+    const track = ensureStationNameTrackNodes(currentStationName);
+    if (!track) return;
+    const copies = track.querySelectorAll('.station-name-copy');
+    copies.forEach(c => {
+        c.textContent = name;
+    });
+    scheduleStationNameMarqueeCheck();
+}
+
+function updateStationNameMarquee() {
+    if (!currentStationName) return;
+    if (document.body.classList.contains('is-fullscreen')) {
+        currentStationName.classList.remove('is-marquee');
+        currentStationName.style.removeProperty('--station-marquee-duration');
+        return;
+    }
+
+    const track = ensureStationNameTrackNodes(currentStationName);
+    const primaryCopy = track ? track.querySelector('.station-name-copy:not(.station-name-dup)') : null;
+    if (!track || !primaryCopy) return;
+
+    currentStationName.classList.remove('is-marquee');
+    const availableWidth = currentStationName.clientWidth || (currentStationName.parentElement ? currentStationName.parentElement.clientWidth : 0);
+    if (!availableWidth) return;
+
+    const prevTrackDisplay = track.style.display;
+    const prevCopyDisplay = primaryCopy.style.display;
+    const prevCopyWhiteSpace = primaryCopy.style.whiteSpace;
+    const prevCopyPadding = primaryCopy.style.paddingRight;
+
+    track.style.display = 'inline-block';
+    primaryCopy.style.display = 'inline-block';
+    primaryCopy.style.whiteSpace = 'nowrap';
+    primaryCopy.style.paddingRight = '0px';
+
+    const textWidth = primaryCopy.getBoundingClientRect().width;
+
+    track.style.display = prevTrackDisplay;
+    primaryCopy.style.display = prevCopyDisplay;
+    primaryCopy.style.whiteSpace = prevCopyWhiteSpace;
+    primaryCopy.style.paddingRight = prevCopyPadding;
+
+    if (Math.ceil(textWidth) > Math.floor(availableWidth) + 2) {
+        const pxPerSecond = 52;
+        const loopDistance = textWidth + 48;
+        const durationSec = Math.max(6, Math.min(24, loopDistance / pxPerSecond));
+        currentStationName.style.setProperty('--station-marquee-duration', `${durationSec.toFixed(2)}s`);
+        currentStationName.classList.add('is-marquee');
+    } else {
+        currentStationName.classList.remove('is-marquee');
+        currentStationName.style.removeProperty('--station-marquee-duration');
+    }
+}
+
+function scheduleStationNameMarqueeCheck() {
+    if (stationMarqueeRafId !== null) return;
+    stationMarqueeRafId = requestAnimationFrame(() => {
+        stationMarqueeRafId = null;
+        updateStationNameMarquee();
+    });
+}
+
 // Mobile Portrait Sticky Radio Station Window (fixes compact #hero-section below #categories-nav when scrolled down while playing)
 let isMobilePortraitHeroDocked = false;
 let mobilePortraitDockRafId = null;
@@ -2905,7 +2993,8 @@ function syncMobilePortraitDockGeometry(heroSec) {
 }
 
 function undockMobilePortraitHero(heroSec, placeholder) {
-    if (isMobilePortraitHeroDocked || document.body.classList.contains('mobile-portrait-hero-docked')) {
+    const wasDocked = isMobilePortraitHeroDocked || document.body.classList.contains('mobile-portrait-hero-docked');
+    if (wasDocked) {
         document.body.classList.remove('mobile-portrait-hero-docked');
         isMobilePortraitHeroDocked = false;
     }
@@ -2917,6 +3006,9 @@ function undockMobilePortraitHero(heroSec, placeholder) {
         heroSec.style.removeProperty('--mobile-hero-dock-top');
         heroSec.style.removeProperty('--mobile-hero-dock-left');
         heroSec.style.removeProperty('--mobile-hero-dock-width');
+    }
+    if (wasDocked) {
+        scheduleStationNameMarqueeCheck();
     }
 }
 
@@ -2945,6 +3037,7 @@ function updateMobilePortraitDockedHero() {
             syncMobilePortraitDockGeometry(heroSec);
             document.body.classList.add('mobile-portrait-hero-docked');
             isMobilePortraitHeroDocked = true;
+            scheduleStationNameMarqueeCheck();
         }
     } else {
         if (anchorRect.bottom > 70) {
@@ -3059,6 +3152,7 @@ function updateLandscapeLayout() {
         lucide.createIcons();
     }
     updateMobilePortraitDockedHero();
+    scheduleStationNameMarqueeCheck();
 }
 
 // In landscape mode: smooth scroll station list down (Next) or up (Previous)
@@ -3095,11 +3189,13 @@ function scrollStationInLandscape(direction = 'down') {
 window.addEventListener('resize', () => {
     updateLandscapeLayout();
     scheduleMobilePortraitDockSync();
+    scheduleStationNameMarqueeCheck();
 });
 window.addEventListener('orientationchange', () => {
     setTimeout(() => {
         updateLandscapeLayout();
         updateMobilePortraitDockedHero();
+        scheduleStationNameMarqueeCheck();
     }, 80);
 });
 
@@ -3130,6 +3226,10 @@ function init() {
     setupBackgroundAndAudioFocusListeners();
     updateLandscapeLayout();
     updateMobilePortraitDockedHero();
+    scheduleStationNameMarqueeCheck();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleStationNameMarqueeCheck).catch(() => {});
+    }
 }
 
 function setupStatusObserver() {
@@ -3348,6 +3448,7 @@ function setupEventListeners() {
         }
         if (window.lucide) lucide.createIcons();
         updateMobilePortraitDockedHero();
+        scheduleStationNameMarqueeCheck();
     };
 
     // Fullscreen Toggle Helper
@@ -5462,7 +5563,7 @@ function updatePlayerUI(station) {
     const country = station.country || 'Global';
     const tags = station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM Radio';
 
-    if (currentStationName) currentStationName.textContent = name;
+    if (currentStationName) setStationNameDisplay(name);
     if (currentStationMeta) currentStationMeta.textContent = `${country} • ${tags}`;
     if (currentStationImg) {
         applyOriginalStationLogo(currentStationImg, station);
@@ -5834,6 +5935,7 @@ function setAppFontSize(size, notify = false, persist = true) {
         showToast(`Font Size: ${config.label}`, 'type');
     }
     scheduleMobilePortraitDockSync();
+    scheduleStationNameMarqueeCheck();
 }
 
 function loadFontSize() {
