@@ -2856,6 +2856,114 @@ function setupHeroVolumeDrag() {
     heroSec.addEventListener('touchcancel', endTouch);
 }
 
+// Mobile Portrait Sticky Radio Station Window (fixes compact #hero-section below #categories-nav when scrolled down while playing)
+let isMobilePortraitHeroDocked = false;
+let mobilePortraitDockRafId = null;
+
+function isMobilePortraitDockEligible() {
+    if (document.body.classList.contains('mobile-landscape') || document.body.classList.contains('is-fullscreen')) {
+        return false;
+    }
+    if (isLandscapeDeckMode()) return false;
+    return window.innerWidth <= 992;
+}
+
+function shouldShowDockedHeroWhilePlaying() {
+    const hasActiveStream = Boolean(audioPlayer && !audioPlayer.paused && (audioPlayer.currentSrc || audioPlayer.src || hlsInstance));
+    return Boolean(isRadioDesiredOn || hasActiveStream);
+}
+
+function syncMobilePortraitDockGeometry(heroSec) {
+    if (!heroSec) return;
+    const categoriesNavEl = document.getElementById('categories-nav');
+    const appContainer = document.querySelector('.app-container');
+
+    let dockTop = 12;
+    let dockLeft = 12;
+    let dockWidth = Math.max(240, window.innerWidth - 24);
+
+    if (categoriesNavEl) {
+        const navRect = categoriesNavEl.getBoundingClientRect();
+        if (navRect.height > 0 && navRect.width > 0) {
+            dockTop = Math.max(8, Math.round(navRect.bottom + 8));
+            dockLeft = Math.round(navRect.left);
+            dockWidth = Math.round(navRect.width);
+        } else if (appContainer) {
+            const appRect = appContainer.getBoundingClientRect();
+            const cs = window.getComputedStyle(appContainer);
+            const padL = parseFloat(cs.paddingLeft) || 12;
+            const padR = parseFloat(cs.paddingRight) || 12;
+            dockLeft = Math.round(appRect.left + padL);
+            dockWidth = Math.max(240, Math.round(appRect.width - padL - padR));
+        }
+    }
+
+    heroSec.style.setProperty('--mobile-hero-dock-top', `${dockTop}px`);
+    heroSec.style.setProperty('--mobile-hero-dock-left', `${dockLeft}px`);
+    heroSec.style.setProperty('--mobile-hero-dock-width', `${dockWidth}px`);
+}
+
+function undockMobilePortraitHero(heroSec, placeholder) {
+    if (isMobilePortraitHeroDocked || document.body.classList.contains('mobile-portrait-hero-docked')) {
+        document.body.classList.remove('mobile-portrait-hero-docked');
+        isMobilePortraitHeroDocked = false;
+    }
+    if (placeholder) {
+        placeholder.style.display = 'none';
+        placeholder.style.height = '0px';
+    }
+    if (heroSec) {
+        heroSec.style.removeProperty('--mobile-hero-dock-top');
+        heroSec.style.removeProperty('--mobile-hero-dock-left');
+        heroSec.style.removeProperty('--mobile-hero-dock-width');
+    }
+}
+
+function updateMobilePortraitDockedHero() {
+    const heroSec = document.getElementById('hero-section');
+    const placeholder = document.getElementById('hero-dock-placeholder');
+    if (!heroSec || !placeholder) return;
+
+    if (!isMobilePortraitDockEligible() || !shouldShowDockedHeroWhilePlaying()) {
+        undockMobilePortraitHero(heroSec, placeholder);
+        return;
+    }
+
+    const anchorRect = isMobilePortraitHeroDocked
+        ? placeholder.getBoundingClientRect()
+        : heroSec.getBoundingClientRect();
+
+    // Dock once original hero-section scrolls off the top; undock with hysteresis when scrolled back up
+    if (!isMobilePortraitHeroDocked) {
+        if (anchorRect.bottom <= 24) {
+            const cs = window.getComputedStyle(heroSec);
+            const marginBottom = parseFloat(cs.marginBottom) || 0;
+            const totalHeight = Math.max(0, Math.round(heroSec.offsetHeight + marginBottom));
+            placeholder.style.height = `${totalHeight}px`;
+            placeholder.style.display = 'block';
+            syncMobilePortraitDockGeometry(heroSec);
+            document.body.classList.add('mobile-portrait-hero-docked');
+            isMobilePortraitHeroDocked = true;
+        }
+    } else {
+        if (anchorRect.bottom > 70) {
+            undockMobilePortraitHero(heroSec, placeholder);
+        } else {
+            syncMobilePortraitDockGeometry(heroSec);
+        }
+    }
+}
+
+function scheduleMobilePortraitDockSync() {
+    if (mobilePortraitDockRafId !== null) return;
+    mobilePortraitDockRafId = requestAnimationFrame(() => {
+        mobilePortraitDockRafId = null;
+        updateMobilePortraitDockedHero();
+    });
+}
+
+window.addEventListener('scroll', scheduleMobilePortraitDockSync, { passive: true });
+
 // Landscape Dynamic Deck Layout Manager (Mobile & PC Landscape)
 let isLandscapeDeckActive = false;
 
@@ -2949,6 +3057,7 @@ function updateLandscapeLayout() {
     if (window.lucide) {
         lucide.createIcons();
     }
+    updateMobilePortraitDockedHero();
 }
 
 // In landscape mode: smooth scroll station list down (Next) or up (Previous)
@@ -2982,9 +3091,15 @@ function scrollStationInLandscape(direction = 'down') {
     });
 }
 
-window.addEventListener('resize', updateLandscapeLayout);
+window.addEventListener('resize', () => {
+    updateLandscapeLayout();
+    scheduleMobilePortraitDockSync();
+});
 window.addEventListener('orientationchange', () => {
-    setTimeout(updateLandscapeLayout, 80);
+    setTimeout(() => {
+        updateLandscapeLayout();
+        updateMobilePortraitDockedHero();
+    }, 80);
 });
 
 // Initialize Application
@@ -3013,6 +3128,7 @@ function init() {
     setupStatusObserver();
     setupBackgroundAndAudioFocusListeners();
     updateLandscapeLayout();
+    updateMobilePortraitDockedHero();
 }
 
 function setupStatusObserver() {
@@ -3230,6 +3346,7 @@ function setupEventListeners() {
             if (fsLabel) fsLabel.textContent = 'Off';
         }
         if (window.lucide) lucide.createIcons();
+        updateMobilePortraitDockedHero();
     };
 
     // Fullscreen Toggle Helper
@@ -3762,6 +3879,7 @@ function applyRadioPlayingUI() {
     // Keep silent keep-alive WAV paused so OS MediaSession binds solely to the live #audio-player stream on mobile minimize
     if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
     setMediaSessionPlaybackState('playing');
+    updateMobilePortraitDockedHero();
 }
 
 function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls = false) {
@@ -3774,6 +3892,7 @@ function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls 
     releaseWakeLock();
     if (keepAliveAudio) keepAliveAudio.pause();
     setMediaSessionPlaybackState((isRadioDesiredOn || preserveMediaSessionControls) ? 'paused' : 'none');
+    updateMobilePortraitDockedHero();
 }
 
 function clearRadioPlaybackDesiredState() {
@@ -3787,6 +3906,7 @@ function clearRadioPlaybackDesiredState() {
         resumeInterruptionDebounceTimer = null;
     }
     setMediaSessionPlaybackState('none');
+    updateMobilePortraitDockedHero();
 }
 
 function handleStreamPlayNotAllowed(options = null) {
@@ -5027,6 +5147,7 @@ function switchView(target) {
     if (isLandscapeDeckMode() || document.body.classList.contains('mobile-landscape')) {
         setTimeout(() => scrollStationInLandscape('down'), 80);
     }
+    updateMobilePortraitDockedHero();
 }
 
 function getStationStreamCandidates(station) {
@@ -5357,6 +5478,7 @@ function updatePlayerUI(station) {
     highlightActiveStation();
     updateMediaSessionMetadata(station);
     lucide.createIcons();
+    updateMobilePortraitDockedHero();
 }
 
 function stopRadioStream() {
@@ -5710,6 +5832,7 @@ function setAppFontSize(size, notify = false, persist = true) {
     if (notify && typeof showToast === 'function') {
         showToast(`Font Size: ${config.label}`, 'type');
     }
+    scheduleMobilePortraitDockSync();
 }
 
 function loadFontSize() {
