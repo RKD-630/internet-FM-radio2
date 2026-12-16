@@ -4459,9 +4459,9 @@ body.mobile-portrait-hero-docked #hero-section .station-details {
 
 body.mobile-portrait-hero-docked #hero-section h1#current-station-name {
     order: 1 !important;
-    font-size: clamp(2.8rem, 8vw, 4.4rem) !important;
+    font-size: clamp(1.68rem, 4.8vw, 2.64rem) !important;
     font-weight: 800 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     margin: 0 !important;
     width: 100% !important;
     white-space: normal !important;
@@ -4491,16 +4491,16 @@ body.mobile-portrait-hero-docked #hero-section .lcd-meta-row {
 }
 
 body.mobile-portrait-hero-docked #hero-section #player-status {
-    padding: 0.45rem 1.05rem !important;
-    font-size: 1.5rem !important;
+    padding: 0.32rem 0.8rem !important;
+    font-size: 0.9rem !important;
     line-height: 1.2 !important;
     white-space: nowrap !important;
-    text-shadow: 0 0 10px rgba(37, 99, 235, 0.95), 0 0 18px rgba(59, 130, 246, 0.85) !important;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 18px #ffffff !important;
 }
 
 body.mobile-portrait-hero-docked #hero-section .app-mute-indicator {
-    padding: 0.38rem 0.85rem !important;
-    font-size: 1.44rem !important;
+    padding: 0.28rem 0.65rem !important;
+    font-size: 0.864rem !important;
     white-space: nowrap !important;
 }
 
