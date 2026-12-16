@@ -4486,7 +4486,7 @@ body.mobile-portrait-hero-docked #hero-section .lcd-meta-row {
     order: 2 !important;
     margin: 0 !important;
     gap: 0.55rem !important;
-    justify-content: flex-start !important;
+    justify-content: center !important;
     width: 100% !important;
 }
 
