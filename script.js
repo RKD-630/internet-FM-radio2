@@ -2789,14 +2789,21 @@ function setupHeroVolumeDrag() {
         }
     });
 
+    const scheduleHideVolHud = () => {
+        clearTimeout(volHudTimeout);
+        volHudTimeout = setTimeout(() => {
+            if (!isDraggingHeroVol && heroVolOverlay) {
+                heroVolOverlay.classList.remove('visible');
+            }
+        }, 1000);
+    };
+
     document.addEventListener('mouseup', () => {
         if (isDraggingHeroVol) {
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            volHudTimeout = setTimeout(() => {
-                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
-            }, 1000);
+            scheduleHideVolHud();
         }
     });
 
@@ -2846,9 +2853,7 @@ function setupHeroVolumeDrag() {
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            volHudTimeout = setTimeout(() => {
-                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
-            }, 1000);
+            scheduleHideVolHud();
         }
     };
 
@@ -2857,6 +2862,7 @@ function setupHeroVolumeDrag() {
 }
 
 let stationMarqueeRafId = null;
+let lastMarqueeStateKey = '';
 
 function ensureStationNameTrackNodes(h1) {
     if (!h1) return null;
@@ -2888,6 +2894,7 @@ function setStationNameDisplay(name) {
     copies.forEach(c => {
         c.textContent = name;
     });
+    lastMarqueeStateKey = '';
     scheduleStationNameMarqueeCheck();
 }
 
@@ -2897,6 +2904,7 @@ function updateStationNameMarquee() {
     const categoriesNavVisible = Boolean(categoriesNavEl && categoriesNavEl.getBoundingClientRect().height > 0);
     const isDockedBelowCategories = document.body.classList.contains('mobile-portrait-hero-docked') && isMobilePortraitHeroDocked && categoriesNavVisible;
     if (!isDockedBelowCategories || document.body.classList.contains('is-fullscreen')) {
+        lastMarqueeStateKey = '';
         currentStationName.classList.remove('is-marquee');
         currentStationName.style.removeProperty('--station-marquee-duration');
         return;
@@ -2906,9 +2914,15 @@ function updateStationNameMarquee() {
     const primaryCopy = track ? track.querySelector('.station-name-copy:not(.station-name-dup)') : null;
     if (!track || !primaryCopy) return;
 
-    currentStationName.classList.remove('is-marquee');
     const availableWidth = currentStationName.clientWidth || (currentStationName.parentElement ? currentStationName.parentElement.clientWidth : 0);
     if (!availableWidth) return;
+
+    const fontSizePx = Math.round(parseFloat(window.getComputedStyle(currentStationName).fontSize) || 0);
+    const stateKey = `${primaryCopy.textContent || ''}|${Math.round(availableWidth)}|${fontSizePx}|docked`;
+    if (stateKey === lastMarqueeStateKey) return;
+    lastMarqueeStateKey = stateKey;
+
+    currentStationName.classList.remove('is-marquee');
 
     const prevTrackDisplay = track.style.display;
     const prevCopyDisplay = primaryCopy.style.display;
@@ -3089,6 +3103,7 @@ function updateLandscapeLayout() {
     const playerControls = document.querySelector('.player-controls');
 
     if (shouldBeLandscape) {
+        undockMobilePortraitHero(heroSection, document.getElementById('hero-dock-placeholder'));
         isLandscapeDeckActive = true;
         document.body.classList.add('mobile-landscape');
 
@@ -5013,10 +5028,12 @@ function renderBlockCheckboxHTML(stationName) {
 
 // Render Stations Grid
 function renderStations() {
+    if (!stationsGrid) return;
     if (currentStations.length === 0) {
         stationsGrid.innerHTML = '<div class="empty-state"><i data-lucide="radio"></i><p>No stations found for this selection.</p></div>';
         updateQueueInfo();
         if (window.lucide) lucide.createIcons();
+        scheduleMobilePortraitDockSync();
         return;
     }
 
@@ -5048,7 +5065,8 @@ function renderStations() {
     }).join('');
     updateQueueInfo();
     highlightActiveStation();
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
+    scheduleMobilePortraitDockSync();
 }
 
 // Playlist Reorder Drag & Drop Engine
@@ -5224,7 +5242,8 @@ function renderPlaylist() {
 
     updateQueueInfo();
     highlightActiveStation();
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
+    scheduleMobilePortraitDockSync();
 }
 
 function switchView(target) {
@@ -5583,7 +5602,7 @@ function updatePlayerUI(station) {
     updateQueueInfo();
     highlightActiveStation();
     updateMediaSessionMetadata(station);
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
     updateMobilePortraitDockedHero();
 }
 
@@ -5717,7 +5736,7 @@ function updatePlaylistDeleteUI() {
     }
     if (playlistDeleteIcon) {
         playlistDeleteIcon.setAttribute('data-lucide', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
     }
 }
 
@@ -5984,20 +6003,21 @@ function toggleVolBoost(e) {
 }
 
 function toggleSmartAutoScan() {
+    if (!smartAutoScanBtn) return;
     isSmartScanning = !isSmartScanning;
     smartAutoScanBtn.classList.toggle('scanning', isSmartScanning);
     if (isSmartScanning) {
         smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
         smartAutoScanBtn.style.background = 'var(--accent-color)';
         smartAutoScanBtn.style.color = '#fff';
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         showToast('Auto Scan Started', 'zap');
         playSmartScanStation();
     } else {
         smartAutoScanBtn.innerHTML = '<i data-lucide="zap"></i><span>Auto Scan</span>';
         smartAutoScanBtn.style.background = '';
         smartAutoScanBtn.style.color = '';
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         clearTimeout(smartScanTimeout);
         showToast('Auto Scan Stopped', 'stop-circle');
     }
