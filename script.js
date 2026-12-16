@@ -2893,7 +2893,10 @@ function setStationNameDisplay(name) {
 
 function updateStationNameMarquee() {
     if (!currentStationName) return;
-    if (document.body.classList.contains('is-fullscreen')) {
+    const categoriesNavEl = document.getElementById('categories-nav');
+    const categoriesNavVisible = Boolean(categoriesNavEl && categoriesNavEl.getBoundingClientRect().height > 0);
+    const isDockedBelowCategories = document.body.classList.contains('mobile-portrait-hero-docked') && isMobilePortraitHeroDocked && categoriesNavVisible;
+    if (!isDockedBelowCategories || document.body.classList.contains('is-fullscreen')) {
         currentStationName.classList.remove('is-marquee');
         currentStationName.style.removeProperty('--station-marquee-duration');
         return;
@@ -5250,6 +5253,7 @@ function switchView(target) {
         setTimeout(() => scrollStationInLandscape('down'), 80);
     }
     updateMobilePortraitDockedHero();
+    scheduleStationNameMarqueeCheck();
 }
 
 function getStationStreamCandidates(station) {

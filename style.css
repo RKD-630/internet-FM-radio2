@@ -4510,7 +4510,7 @@ body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
     z-index: 300 !important;
 }
 
-/* Conditional Right-to-Left Marquee When Station Name Does Not Fit on One Line */
+/* Conditional Right-to-Left Marquee Only Inside Docked Window Below #categories-nav */
 #current-station-name .station-name-marquee-track,
 #current-station-name .station-name-copy {
     display: inline;
@@ -4520,7 +4520,7 @@ body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
     display: none;
 }
 
-#current-station-name.is-marquee {
+body.mobile-portrait-hero-docked #hero-section h1#current-station-name.is-marquee {
     overflow: hidden !important;
     white-space: nowrap !important;
     text-overflow: clip !important;
@@ -4529,20 +4529,20 @@ body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
     padding-bottom: 0.18rem !important;
 }
 
-.now-playing-card.playing h1#current-station-name.is-marquee {
+body.mobile-portrait-hero-docked #hero-section .now-playing-card.playing h1#current-station-name.is-marquee {
     background: none !important;
-    -webkit-text-fill-color: #e0f2fe !important;
-    color: #e0f2fe !important;
+    -webkit-text-fill-color: #ffffff !important;
+    color: #ffffff !important;
 }
 
-[data-theme="light"] .now-playing-card h1#current-station-name.is-marquee,
-[data-theme="light"] .now-playing-card.playing h1#current-station-name.is-marquee {
+body[data-theme="light"].mobile-portrait-hero-docked #hero-section .now-playing-card h1#current-station-name.is-marquee,
+body[data-theme="light"].mobile-portrait-hero-docked #hero-section .now-playing-card.playing h1#current-station-name.is-marquee {
     background: none !important;
     -webkit-text-fill-color: #0f172a !important;
     color: #0f172a !important;
 }
 
-#current-station-name.is-marquee .station-name-marquee-track {
+body.mobile-portrait-hero-docked #hero-section h1#current-station-name.is-marquee .station-name-marquee-track {
     display: inline-flex;
     align-items: center;
     width: max-content;
@@ -4550,13 +4550,13 @@ body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
     animation: stationNameMarquee var(--station-marquee-duration, 10s) linear infinite;
 }
 
-#current-station-name.is-marquee .station-name-copy {
+body.mobile-portrait-hero-docked #hero-section h1#current-station-name.is-marquee .station-name-copy {
     display: inline-block;
     white-space: nowrap;
     padding-right: 3rem;
 }
 
-#current-station-name.is-marquee .station-name-dup {
+body.mobile-portrait-hero-docked #hero-section h1#current-station-name.is-marquee .station-name-dup {
     display: inline-block;
 }
 
