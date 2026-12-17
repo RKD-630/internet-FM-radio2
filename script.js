@@ -2643,7 +2643,6 @@ let resumeInterruptionDebounceTimer = null;
 let lastAutoResumeAttemptTs = 0;
 const activeExternalInPageMedia = new Set();
 let backgroundListenersInitialized = false;
-const keepAliveAudio = document.getElementById('keep-alive-audio');
 const stationsGrid = document.getElementById('stations-grid');
 const searchInput = document.getElementById('station-search');
 const searchBtn = document.getElementById('search-btn');
@@ -2669,8 +2668,6 @@ const mainLoader = document.getElementById('main-loader');
 const nowPlayingCard = document.querySelector('.now-playing-card');
 const quickControlsToggle = document.getElementById('quick-controls-toggle');
 const quickControlsMenu = document.getElementById('quick-controls-menu');
-const fullscreenBtn = document.getElementById('fullscreen-btn');
-const fullscreenLabel = document.getElementById('fullscreen-label');
 const tabRefreshBtn = document.getElementById('tab-refresh-btn');
 const themeToggle = document.getElementById('theme-toggle');
 const themeIcon = document.getElementById('theme-icon');
@@ -2696,7 +2693,6 @@ const quickFavCount = document.getElementById('quick-fav-count');
 
 const sleepTimerSelect = document.getElementById('sleep-timer-select');
 const fontSizeSelect = document.getElementById('font-size-select');
-const sleepTimerMenu = document.getElementById('sleep-timer-menu');
 const timerBadge = document.getElementById('timer-badge');
 const gridViewBtn = document.getElementById('grid-view-btn');
 const listViewBtn = document.getElementById('list-view-btn');
@@ -2747,14 +2743,17 @@ function setupHeroVolumeDrag() {
     let volDragStartY = 0;
     let scrollStartTop = 0;
     let dragDirectionLocked = null; // 'horizontal' | 'vertical' | null
+    let didHeroDrag = false;
+    let suppressHeroDockTapUntil = 0;
 
     // Mouse Drag
     heroSec.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
+        if (e.target.closest('button, input, a, label, .fav-heart-btn')) {
             return;
         }
         isDraggingHeroVol = true;
         dragDirectionLocked = null;
+        didHeroDrag = false;
         volDragStartX = e.clientX;
         volDragStartY = e.clientY;
         scrollStartTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
@@ -2769,6 +2768,7 @@ function setupHeroVolumeDrag() {
 
         if (!dragDirectionLocked) {
             if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+                didHeroDrag = true;
                 if (Math.abs(deltaX) >= Math.abs(deltaY)) {
                     dragDirectionLocked = 'horizontal';
                     if (heroSec) heroSec.classList.add('is-dragging-vol');
@@ -2800,6 +2800,9 @@ function setupHeroVolumeDrag() {
 
     document.addEventListener('mouseup', () => {
         if (isDraggingHeroVol) {
+            if (didHeroDrag) {
+                suppressHeroDockTapUntil = Date.now() + 260;
+            }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
@@ -2809,12 +2812,13 @@ function setupHeroVolumeDrag() {
 
     // Touch Drag
     heroSec.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
+        if (e.target.closest('button, input, a, label, .fav-heart-btn')) {
             return;
         }
         if (e.touches.length === 1) {
             isDraggingHeroVol = true;
             dragDirectionLocked = null;
+            didHeroDrag = false;
             volDragStartX = e.touches[0].clientX;
             volDragStartY = e.touches[0].clientY;
             volDragStartValue = currentVolumeLevel;
@@ -2830,6 +2834,7 @@ function setupHeroVolumeDrag() {
 
         if (!dragDirectionLocked) {
             if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+                didHeroDrag = true;
                 if (Math.abs(deltaX) >= Math.abs(deltaY)) {
                     dragDirectionLocked = 'horizontal';
                     if (heroSec) heroSec.classList.add('is-dragging-vol');
@@ -2850,6 +2855,9 @@ function setupHeroVolumeDrag() {
 
     const endTouch = () => {
         if (isDraggingHeroVol) {
+            if (didHeroDrag) {
+                suppressHeroDockTapUntil = Date.now() + 260;
+            }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
@@ -2859,6 +2867,14 @@ function setupHeroVolumeDrag() {
 
     heroSec.addEventListener('touchend', endTouch);
     heroSec.addEventListener('touchcancel', endTouch);
+
+    // Clean stationary tap on the docked mobile portrait radio bar scrolls back to full deck
+    heroSec.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('mobile-portrait-hero-docked')) return;
+        if (Date.now() < suppressHeroDockTapUntil) return;
+        if (e.target.closest('button, input, a, label, .fav-heart-btn')) return;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 }
 
 let stationMarqueeRafId = null;
@@ -3279,27 +3295,28 @@ function setupStatusObserver() {
     statusObserver.observe(playerStatus, { childList: true, characterData: true, subtree: true });
 }
 
-function showToast(message, icon = 'info') {
-    // Disabled all button click notifications/popups as requested
-    return;
-}
-
 let isCategoryDragging = false;
 let hasDraggedCategory = false;
 
 function setupEventListeners() {
     // Search
+    const clearSearchInput = () => {
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        fetchStations('', currentMode === 'India' ? 'India' : '');
+    };
     searchBtn.addEventListener('click', performSearch);
     searchInput.addEventListener('input', () => {
         clearSearchBtn.style.display = searchInput.value.trim() ? 'flex' : 'none';
     });
-    clearSearchBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        clearSearchBtn.style.display = 'none';
-        fetchStations('', currentMode === 'India' ? 'India' : '');
-    });
-    searchInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') performSearch();
+    clearSearchBtn.addEventListener('click', clearSearchInput);
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            performSearch();
+        } else if (e.key === 'Escape') {
+            if (searchInput.value) clearSearchInput();
+            searchInput.blur();
+        }
     });
 
     function performSearch() {
@@ -3321,7 +3338,6 @@ function setupEventListeners() {
             indiaCats.style.display = 'none';
             globalCats.style.display = 'flex';
             fetchStations('', '');
-            showToast('Switched to Global Mode', 'globe');
         } else {
             currentMode = 'India';
             modeToggleText.textContent = 'India';
@@ -3330,7 +3346,6 @@ function setupEventListeners() {
             globalCats.style.display = 'none';
             indiaCats.style.display = 'flex';
             fetchStations('', 'India');
-            showToast('Switched to India Mode', 'flag');
         }
         resetRegionalDropdownUI();
         updateActiveCat('All');
@@ -3450,21 +3465,14 @@ function setupEventListeners() {
     // Fullscreen
     const handleFSChange = () => {
         const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-        const fsIcon = document.getElementById('fullscreen-icon');
-        const fsLabel = document.getElementById('fullscreen-label');
         document.documentElement.classList.toggle('is-fullscreen', isFS);
         if (isFS) {
             document.body.classList.add('is-fullscreen');
             const regionalMenu = document.getElementById('regional-dropdown-menu');
             if (regionalMenu) regionalMenu.style.display = 'none';
-            if (fsIcon) fsIcon.setAttribute('data-lucide', 'minimize');
-            if (fsLabel) fsLabel.textContent = 'On';
         } else {
             document.body.classList.remove('is-fullscreen');
-            if (fsIcon) fsIcon.setAttribute('data-lucide', 'maximize');
-            if (fsLabel) fsLabel.textContent = 'Off';
         }
-        if (window.lucide) lucide.createIcons();
         updateMobilePortraitDockedHero();
         scheduleStationNameMarqueeCheck();
     };
@@ -3482,10 +3490,6 @@ function setupEventListeners() {
         }
     };
 
-    if (fullscreenBtn) {
-        fullscreenBtn.addEventListener('click', toggleFullscreen);
-    }
-
     // Quick Controls Dropdown Toggle Menu
     if (quickControlsToggle && quickControlsMenu) {
         quickControlsToggle.addEventListener('click', (e) => {
@@ -3499,6 +3503,12 @@ function setupEventListeners() {
             }
         });
 
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && quickControlsMenu.style.display !== 'none') {
+                quickControlsMenu.style.display = 'none';
+            }
+        });
+
         quickControlsMenu.addEventListener('click', (e) => {
             e.stopPropagation();
         });
@@ -3506,7 +3516,10 @@ function setupEventListeners() {
 
     // Double click window / hero section to toggle fullscreen
     document.addEventListener('dblclick', (e) => {
-        if (e.target.closest('input, textarea, select, button, a, label, .fav-heart-btn')) {
+        if (e.target.closest('input, textarea, select, button, a, label, .fav-heart-btn, .modal-overlay, .quick-controls-menu, .regional-dropdown-menu')) {
+            return;
+        }
+        if (document.body.classList.contains('mobile-portrait-hero-docked') && e.target.closest('#hero-section')) {
             return;
         }
         e.preventDefault();
@@ -3591,20 +3604,6 @@ function setupEventListeners() {
             updateVolume(lastVolume > 0 ? lastVolume : 30, true);
         });
     }
-
-    if (sleepTimerMenu) {
-        const timerOpts = sleepTimerMenu.querySelectorAll('.timer-opt');
-        timerOpts.forEach(opt => {
-            opt.addEventListener('click', () => {
-                timerOpts.forEach(o => o.classList.remove('active'));
-                opt.classList.add('active');
-                const mins = parseInt(opt.dataset.minutes);
-                setSleepTimer(mins);
-            });
-        });
-    }
-
-
 
     // Main Tabs
     mainTabs.forEach(tab => {
@@ -3996,8 +3995,6 @@ function applyRadioPlayingUI() {
     if (playerStatus) playerStatus.textContent = 'Playing';
     if (nowPlayingCard) nowPlayingCard.classList.add('playing');
     requestWakeLock();
-    // Keep silent keep-alive WAV paused so OS MediaSession binds solely to the live #audio-player stream on mobile minimize
-    if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
     setMediaSessionPlaybackState('playing');
     updateMobilePortraitDockedHero();
 }
@@ -4010,7 +4007,6 @@ function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls 
     if (playerStatus && statusText) playerStatus.textContent = statusText;
     if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
     releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
     setMediaSessionPlaybackState((isRadioDesiredOn || preserveMediaSessionControls) ? 'paused' : 'none');
     updateMobilePortraitDockedHero();
 }
@@ -4069,7 +4065,7 @@ function hasOtherActiveInPageMedia() {
     if (activeExternalInPageMedia.size > 0) return true;
     const mediaEls = document.querySelectorAll('audio, video');
     for (const el of mediaEls) {
-        if (el !== audioPlayer && el !== keepAliveAudio && !el.paused && !el.ended) {
+        if (el !== audioPlayer && !el.paused && !el.ended) {
             return true;
         }
     }
@@ -4084,9 +4080,6 @@ function enterExternalMediaPauseState(pauseMediaElement = true) {
     }
     isPausedByExternalMedia = true;
     if (!externalPauseTimestamp) externalPauseTimestamp = Date.now();
-    if (keepAliveAudio && !keepAliveAudio.paused) {
-        keepAliveAudio.pause();
-    }
     if (hlsInstance && typeof hlsInstance.stopLoad === 'function') {
         try {
             hlsInstance.stopLoad();
@@ -4232,7 +4225,6 @@ function setupBackgroundAndAudioFocusListeners() {
             isRadioDesiredOn = false;
             isPausedByExternalMedia = false;
             externalPauseTimestamp = 0;
-            if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
             if (audioPlayer && !audioPlayer.paused) {
                 audioPlayer.pause();
             } else {
@@ -4308,7 +4300,7 @@ function setupBackgroundAndAudioFocusListeners() {
     document.addEventListener('play', (e) => {
         const target = e.target;
         if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer || target === keepAliveAudio) return;
+        if (target === audioPlayer) return;
 
         activeExternalInPageMedia.add(target);
         if (isRadioDesiredOn) {
@@ -4319,7 +4311,7 @@ function setupBackgroundAndAudioFocusListeners() {
     const handleExternalInPageMediaStop = (e) => {
         const target = e.target;
         if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer || target === keepAliveAudio) return;
+        if (target === audioPlayer) return;
 
         const wasTracked = activeExternalInPageMedia.has(target);
         if ((e.type === 'emptied' || e.type === 'abort') && !wasTracked) return;
@@ -5073,10 +5065,7 @@ function renderStations() {
 let draggedPlaylistIndex = null;
 
 function reorderPlaylist(fromIndex, toIndex) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
-        return;
-    }
+    if (!isPlaylistDeleteAllowed) return;
     if (fromIndex === toIndex || fromIndex < 0 || fromIndex >= currentPlaylist.length || toIndex < 0 || toIndex >= currentPlaylist.length) {
         return;
     }
@@ -5104,10 +5093,7 @@ function reorderPlaylist(fromIndex, toIndex) {
 }
 
 function movePlaylistItem(index, direction) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
-        return;
-    }
+    if (!isPlaylistDeleteAllowed) return;
     let targetIndex = index + direction;
     while (targetIndex >= 0 && targetIndex < currentPlaylist.length && isNameBlocked(currentPlaylist[targetIndex]?.name)) {
         targetIndex += direction;
@@ -5222,7 +5208,7 @@ function renderPlaylist() {
                         <i data-lucide="trash-2" style="color: var(--accent-color)"></i>
                     </button>
                     ` : `
-                    <button class="icon-btn" style="opacity: 0.4; cursor: not-allowed;" onclick="event.stopPropagation(); showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock')" title="Editing Locked in Deck Settings">
+                    <button class="icon-btn" style="opacity: 0.4; cursor: not-allowed;" onclick="event.stopPropagation();" title="Editing Locked in Deck Settings">
                         <i data-lucide="lock" style="color: var(--text-muted)"></i>
                     </button>
                     `}
@@ -5295,6 +5281,7 @@ function getStationStreamCandidates(station) {
 
 function resetMediaElementForErrorState(statusText) {
     clearRadioPlaybackDesiredState();
+    stopSmartAutoScanUI();
     if (playCheckTimeout) {
         clearTimeout(playCheckTimeout);
         playCheckTimeout = null;
@@ -5320,7 +5307,6 @@ function resetMediaElementForErrorState(statusText) {
     }
     if (playerStatus && statusText) playerStatus.textContent = statusText;
     releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
 }
 
 // Playback Engine - Instant Super Fast Radio Playback
@@ -5608,6 +5594,7 @@ function updatePlayerUI(station) {
 
 function stopRadioStream() {
     clearRadioPlaybackDesiredState();
+    stopSmartAutoScanUI();
     activePlaybackToken++;
     activeStreamFallbackHandler = null;
     if (playCheckTimeout) {
@@ -5633,16 +5620,15 @@ function stopRadioStream() {
     }
     if (playerStatus) playerStatus.textContent = 'Stopped';
     releaseWakeLock();
-    if (keepAliveAudio) keepAliveAudio.pause();
 }
 
 function togglePlay() {
     ensureAudioContextResumed();
-    const isPlaying = !audioPlayer.paused && audioPlayer.src && audioPlayer.readyState > 0;
+    const isCurrentlyActive = (!audioPlayer.paused && Boolean(audioPlayer.currentSrc || audioPlayer.src))
+        || ((isSwitchingStation || playCheckTimeout !== null || hlsInstance !== null) && !isPausedByExternalMedia);
 
-    if (isPlaying) {
+    if (isCurrentlyActive) {
         stopRadioStream();
-        showToast('Radio Stream Stopped', 'square');
     } else {
         const list = currentSource === 'search' ? currentStations : currentPlaylist;
         if (list.length > 0) {
@@ -5713,10 +5699,8 @@ function togglePlaylistStation(station) {
     if (index > -1) {
         currentPlaylist.splice(index, 1);
         syncPlaylistActiveIndexAfterRemoval(index);
-        showToast('Removed from Favorites', 'trash-2');
     } else {
         currentPlaylist.push(station);
-        showToast('Saved to Favorites', 'heart');
     }
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
@@ -5745,20 +5729,15 @@ function togglePlaylistDeleteMode() {
     localStorage.setItem('fm_allow_playlist_delete', isPlaylistDeleteAllowed);
     updatePlaylistDeleteUI();
     renderPlaylist();
-    showToast(isPlaylistDeleteAllowed ? 'Playlist Delete Enabled' : 'Playlist Delete Locked', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
 }
 
 function removeFromPlaylist(index) {
-    if (!isPlaylistDeleteAllowed) {
-        showToast('Playlist delete is OFF in Deck Settings', 'lock');
-        return;
-    }
+    if (!isPlaylistDeleteAllowed) return;
     if (index < 0 || index >= currentPlaylist.length) return;
     currentPlaylist.splice(index, 1);
     syncPlaylistActiveIndexAfterRemoval(index);
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
-    showToast('Removed from Favorites', 'trash-2');
 }
 
 function updateActiveCat(label) {
@@ -5954,9 +5933,6 @@ function setAppFontSize(size, notify = false, persist = true) {
         sel.value = normalized;
     });
 
-    if (notify && typeof showToast === 'function') {
-        showToast(`Font Size: ${config.label}`, 'type');
-    }
     scheduleMobilePortraitDockSync();
     scheduleStationNameMarqueeCheck();
 }
@@ -5975,21 +5951,18 @@ function toggleHDEQ() {
     isHDEQEnabled = !isHDEQEnabled;
     eqHdBtn.classList.toggle('active', isHDEQEnabled);
     applyAudioFXSettings();
-    showToast(isHDEQEnabled ? 'HD Audio & EQ Active' : 'HD Audio Off', 'sliders');
 }
 
 function toggleDJBoost() {
     isDJBoostEnabled = !isDJBoostEnabled;
     djBoostBtn.classList.toggle('active', isDJBoostEnabled);
     applyAudioFXSettings();
-    showToast(isDJBoostEnabled ? 'DJ Beats Boost Active' : 'DJ Boost Off', 'zap');
 }
 
 function toggle3DSurround() {
     is3DSurroundEnabled = !is3DSurroundEnabled;
     surround3dBtn.classList.toggle('active', is3DSurroundEnabled);
     applyAudioFXSettings();
-    showToast(is3DSurroundEnabled ? '3D Surround Active' : '3D Sound Off', 'disc');
 }
 
 function toggleVolBoost(e) {
@@ -5999,40 +5972,45 @@ function toggleVolBoost(e) {
         volCheckContainer.classList.toggle('active', isVolBoostEnabled);
     }
     applyAudioFXSettings();
-    showToast(isVolBoostEnabled ? 'Volume Boost ON' : 'Volume Boost OFF', 'volume-2');
 }
 
-function toggleSmartAutoScan() {
-    if (!smartAutoScanBtn) return;
-    isSmartScanning = !isSmartScanning;
-    smartAutoScanBtn.classList.toggle('scanning', isSmartScanning);
-    if (isSmartScanning) {
-        smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
-        smartAutoScanBtn.style.background = 'var(--accent-color)';
-        smartAutoScanBtn.style.color = '#fff';
-        if (window.lucide) lucide.createIcons();
-        showToast('Auto Scan Started', 'zap');
-        playSmartScanStation();
-    } else {
+function stopSmartAutoScanUI() {
+    if (smartScanTimeout) {
+        clearTimeout(smartScanTimeout);
+        smartScanTimeout = null;
+    }
+    if (!isSmartScanning) return;
+    isSmartScanning = false;
+    if (smartAutoScanBtn) {
+        smartAutoScanBtn.classList.remove('scanning');
         smartAutoScanBtn.innerHTML = '<i data-lucide="zap"></i><span>Auto Scan</span>';
         smartAutoScanBtn.style.background = '';
         smartAutoScanBtn.style.color = '';
         if (window.lucide) lucide.createIcons();
-        clearTimeout(smartScanTimeout);
-        showToast('Auto Scan Stopped', 'stop-circle');
     }
 }
 
-function setAutoScanDuration(seconds, showNotification = true) {
+function toggleSmartAutoScan() {
+    if (!smartAutoScanBtn) return;
+    if (isSmartScanning) {
+        stopSmartAutoScanUI();
+        return;
+    }
+    isSmartScanning = true;
+    smartAutoScanBtn.classList.add('scanning');
+    smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
+    smartAutoScanBtn.style.background = 'var(--accent-color)';
+    smartAutoScanBtn.style.color = '#fff';
+    if (window.lucide) lucide.createIcons();
+    playSmartScanStation();
+}
+
+function setAutoScanDuration(seconds) {
     autoScanDuration = parseInt(seconds, 10) || 7;
     localStorage.setItem('fm_auto_scan_duration', autoScanDuration);
 
     const selectMenu = document.getElementById('auto-scan-speed-menu-select');
     if (selectMenu) selectMenu.value = autoScanDuration;
-
-    if (showNotification) {
-        showToast(`Auto Scan set to ${autoScanDuration}s per station`, 'timer');
-    }
 
     if (isSmartScanning) {
         clearTimeout(smartScanTimeout);
@@ -6057,20 +6035,17 @@ function setSleepTimer(minutes) {
     if (sleepTimerSelect) sleepTimerSelect.value = minutes;
     if (minutes === 0) {
         if (timerBadge) timerBadge.style.display = 'none';
-        showToast('Sleep Timer Off', 'clock');
         return;
     }
     if (timerBadge) {
         timerBadge.style.display = 'block';
         timerBadge.textContent = `${minutes}m`;
     }
-    showToast(`Sleep Timer set to ${minutes} min`, 'clock');
 
     sleepTimerId = setTimeout(() => {
         stopRadioStream();
         if (timerBadge) timerBadge.style.display = 'none';
         if (sleepTimerSelect) sleepTimerSelect.value = 0;
-        showToast('Radio stream stopped by Sleep Timer', 'moon');
     }, minutes * 60 * 1000);
 }
 
@@ -6429,10 +6404,6 @@ function toggleBlockRadioMode() {
     updateBlockRadioUI();
     renderStations();
     renderPlaylist();
-    showToast(
-        isBlockRadioModeActive ? 'Block Radio Mode Active - Checkboxes shown on stations' : 'Block Radio Mode Off - Checkboxes hidden',
-        isBlockRadioModeActive ? 'shield-alert' : 'shield-off'
-    );
 }
 window.toggleBlockRadioMode = toggleBlockRadioMode;
 
@@ -6504,18 +6475,15 @@ function updateBlockedBadge() {
 
 function addBlockedName(name) {
     if (!name || !name.trim()) {
-        showToast('Please enter a station name to block', 'error');
         return false;
     }
     const cleanName = name.trim();
     const lower = cleanName.toLowerCase();
     if (blockedStationNames.some(b => b.toLowerCase() === lower)) {
-        showToast(`"${cleanName}" is already in block list`, 'info');
         return false;
     }
     blockedStationNames.push(cleanName);
     saveBlockedNames();
-    showToast(`Blocked station: "${cleanName}"`, 'success');
     renderBlockedNamesList();
     refreshStationsAfterBlockChange();
     return true;
@@ -6523,9 +6491,8 @@ function addBlockedName(name) {
 
 function removeBlockedName(index) {
     if (index >= 0 && index < blockedStationNames.length) {
-        const removed = blockedStationNames.splice(index, 1)[0];
+        blockedStationNames.splice(index, 1);
         saveBlockedNames();
-        showToast(`Unblocked: "${removed}"`, 'info');
         renderBlockedNamesList();
         refreshStationsAfterBlockChange();
     }
@@ -6534,12 +6501,10 @@ window.removeBlockedName = removeBlockedName;
 
 function unblockAllNames() {
     if (blockedStationNames.length === 0) {
-        showToast('No blocked stations to clear', 'info');
         return;
     }
     blockedStationNames = [];
     saveBlockedNames();
-    showToast('All blocked station names cleared', 'success');
     renderBlockedNamesList();
     refreshStationsAfterBlockChange();
 }
@@ -6574,7 +6539,6 @@ function refreshStationsAfterBlockChange() {
                 if (playerStatus) playerStatus.textContent = 'Stopped';
             }
         }
-        showToast('Currently playing station was blocked', 'warning');
     } else if (prevSource === 'search' && prevActiveStation) {
         const updatedIndex = currentStations.findIndex(s => isSameStation(s, prevActiveStation));
         if (updatedIndex > -1) {
@@ -6638,6 +6602,11 @@ function setupBlockRadioModal() {
         modal.onclick = (e) => {
             if (e.target === modal) closeModal();
         };
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
     }
 
     const handleAdd = () => {

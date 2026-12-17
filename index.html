@@ -520,15 +520,15 @@
         <!-- Fixed Bottom Floating Deck Controls -->
         <footer class="player-controls glass">
             <div class="main-controls">
-                <button id="prev-btn" class="control-btn nav-ctrl-btn" title="Previous Station">
+                <button type="button" id="prev-btn" class="control-btn nav-ctrl-btn" title="Previous Station" aria-label="Previous Station">
                     <i data-lucide="skip-back"></i>
                 </button>
 
-                <button id="play-pause-btn" class="control-btn play-btn" title="Play/Pause">
+                <button type="button" id="play-pause-btn" class="control-btn play-btn" title="Play/Pause" aria-label="Play or Pause">
                     <i data-lucide="play" id="play-icon"></i>
                 </button>
 
-                <button id="next-btn" class="control-btn nav-ctrl-btn" title="Next Station">
+                <button type="button" id="next-btn" class="control-btn nav-ctrl-btn" title="Next Station" aria-label="Next Station">
                     <i data-lucide="skip-forward"></i>
                 </button>
             </div>
@@ -536,9 +536,6 @@
 
         <!-- Hidden Audio Element -->
         <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
-        <!-- Keep-Alive Audio for Background Playback -->
-        <audio id="keep-alive-audio" loop preload="auto" playsinline webkit-playsinline
-            src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
     </div>
 
     <!-- Block Radio Modal -->
@@ -658,29 +655,23 @@
         // Initialize Lucide icons
         lucide.createIcons();
 
-        // Mouse-following Parallax Glowing Blobs
-        document.addEventListener('mousemove', (e) => {
-            const x = e.clientX;
-            const y = e.clientY;
+        // Mouse-following Parallax Glowing Blobs (cached references)
+        const parallaxBlob1 = document.querySelector('.blob-1');
+        const parallaxBlob2 = document.querySelector('.blob-2');
+        const parallaxBlob3 = document.querySelector('.blob-3');
+        if (parallaxBlob1 && parallaxBlob2 && parallaxBlob3) {
+            document.addEventListener('mousemove', (e) => {
+                if (document.hidden) return;
+                const halfW = window.innerWidth / 2;
+                const halfH = window.innerHeight / 2;
+                const dx = e.clientX - halfW;
+                const dy = e.clientY - halfH;
 
-            const blob1 = document.querySelector('.blob-1');
-            const blob2 = document.querySelector('.blob-2');
-            const blob3 = document.querySelector('.blob-3');
-
-            if (blob1 && blob2 && blob3) {
-                const moveX1 = (x - window.innerWidth / 2) * 0.04;
-                const moveY1 = (y - window.innerHeight / 2) * 0.04;
-                blob1.style.transform = `translate(${moveX1}px, ${moveY1}px)`;
-
-                const moveX2 = (x - window.innerWidth / 2) * -0.04;
-                const moveY2 = (y - window.innerHeight / 2) * -0.04;
-                blob2.style.transform = `translate(${moveX2}px, ${moveY2}px)`;
-
-                const moveX3 = (x - window.innerWidth / 2) * 0.02;
-                const moveY3 = (y - window.innerHeight / 2) * 0.02;
-                blob3.style.transform = `translate(${moveX3}px, ${moveY3}px)`;
-            }
-        });
+                parallaxBlob1.style.transform = `translate(${dx * 0.04}px, ${dy * 0.04}px)`;
+                parallaxBlob2.style.transform = `translate(${dx * -0.04}px, ${dy * -0.04}px)`;
+                parallaxBlob3.style.transform = `translate(${dx * 0.02}px, ${dy * 0.02}px)`;
+            }, { passive: true });
+        }
     </script>
 </body>
 
