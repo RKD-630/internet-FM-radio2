@@ -2651,7 +2651,6 @@ const currentStationName = document.getElementById('current-station-name');
 const currentStationMeta = document.getElementById('current-station-meta');
 const currentStationImg = document.getElementById('current-station-info-img');
 const addToPlaylistBtn = document.getElementById('add-to-playlist-btn');
-const favHeartIcon = document.getElementById('fav-heart-icon');
 const resultsCount = document.getElementById('results-count');
 const mainLoader = document.getElementById('main-loader');
 const nowPlayingCard = document.querySelector('.now-playing-card');
@@ -2659,11 +2658,9 @@ const quickControlsToggle = document.getElementById('quick-controls-toggle');
 const quickControlsMenu = document.getElementById('quick-controls-menu');
 const tabRefreshBtn = document.getElementById('tab-refresh-btn');
 const themeToggle = document.getElementById('theme-toggle');
-const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 const playlistDeleteToggle = document.getElementById('playlist-delete-toggle');
 const playlistDeleteLabel = document.getElementById('playlist-delete-label');
-const playlistDeleteIcon = document.getElementById('playlist-delete-icon');
 const eqHdBtn = document.getElementById('eq-hd-btn');
 const djBoostBtn = document.getElementById('dj-boost-btn');
 const surround3dBtn = document.getElementById('3d-surround-btn');
@@ -2696,6 +2693,9 @@ let isDraggingHeroVol = false;
 let volDragStartX = 0;
 let volDragStartValue = 30;
 let volHudTimeout = null;
+let suppressHeroClickUntil = 0;
+let isIntroSplashDismissed = false;
+let pendingStartFromIntroSplash = false;
 
 function syncVolumeMuteUIState(level) {
     const isZero = level <= 0;
@@ -2733,7 +2733,6 @@ function setupHeroVolumeDrag() {
     let scrollStartTop = 0;
     let dragDirectionLocked = null; // 'horizontal' | 'vertical' | null
     let didHeroDrag = false;
-    let suppressHeroDockTapUntil = 0;
 
     // Mouse Drag
     heroSec.addEventListener('mousedown', (e) => {
@@ -2790,7 +2789,7 @@ function setupHeroVolumeDrag() {
     document.addEventListener('mouseup', () => {
         if (isDraggingHeroVol) {
             if (didHeroDrag) {
-                suppressHeroDockTapUntil = Date.now() + 260;
+                suppressHeroClickUntil = Date.now() + 260;
             }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
@@ -2845,7 +2844,7 @@ function setupHeroVolumeDrag() {
     const endTouch = () => {
         if (isDraggingHeroVol) {
             if (didHeroDrag) {
-                suppressHeroDockTapUntil = Date.now() + 260;
+                suppressHeroClickUntil = Date.now() + 260;
             }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
@@ -2860,7 +2859,7 @@ function setupHeroVolumeDrag() {
     // Clean stationary tap on the docked mobile portrait radio bar scrolls back to full deck
     heroSec.addEventListener('click', (e) => {
         if (!document.body.classList.contains('mobile-portrait-hero-docked')) return;
-        if (Date.now() < suppressHeroDockTapUntil) return;
+        if (Date.now() < suppressHeroClickUntil) return;
         if (e.target.closest('button, input, a, label, .fav-heart-btn')) return;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -3222,8 +3221,51 @@ window.addEventListener('orientationchange', () => {
     }, 80);
 });
 
+function setupIntroSplash() {
+    const introOverlay = document.getElementById('intro-splash-overlay');
+    if (!introOverlay) {
+        isIntroSplashDismissed = true;
+        return false;
+    }
+    isIntroSplashDismissed = false;
+
+    const dismissAndStart = (e) => {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (isIntroSplashDismissed) return;
+        isIntroSplashDismissed = true;
+
+        markUserInteraction();
+        ensureAudioContextResumed();
+        introOverlay.classList.add('is-hidden');
+        introOverlay.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+            if (introOverlay.classList.contains('is-hidden')) {
+                introOverlay.style.display = 'none';
+            }
+        }, 300);
+
+        if (currentStations.length > 0) {
+            const targetIdx = (currentStationIndex >= 0 && currentStationIndex < currentStations.length) ? currentStationIndex : 0;
+            playStation(targetIdx, 'search');
+        } else {
+            pendingStartFromIntroSplash = true;
+            if (playerStatus) playerStatus.textContent = 'Starting Radio...';
+        }
+    };
+
+    introOverlay.addEventListener('click', dismissAndStart);
+    introOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.code === 'Space') {
+            dismissAndStart(e);
+        }
+    });
+    return true;
+}
+
 // Initialize Application
 function init() {
+    const hasIntroSplash = setupIntroSplash();
     setupEventListeners();
     setupHeroVolumeDrag();
     setupBlockRadioModal();
@@ -3232,7 +3274,7 @@ function init() {
     loadTheme();
     if (indiaCats) indiaCats.style.display = currentMode === 'India' ? 'flex' : 'none';
     if (globalCats) globalCats.style.display = currentMode === 'Global' ? 'flex' : 'none';
-    fetchStations('', 'India', '', true);
+    fetchStations('', 'India', '', !hasIntroSplash);
     updatePlaylistDeleteUI();
     renderPlaylist();
     if (volBoostCheck) {
@@ -3450,31 +3492,64 @@ function setupEventListeners() {
         tabRefreshBtn.addEventListener('click', () => fetchStations(lastQuery, lastCountry, lastTag));
     }
 
-    // Fullscreen
-    const handleFSChange = () => {
-        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    // Fullscreen (scoped exclusively to #hero-section double-click / double-tap)
+    const heroSectionEl = document.getElementById('hero-section');
+    const getNativeFullscreenEl = () => (
+        document.fullscreenElement
+        || document.webkitFullscreenElement
+        || document.mozFullScreenElement
+        || document.msFullscreenElement
+        || null
+    );
+
+    const applyFullscreenClasses = (isFS) => {
         document.documentElement.classList.toggle('is-fullscreen', isFS);
+        document.body.classList.toggle('is-fullscreen', isFS);
         if (isFS) {
-            document.body.classList.add('is-fullscreen');
             const regionalMenu = document.getElementById('regional-dropdown-menu');
             if (regionalMenu) regionalMenu.style.display = 'none';
-        } else {
-            document.body.classList.remove('is-fullscreen');
         }
         updateMobilePortraitDockedHero();
         scheduleStationNameMarqueeCheck();
     };
 
-    // Fullscreen Toggle Helper
+    const handleFSChange = () => {
+        applyFullscreenClasses(Boolean(getNativeFullscreenEl()));
+    };
+
     const toggleFullscreen = () => {
-        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-        if (!isFS) {
+        const nativeFS = getNativeFullscreenEl();
+        const isCurrentlyFS = Boolean(nativeFS || document.body.classList.contains('is-fullscreen'));
+
+        if (!isCurrentlyFS) {
             const el = document.documentElement;
             const reqFS = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-            if (reqFS) reqFS.call(el).catch(err => console.log(err));
+            if (reqFS) {
+                try {
+                    const res = reqFS.call(el);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => applyFullscreenClasses(true));
+                    }
+                } catch (err) {
+                    applyFullscreenClasses(true);
+                }
+            } else {
+                applyFullscreenClasses(true);
+            }
         } else {
             const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-            if (exitFS) exitFS.call(document);
+            if (nativeFS && exitFS) {
+                try {
+                    const res = exitFS.call(document);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => applyFullscreenClasses(false));
+                    }
+                } catch (err) {
+                    applyFullscreenClasses(false);
+                }
+            } else {
+                applyFullscreenClasses(false);
+            }
         }
     };
 
@@ -3502,16 +3577,72 @@ function setupEventListeners() {
         });
     }
 
-    // Double click window / hero section to toggle fullscreen
-    document.addEventListener('dblclick', (e) => {
-        if (e.target.closest('input, textarea, select, button, a, label, .fav-heart-btn, .modal-overlay, .quick-controls-menu, .regional-dropdown-menu')) {
-            return;
+    // Double-click or double-tap ONLY inside #hero-section to toggle fullscreen
+    if (heroSectionEl) {
+        const isIgnoredHeroTarget = (target) => (
+            Boolean(target && target.closest('input, textarea, select, button, a, label, .fav-heart-btn, .vinyl-wrapper, #current-station-info-img'))
+        );
+
+        let lastHeroFullscreenToggleAt = 0;
+        let lastHeroTapAt = 0;
+        let heroTouchStartX = 0;
+        let heroTouchStartY = 0;
+        let heroTouchMoved = false;
+
+        heroSectionEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1 || isIgnoredHeroTarget(e.target)) {
+                heroTouchMoved = true;
+                return;
+            }
+            heroTouchStartX = e.touches[0].clientX;
+            heroTouchStartY = e.touches[0].clientY;
+            heroTouchMoved = false;
+        }, { passive: true });
+
+        heroSectionEl.addEventListener('touchmove', (e) => {
+            if (heroTouchMoved || e.touches.length !== 1) return;
+            const dx = e.touches[0].clientX - heroTouchStartX;
+            const dy = e.touches[0].clientY - heroTouchStartY;
+            if (Math.hypot(dx, dy) > 8) {
+                heroTouchMoved = true;
+            }
+        }, { passive: true });
+
+        heroSectionEl.addEventListener('touchend', (e) => {
+            if (heroTouchMoved || document.body.classList.contains('mobile-portrait-hero-docked') || isIgnoredHeroTarget(e.target)) {
+                lastHeroTapAt = 0;
+                return;
+            }
+            const now = Date.now();
+            if (lastHeroTapAt > 0 && (now - lastHeroTapAt) <= 320) {
+                lastHeroTapAt = 0;
+                lastHeroFullscreenToggleAt = now;
+                if (e.cancelable) e.preventDefault();
+                toggleFullscreen();
+            } else {
+                lastHeroTapAt = now;
+            }
+        });
+
+        heroSectionEl.addEventListener('dblclick', (e) => {
+            if (isIgnoredHeroTarget(e.target)) return;
+            if (document.body.classList.contains('mobile-portrait-hero-docked')) return;
+            if (Date.now() - lastHeroFullscreenToggleAt < 450) return;
+
+            e.preventDefault();
+            if (window.getSelection) {
+                const sel = window.getSelection();
+                if (sel && typeof sel.removeAllRanges === 'function') sel.removeAllRanges();
+            }
+            lastHeroFullscreenToggleAt = Date.now();
+            toggleFullscreen();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !getNativeFullscreenEl() && document.body.classList.contains('is-fullscreen')) {
+            applyFullscreenClasses(false);
         }
-        if (document.body.classList.contains('mobile-portrait-hero-docked') && e.target.closest('#hero-section')) {
-            return;
-        }
-        e.preventDefault();
-        toggleFullscreen();
     });
 
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
@@ -3550,6 +3681,27 @@ function setupEventListeners() {
     playPauseBtn.addEventListener('click', togglePlay);
     prevBtn.addEventListener('click', playPrevious);
     nextBtn.addEventListener('click', playNext);
+
+    // Clicking the station logo inside #hero-section plays the next radio station
+    const vinylWrapperEl = document.getElementById('vinyl-wrapper');
+    if (vinylWrapperEl) {
+        vinylWrapperEl.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('#add-to-playlist-btn')) return;
+            if (Date.now() < suppressHeroClickUntil) return;
+            if (document.body.classList.contains('mobile-portrait-hero-docked')) return;
+            e.stopPropagation();
+            markUserInteraction();
+            playNext();
+        });
+        vinylWrapperEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.code === 'Space') {
+                e.preventDefault();
+                e.stopPropagation();
+                markUserInteraction();
+                playNext();
+            }
+        });
+    }
 
     // Playlist Add / Heart Button
     addToPlaylistBtn.addEventListener('click', () => {
@@ -3600,6 +3752,16 @@ function setupEventListeners() {
 
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
+        if (!isIntroSplashDismissed) {
+            if (e.code === 'Space' || e.key === 'Enter') {
+                const introOverlay = document.getElementById('intro-splash-overlay');
+                if (introOverlay) {
+                    e.preventDefault();
+                    introOverlay.click();
+                }
+            }
+            return;
+        }
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         switch (e.code) {
             case 'Space': e.preventDefault(); togglePlay(); break;
@@ -4934,8 +5096,10 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
         renderStations();
         resultsCount.textContent = `${currentStations.length} stations found`;
 
+        const shouldAutoStart = autoPlay || pendingStartFromIntroSplash;
+        pendingStartFromIntroSplash = false;
         if (currentStations.length > 0) {
-            if (autoPlay) {
+            if (shouldAutoStart) {
                 playStation(0, 'search');
             } else {
                 currentStationIndex = 0;
@@ -4944,10 +5108,12 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
             }
         }
     } catch (error) {
+        pendingStartFromIntroSplash = false;
         console.error('Fetch error:', error);
         rawFetchedStations = [];
         currentStations = [];
-        stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server. Retrying...</p></div>';
+        if (resultsCount) resultsCount.textContent = '0 stations found';
+        stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server.</p><button type="button" class="primary-btn" onclick="fetchStations(lastQuery, lastCountry, lastTag)">Retry</button></div>';
     } finally {
         mainLoader.style.display = 'none';
     }
@@ -5445,7 +5611,7 @@ function playStation(index, source = 'search', element = null, options = {}) {
             hlsInstance.on(Hls.Events.ERROR, (event, data) => {
                 if (attemptToken !== activePlaybackToken || handledFatal) return;
                 if (!data || !data.fatal) return;
-                if (!isRadioDesiredOn || isPausedByExternalMedia) return;
+                if (isPausedByExternalMedia) return;
 
                 switch (data.type) {
                     case Hls.ErrorTypes.NETWORK_ERROR: {
@@ -5555,6 +5721,30 @@ function updateQueueInfo() {
     }, 3000);
 }
 
+function updateLucideIconElement(iconId, iconName, fallbackContainer = null) {
+    let target = document.getElementById(iconId);
+    if (!target && fallbackContainer) {
+        target = fallbackContainer.querySelector('[data-lucide], svg');
+    }
+    if (!target) return;
+    if (target.tagName && target.tagName.toLowerCase() === 'svg' && target.getAttribute('data-lucide') === iconName) {
+        return;
+    }
+    const replacement = document.createElement('i');
+    replacement.setAttribute('data-lucide', iconName);
+    if (iconId) replacement.id = iconId;
+    target.replaceWith(replacement);
+    if (window.lucide) lucide.createIcons();
+}
+
+function syncHeroFavButton(station) {
+    const isFav = Boolean(station && currentPlaylist.some(s => s.stationuuid === station.stationuuid));
+    updateLucideIconElement('fav-heart-icon', isFav ? 'heart' : 'heart-off', addToPlaylistBtn);
+    if (addToPlaylistBtn) {
+        addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
+    }
+}
+
 function updatePlayerUI(station) {
     const name = (station.name || 'Unknown Station').toUpperCase();
     const country = station.country || 'Global';
@@ -5566,13 +5756,7 @@ function updatePlayerUI(station) {
         applyOriginalStationLogo(currentStationImg, station);
     }
 
-    const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
-    if (favHeartIcon) {
-        favHeartIcon.setAttribute('data-lucide', isFav ? 'heart' : 'heart-off');
-        if (addToPlaylistBtn) {
-            addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
-        }
-    }
+    syncHeroFavButton(station);
     updateQueueInfo();
     highlightActiveStation();
     updateMediaSessionMetadata(station);
@@ -5692,7 +5876,10 @@ function togglePlaylistStation(station) {
     }
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
-    updatePlayerUI(station);
+    renderStations();
+    const activeStation = getActiveStation();
+    syncHeroFavButton(activeStation || station);
+    updateQueueInfo();
 }
 
 function togglePlaylistById(uuid) {
@@ -5706,10 +5893,7 @@ function updatePlaylistDeleteUI() {
     if (playlistDeleteLabel) {
         playlistDeleteLabel.textContent = isPlaylistDeleteAllowed ? 'ON' : 'OFF';
     }
-    if (playlistDeleteIcon) {
-        playlistDeleteIcon.setAttribute('data-lucide', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
-        if (window.lucide) lucide.createIcons();
-    }
+    updateLucideIconElement('playlist-delete-icon', isPlaylistDeleteAllowed ? 'trash-2' : 'lock', playlistDeleteToggle);
 }
 
 function togglePlaylistDeleteMode() {
@@ -5726,6 +5910,9 @@ function removeFromPlaylist(index) {
     syncPlaylistActiveIndexAfterRemoval(index);
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
+    renderStations();
+    syncHeroFavButton(getActiveStation());
+    updateQueueInfo();
 }
 
 function updateActiveCat(label) {
@@ -5858,19 +6045,12 @@ function setTheme(theme) {
     document.body.setAttribute('data-theme', theme);
     localStorage.setItem('fm_theme', theme);
 
-    if (themeIcon) {
-        themeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
-    }
-    const headerThemeIcon = document.getElementById('header-theme-icon');
-    if (headerThemeIcon) {
-        headerThemeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
-    }
+    const themeIconName = theme === 'light' ? 'sun' : 'moon';
+    updateLucideIconElement('theme-icon', themeIconName, themeToggle);
     const headerThemeBtn = document.getElementById('header-theme-btn');
+    updateLucideIconElement('header-theme-icon', themeIconName, headerThemeBtn);
     if (headerThemeBtn) {
         headerThemeBtn.setAttribute('title', theme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme');
-    }
-    if (window.lucide) {
-        lucide.createIcons();
     }
     if (themeLabel) {
         themeLabel.textContent = theme === 'light' ? 'Light' : 'Dark';

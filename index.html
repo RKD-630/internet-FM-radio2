@@ -15,7 +15,7 @@
         content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src * blob: data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
     <title>RKD FM | Next-Gen Internet Radio Discovery</title>
     <meta name="description"
-        content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite stations with futuristic audio visualizers.">
+        content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite radio stations.">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +53,18 @@
             else if (savedFontSize === 'minext') document.documentElement.style.fontSize = '55%';
         })();
     </script>
+    <!-- Full-Screen Welcome / Intro Logo Overlay -->
+    <div id="intro-splash-overlay" class="intro-splash-overlay" role="button" tabindex="0"
+        aria-label="Start RKD Radio Network and play station">
+        <div class="intro-splash-content">
+            <img src="rkd_intro_logo.jpg" alt="RKD Radio Network - The Beat of the City" class="intro-splash-img">
+            <div class="intro-splash-hint">
+                <i data-lucide="play"></i>
+                <span>Tap Logo to Start Radio</span>
+            </div>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- Dynamic Background Lights -->
         <div class="blob blob-1"></div>
@@ -251,10 +263,11 @@
 
                 <div class="now-playing-card glass">
                     <div class="station-visual">
-                        <div class="vinyl-wrapper" id="vinyl-wrapper">
+                        <div class="vinyl-wrapper" id="vinyl-wrapper" role="button" tabindex="0"
+                            title="Click logo to play next station" aria-label="Station logo, click to play next station">
                             <div class="vinyl-groove"></div>
                             <img id="current-station-info-img" src="logo.png" alt="Station Logo"
-                                title="Click to save to playlist" loading="eager" fetchpriority="high"
+                                title="Click logo to play next station" loading="eager" fetchpriority="high"
                                 referrerpolicy="no-referrer">
                             <div class="center-spindle"></div>
                         </div>
@@ -631,7 +644,7 @@
                             <strong>5. Auto Scan, Sleep Timer &amp; Fullscreen</strong>
                             <span>Use <b>Auto Scan</b> to preview stations automatically, configure scan speed, <b>Sleep
                                     Timer</b>, or <b>Block Radio</b> in <b>Deck Settings</b>, and <b>double-click</b>
-                                the deck for fullscreen mode.</span>
+                                the <b>Now Playing (hero)</b> section for fullscreen mode.</span>
                         </div>
                     </div>
                 </div>
