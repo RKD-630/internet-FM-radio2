@@ -2441,8 +2441,6 @@ let eqHdTrebleFilter = null;
 let eqHdMidFilter = null;
 let surroundDelayNode = null;
 let surroundFeedbackGain = null;
-let analyserNode = null;
-let freqDataArray = null;
 
 function initAudioEngine() {
     if (audioCtx) return;
@@ -2498,15 +2496,7 @@ function initAudioEngine() {
         surroundFeedbackGain = audioCtx.createGain();
         surroundFeedbackGain.gain.value = 0;
 
-        // 5. Real-time Frequency Analyser Node (feeds station-visual equalizer light glow)
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 512;
-        analyserNode.smoothingTimeConstant = 0.78;
-        analyserNode.minDecibels = -88;
-        analyserNode.maxDecibels = -18;
-        freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
-
-        // 6. Master Gain Node (2.2x Output Boost when Vol-Boost is checked) + Soft Limiter
+        // 5. Master Gain Node (2.2x Output Boost when Vol-Boost is checked) + Soft Limiter
         masterGainNode = audioCtx.createGain();
         masterGainNode.gain.value = isVolBoostEnabled ? (currentVolumeLevel / 100) * 2.2 : (currentVolumeLevel / 100);
 
@@ -2518,18 +2508,17 @@ function initAudioEngine() {
         masterLimiterNode.release.value = 0.15;
 
         // Connect Processing Graph:
-        // source -> djBass -> eqHdTreble -> eqHdMid -> analyser -> masterGain -> limiter -> destination
+        // source -> djBass -> eqHdTreble -> eqHdMid -> masterGain -> limiter -> destination
         sourceNode.connect(djBassFilter);
         djBassFilter.connect(eqHdTrebleFilter);
         eqHdTrebleFilter.connect(eqHdMidFilter);
-        eqHdMidFilter.connect(analyserNode);
+        eqHdMidFilter.connect(masterGainNode);
 
         // Parallel 3D Surround Spatial Routing
         eqHdMidFilter.connect(surroundDelayNode);
         surroundDelayNode.connect(surroundFeedbackGain);
-        surroundFeedbackGain.connect(analyserNode);
+        surroundFeedbackGain.connect(masterGainNode);
 
-        analyserNode.connect(masterGainNode);
         masterGainNode.connect(masterLimiterNode);
         masterLimiterNode.connect(audioCtx.destination);
 
@@ -3236,7 +3225,6 @@ window.addEventListener('orientationchange', () => {
 // Initialize Application
 function init() {
     setupEventListeners();
-    setupStationAudioAura();
     setupHeroVolumeDrag();
     setupBlockRadioModal();
     setupHowToPlayModal();
@@ -6062,312 +6050,6 @@ function releaseWakeLock() {
 }
 
 // Dynamic Station Audio Background Equalizer Light Glow Render Loop
-function traceRoundedRectPath(ctx, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.lineTo(x + w - radius, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-    ctx.lineTo(x + w, y + h - radius);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-    ctx.lineTo(x + radius, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-    ctx.lineTo(x, y + radius);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
-    ctx.closePath();
-}
-
-function getBandAverage(data, startBin, endBin) {
-    let sum = 0;
-    const end = Math.min(endBin, data.length - 1);
-    const count = Math.max(1, end - startBin + 1);
-    for (let i = startBin; i <= end; i++) {
-        sum += data[i];
-    }
-    return sum / (count * 255);
-}
-
-function setupStationAudioAura() {
-    const stationAudioAura = document.getElementById('station-audio-aura');
-    const eqCanvas = document.getElementById('station-eq-canvas');
-    if (!stationAudioAura && !eqCanvas) return;
-
-    const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
-    const BAR_COUNT = 24;
-    const smoothedBars = new Float32Array(BAR_COUNT);
-    let smoothBass = 0;
-    let smoothMid = 0;
-    let smoothTreble = 0;
-    let zeroSignalFrames = 0;
-    let canvasClearedIdle = false;
-    let canvasW = 0;
-    let canvasH = 0;
-
-    function syncCanvasSize() {
-        if (!eqCanvas || !eqCtx) return;
-        const rect = eqCanvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (eqCanvas.width !== targetW || eqCanvas.height !== targetH) {
-            eqCanvas.width = targetW;
-            eqCanvas.height = targetH;
-        }
-        canvasW = rect.width;
-        canvasH = rect.height;
-        eqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    syncCanvasSize();
-    if (eqCanvas && typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(syncCanvasSize);
-        ro.observe(eqCanvas);
-    } else {
-        window.addEventListener('resize', syncCanvasSize);
-    }
-
-    function drawEqualizerGlow(isLight, volFactor, time) {
-        if (!eqCanvas || !eqCtx || !canvasW || !canvasH) return;
-
-        eqCtx.clearRect(0, 0, canvasW, canvasH);
-
-        const parentVisual = eqCanvas.parentElement;
-        const visualW = parentVisual ? parentVisual.clientWidth : canvasW;
-        const padX = Math.max(8, (canvasW - visualW) * 0.5);
-        const padY = Math.max(8, (canvasH - (parentVisual ? parentVisual.clientHeight : canvasH)) * 0.5);
-        const innerX = padX;
-        const innerY = padY;
-        const innerW = Math.max(20, canvasW - padX * 2);
-        const innerH = Math.max(20, canvasH - padY * 2);
-        const boxRadius = Math.min(20, innerW * 0.12);
-
-        // 1. Translucent Equalizer Light Glow Columns in front of radio icon
-        eqCtx.save();
-        traceRoundedRectPath(eqCtx, innerX + 6, innerY + 6, innerW - 12, innerH - 12, Math.max(8, boxRadius - 4));
-        eqCtx.clip();
-        if (!isLight) {
-            eqCtx.globalCompositeOperation = 'screen';
-        }
-
-        const colGap = (innerW - 12) / BAR_COUNT;
-        const barWidth = Math.max(2, colGap * 0.56);
-        for (let i = 0; i < BAR_COUNT; i++) {
-            const amp = smoothedBars[i];
-            if (amp <= 0.01) continue;
-
-            const x = innerX + 6 + i * colGap + (colGap - barWidth) * 0.5;
-            const barH = Math.max(6, amp * (innerH - 12) * 0.78);
-            const y = innerY + innerH - 6 - barH;
-            const hue = (190 + (i / BAR_COUNT) * 140 + smoothBass * 40 + time * 14) % 360;
-            const alphaMid = isLight ? Math.min(0.28, 0.06 + amp * 0.22) : Math.min(0.38, 0.08 + amp * 0.3);
-            const alphaTip = isLight ? Math.min(0.55, 0.14 + amp * 0.4) : Math.min(0.68, 0.18 + amp * 0.5);
-
-            const grad = eqCtx.createLinearGradient(x, innerY + innerH - 6, x, y);
-            grad.addColorStop(0, `hsla(${hue}, 95%, ${isLight ? 52 : 55}%, 0.04)`);
-            grad.addColorStop(0.7, `hsla(${(hue + 25) % 360}, 100%, ${isLight ? 54 : 62}%, ${alphaMid})`);
-            grad.addColorStop(1, `hsla(${(hue + 50) % 360}, 100%, ${isLight ? 60 : 72}%, ${alphaTip})`);
-
-            eqCtx.fillStyle = grad;
-            eqCtx.shadowColor = `hsla(${hue}, 100%, 60%, ${isLight ? 0.35 : 0.65})`;
-            eqCtx.shadowBlur = 8 + amp * 10;
-            traceRoundedRectPath(eqCtx, x, y, barWidth, barH, barWidth * 0.5);
-            eqCtx.fill();
-        }
-        eqCtx.restore();
-
-        // 2. Outer Perimeter Frequency Rays radiating out from station-visual frame
-        eqCtx.save();
-        const sideBars = 12;
-        const maxRayOut = Math.max(6, Math.min(padX, padY) - 2);
-        const rayThickness = Math.max(2.5, innerW * 0.022);
-
-        const drawEdgeRays = (edgeIndex) => {
-            const isHorizontal = edgeIndex === 0 || edgeIndex === 2;
-            const edgeLen = isHorizontal ? innerW * 0.82 : innerH * 0.82;
-            const step = edgeLen / sideBars;
-
-            for (let j = 0; j < sideBars; j++) {
-                // Mirror from center outward for balanced symmetry
-                const distFromCenter = Math.abs(j - (sideBars - 1) / 2) / ((sideBars - 1) / 2);
-                const bandOffset = edgeIndex === 2 ? 0 : (edgeIndex === 0 ? 10 : 4);
-                const barIdx = Math.min(BAR_COUNT - 1, Math.round(distFromCenter * 13) + bandOffset);
-                const amp = smoothedBars[barIdx];
-                if (amp <= 0.015) continue;
-
-                const rayLen = (0.18 + amp * 0.82) * maxRayOut;
-                const hue = (185 + distFromCenter * 125 + edgeIndex * 35 + time * 18) % 360;
-                const alpha = isLight
-                    ? Math.min(0.82, 0.22 + amp * 0.62) * volFactor
-                    : Math.min(0.95, 0.28 + amp * 0.7) * volFactor;
-
-                eqCtx.fillStyle = `hsla(${hue}, 100%, ${isLight ? 52 : 64}%, ${alpha})`;
-                eqCtx.shadowColor = `hsla(${hue}, 100%, ${isLight ? 50 : 60}%, ${Math.min(0.9, alpha)})`;
-                eqCtx.shadowBlur = 6 + amp * 12;
-
-                let rx, ry, rw, rh;
-                if (edgeIndex === 0) { // Top edge radiating upward
-                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    ry = innerY - rayLen + 1;
-                    rw = rayThickness;
-                    rh = rayLen;
-                } else if (edgeIndex === 2) { // Bottom edge radiating downward (bass-focused)
-                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    ry = innerY + innerH - 1;
-                    rw = rayThickness;
-                    rh = rayLen;
-                } else if (edgeIndex === 1) { // Right edge radiating right
-                    rx = innerX + innerW - 1;
-                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    rw = rayLen;
-                    rh = rayThickness;
-                } else { // Left edge radiating left
-                    rx = innerX - rayLen + 1;
-                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
-                    rw = rayLen;
-                    rh = rayThickness;
-                }
-
-                traceRoundedRectPath(eqCtx, rx, ry, rw, rh, rayThickness * 0.5);
-                eqCtx.fill();
-            }
-        };
-
-        for (let edge = 0; edge < 4; edge++) {
-            drawEdgeRays(edge);
-        }
-        eqCtx.restore();
-    }
-
-    function animateAura() {
-        requestAnimationFrame(animateAura);
-        if (document.hidden) return;
-
-        const isLight = document.body.getAttribute('data-theme') === 'light';
-        if (isLight) {
-            if (stationAudioAura) stationAudioAura.style.display = 'none';
-            if (eqCanvas) eqCanvas.style.display = 'none';
-            if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
-                eqCtx.clearRect(0, 0, canvasW, canvasH);
-                canvasClearedIdle = true;
-            }
-            return;
-        }
-        if (stationAudioAura) stationAudioAura.style.display = 'block';
-        if (eqCanvas) {
-            eqCanvas.style.display = 'block';
-            if (!canvasW || !canvasH) syncCanvasSize();
-        }
-
-        const isPlaying = !audioPlayer.paused && !audioPlayer.ended && audioPlayer.readyState >= 2;
-        const volFactor = currentVolumeLevel <= 0 ? 0 : Math.min(1.2, 0.5 + (currentVolumeLevel / 100) * 0.7);
-        const time = Date.now() * 0.004;
-
-        let targetBass = 0;
-        let targetMid = 0;
-        let targetTreble = 0;
-        let usedRealFft = false;
-
-        if (isPlaying && volFactor > 0) {
-            if (analyserNode && audioCtx && audioCtx.state === 'running' && freqDataArray) {
-                analyserNode.getByteFrequencyData(freqDataArray);
-                let peak = 0;
-                for (let k = 0; k < 96; k++) {
-                    if (freqDataArray[k] > peak) peak = freqDataArray[k];
-                }
-
-                if (peak > 2) {
-                    zeroSignalFrames = 0;
-                    usedRealFft = true;
-                    const maxBin = Math.min(112, freqDataArray.length - 1);
-                    for (let i = 0; i < BAR_COUNT; i++) {
-                        // Perceptual logarithmic bin mapping from bass to high treble
-                        const normStart = Math.pow(i / BAR_COUNT, 1.55);
-                        const normEnd = Math.pow((i + 1) / BAR_COUNT, 1.55);
-                        const binStart = Math.floor(normStart * maxBin);
-                        const binEnd = Math.max(binStart, Math.floor(normEnd * maxBin));
-                        const rawVal = getBandAverage(freqDataArray, binStart, binEnd);
-                        const shaped = Math.min(1, Math.pow(rawVal, 0.85) * 1.15 * volFactor);
-                        const rate = shaped > smoothedBars[i] ? 0.48 : 0.16;
-                        smoothedBars[i] += (shaped - smoothedBars[i]) * rate;
-                    }
-                    targetBass = Math.min(1, getBandAverage(freqDataArray, 0, 5) * 1.25 * volFactor);
-                    targetMid = Math.min(1, getBandAverage(freqDataArray, 6, 26) * 1.3 * volFactor);
-                    targetTreble = Math.min(1, getBandAverage(freqDataArray, 27, 88) * 1.45 * volFactor);
-                } else {
-                    zeroSignalFrames++;
-                }
-            } else {
-                zeroSignalFrames = 999;
-            }
-
-            // Fallback organic spectrum only if Web Audio is unavailable or stream lacks CORS audio frames
-            if (!usedRealFft && zeroSignalFrames > 45) {
-                for (let i = 0; i < BAR_COUNT; i++) {
-                    const wave = 0.28
-                        + 0.24 * Math.abs(Math.sin(time * 2.1 + i * 0.42))
-                        + 0.18 * Math.abs(Math.cos(time * 3.4 - i * 0.27));
-                    const shaped = Math.min(0.85, wave * volFactor);
-                    smoothedBars[i] += (shaped - smoothedBars[i]) * 0.2;
-                }
-                targetBass = (smoothedBars[1] + smoothedBars[2]) * 0.5;
-                targetMid = (smoothedBars[8] + smoothedBars[10]) * 0.5;
-                targetTreble = (smoothedBars[16] + smoothedBars[19]) * 0.5;
-            } else if (!usedRealFft) {
-                for (let i = 0; i < BAR_COUNT; i++) {
-                    smoothedBars[i] *= 0.86;
-                }
-            }
-        } else {
-            zeroSignalFrames = 0;
-            for (let i = 0; i < BAR_COUNT; i++) {
-                smoothedBars[i] *= 0.84;
-            }
-        }
-
-        smoothBass += (targetBass - smoothBass) * (targetBass > smoothBass ? 0.42 : 0.14);
-        smoothMid += (targetMid - smoothMid) * (targetMid > smoothMid ? 0.4 : 0.15);
-        smoothTreble += (targetTreble - smoothTreble) * (targetTreble > smoothTreble ? 0.4 : 0.15);
-
-        let maxBar = 0;
-        for (let i = 0; i < BAR_COUNT; i++) {
-            if (smoothedBars[i] > maxBar) maxBar = smoothedBars[i];
-        }
-
-        if (stationAudioAura) {
-            stationAudioAura.style.display = 'block';
-            if (isPlaying || maxBar > 0.015) {
-                const energy = smoothBass * 0.5 + smoothMid * 0.32 + smoothTreble * 0.18;
-                const scale = 0.96 + smoothBass * 0.22 + smoothMid * 0.08;
-                const blur = (isLight ? 14 : 16) + energy * 18;
-                const opacity = isLight
-                    ? Math.min(0.68, 0.18 + energy * 0.52)
-                    : Math.min(0.95, 0.34 + energy * 0.62);
-                const hueShift = (190 + smoothBass * 120 + smoothTreble * 90 + time * 24) % 360;
-
-                stationAudioAura.style.transform = `scale(${scale.toFixed(3)})`;
-                stationAudioAura.style.filter = `blur(${blur.toFixed(1)}px)`;
-                stationAudioAura.style.opacity = opacity.toFixed(3);
-                stationAudioAura.style.background = `radial-gradient(circle, hsla(${hueShift}, 100%, ${isLight ? 58 : 62}%, 0.95) 0%, hsla(${(hueShift + 55) % 360}, 100%, ${isLight ? 54 : 55}%, 0.8) 50%, hsla(${(hueShift + 115) % 360}, 95%, 50%, 0.65) 100%)`;
-            } else {
-                stationAudioAura.style.transform = 'scale(0.95)';
-                stationAudioAura.style.filter = 'blur(12px)';
-                stationAudioAura.style.opacity = isLight ? '0.12' : '0.18';
-            }
-        }
-
-        if (maxBar > 0.01) {
-            canvasClearedIdle = false;
-            drawEqualizerGlow(isLight, volFactor || 0.7, time);
-        } else if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
-            eqCtx.clearRect(0, 0, canvasW, canvasH);
-            canvasClearedIdle = true;
-        }
-    }
-
-    animateAura();
-}
-
 // Toggle discovery grid & playlist sections
 function toggleBothSections(btn) {
     const stations = document.getElementById('stations-grid');

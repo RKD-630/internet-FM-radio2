@@ -131,12 +131,6 @@
     box-shadow: 0 0 25px rgba(0, 243, 255, 0.35) !important;
 }
 
-[data-theme="light"] .station-audio-aura,
-[data-theme="light"] .station-eq-canvas {
-    display: none !important;
-    opacity: 0 !important;
-}
-
 [data-theme="light"] .logo-title {
     animation: rkd-text-scan 6s linear infinite, rkd-glow-scan-light 4s ease-in-out infinite alternate;
 }
@@ -1289,36 +1283,6 @@ header {
     z-index: 2;
 }
 
-.station-audio-aura {
-    position: absolute;
-    inset: -16px;
-    border-radius: 2rem;
-    background: radial-gradient(circle, var(--cyan-accent) 0%, var(--accent-color) 50%, var(--primary-color) 100%);
-    opacity: 0.2;
-    filter: blur(16px);
-    z-index: 0;
-    pointer-events: none;
-    transform: scale(0.96);
-    transition: opacity 0.25s ease, transform 0.12s ease-out;
-    will-change: transform, opacity, filter;
-}
-
-.now-playing-card.playing .station-audio-aura {
-    opacity: 0.65;
-    transform: scale(1.02);
-    filter: blur(20px);
-}
-
-.station-eq-canvas {
-    position: absolute;
-    inset: -22px;
-    width: calc(100% + 44px);
-    height: calc(100% + 44px);
-    pointer-events: none;
-    z-index: 4;
-    border-radius: 1.75rem;
-}
-
 .vinyl-wrapper {
     position: relative;
     z-index: 2;
@@ -2357,18 +2321,6 @@ body.mobile-landscape .station-visual {
     flex-shrink: 0 !important;
     position: relative !important;
     border-radius: 0.75rem !important;
-}
-
-body.mobile-landscape .station-eq-canvas,
-body.is-fullscreen .station-eq-canvas {
-    inset: -12px;
-    width: calc(100% + 24px);
-    height: calc(100% + 24px);
-}
-
-body.mobile-landscape .station-audio-aura,
-body.is-fullscreen .station-audio-aura {
-    inset: -10px;
 }
 
 body.mobile-landscape .station-details {
@@ -4230,8 +4182,6 @@ body[data-theme="light"].mobile-portrait-hero-docked #hero-section .now-playing-
 }
 
 body.mobile-portrait-hero-docked #hero-section .station-visual,
-body.mobile-portrait-hero-docked #hero-section .station-audio-aura,
-body.mobile-portrait-hero-docked #hero-section #station-eq-canvas,
 body.mobile-portrait-hero-docked #hero-section .vinyl-groove,
 body.mobile-portrait-hero-docked #hero-section .center-spindle,
 body.mobile-portrait-hero-docked #hero-section #add-to-playlist-btn,
