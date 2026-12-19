@@ -1229,15 +1229,6 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.vinyl-wrapper:focus-visible {
-    outline: 2px solid var(--cyan-accent);
-    outline-offset: 2px;
 }
 
 .vinyl-groove {
@@ -1836,8 +1827,10 @@ h1#current-station-name {
 }
 
 .nav-ctrl-btn {
-    flex: 48;
+    flex: 1 1 0;
+    min-width: 0;
     height: 52px;
+    padding: 0;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--glass-border);
     border-radius: 0;
@@ -1849,18 +1842,22 @@ h1#current-station-name {
     justify-content: center;
 }
 
-.nav-ctrl-btn i {
+.nav-ctrl-btn i,
+.nav-ctrl-btn svg {
     width: 20px;
     height: 20px;
     filter: drop-shadow(0 0 5px var(--cyan-glow));
     transition: filter 0.2s ease;
+    flex-shrink: 0;
 }
 
-.nav-ctrl-btn:hover i {
+.nav-ctrl-btn:hover i,
+.nav-ctrl-btn:hover svg {
     filter: drop-shadow(0 0 8px var(--cyan-accent)) drop-shadow(0 0 15px var(--cyan-accent));
 }
 
-.nav-ctrl-btn:active i {
+.nav-ctrl-btn:active i,
+.nav-ctrl-btn:active svg {
     filter: drop-shadow(0 0 12px #00f3ff) drop-shadow(0 0 25px #00f3ff);
 }
 
@@ -1875,8 +1872,10 @@ h1#current-station-name {
 }
 
 .play-btn {
-    flex: 25;
-    height: 48px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 52px;
+    padding: 0;
     border-radius: 0;
     background: rgba(255, 255, 255, 0.03);
     color: var(--text-primary);
@@ -1898,32 +1897,39 @@ h1#current-station-name {
     border-color: rgba(255, 255, 255, 0.3);
 }
 
-.play-btn i {
+.play-btn i,
+.play-btn svg {
     width: 20px;
     height: 20px;
     filter: drop-shadow(0 0 5px var(--cyan-glow));
     transition: filter 0.2s ease;
+    flex-shrink: 0;
 }
 
-.play-btn:hover i {
+.play-btn:hover i,
+.play-btn:hover svg {
     filter: drop-shadow(0 0 8px var(--cyan-accent)) drop-shadow(0 0 15px var(--cyan-accent));
 }
 
-.play-btn:active i {
+.play-btn:active i,
+.play-btn:active svg {
     filter: drop-shadow(0 0 12px #00f3ff) drop-shadow(0 0 25px #00f3ff);
 }
 
 /* Playing State: Green LED Bulb Glow */
-body:has(.now-playing-card.playing) .play-btn i {
+body:has(.now-playing-card.playing) .play-btn i,
+body:has(.now-playing-card.playing) .play-btn svg {
     color: var(--emerald-accent);
     filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.8)) drop-shadow(0 0 15px var(--emerald-accent));
 }
 
-body:has(.now-playing-card.playing) .play-btn:hover i {
+body:has(.now-playing-card.playing) .play-btn:hover i,
+body:has(.now-playing-card.playing) .play-btn:hover svg {
     filter: drop-shadow(0 0 10px var(--emerald-accent)) drop-shadow(0 0 20px var(--emerald-accent));
 }
 
-body:has(.now-playing-card.playing) .play-btn:active i {
+body:has(.now-playing-card.playing) .play-btn:active i,
+body:has(.now-playing-card.playing) .play-btn:active svg {
     filter: drop-shadow(0 0 15px #10b981) drop-shadow(0 0 30px #10b981);
 }
 
@@ -2610,8 +2616,10 @@ body.mobile-landscape .main-controls {
 
 body.mobile-landscape .nav-ctrl-btn,
 body.mobile-landscape .play-btn {
-    flex: 1 !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
     height: 100% !important;
+    padding: 0 !important;
     border-radius: 0 !important;
     border: none !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -2626,7 +2634,9 @@ body.mobile-landscape #next-btn {
 }
 
 body.mobile-landscape .nav-ctrl-btn i,
-body.mobile-landscape .play-btn i {
+body.mobile-landscape .nav-ctrl-btn svg,
+body.mobile-landscape .play-btn i,
+body.mobile-landscape .play-btn svg {
     width: 20px !important;
     height: 20px !important;
 }
@@ -2924,7 +2934,9 @@ body.mobile-landscape .play-btn i {
     }
 
     body.mobile-landscape .nav-ctrl-btn i,
-    body.mobile-landscape .play-btn i {
+    body.mobile-landscape .nav-ctrl-btn svg,
+    body.mobile-landscape .play-btn i,
+    body.mobile-landscape .play-btn svg {
         width: 24px !important;
         height: 24px !important;
     }
@@ -3120,6 +3132,14 @@ body.is-fullscreen .player-controls {
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transition: var(--transition-smooth);
+}
+
+body.is-fullscreen .nav-ctrl-btn,
+body.is-fullscreen .play-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 52px;
+    padding: 0 !important;
 }
 
 body.is-fullscreen:has(.now-playing-card.playing) .eq-controls-row,
@@ -3994,18 +4014,24 @@ body.mobile-landscape .block-banner-btn {
     align-items: center;
     justify-content: center;
     color: #ef4444;
-    margin-bottom: 4px;
-    filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.75));
+    line-height: 1;
+    filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.75));
 }
 
 .volume-mute-hud-icon svg,
 .volume-mute-hud-icon i {
-    width: 34px;
-    height: 34px;
+    width: 5.016rem;
+    height: 5.016rem;
+    stroke-width: 2.25;
 }
 
 .hero-volume-overlay.is-muted .volume-mute-hud-icon {
     display: inline-flex;
+}
+
+.hero-volume-overlay.is-muted .volume-text-num,
+.hero-volume-overlay.is-muted #hero-volume-text {
+    display: none;
 }
 
 .hero-volume-overlay.is-muted .volume-hud-label {
@@ -4185,6 +4211,11 @@ body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay {
     z-index: 300 !important;
 }
 
+body.mobile-portrait-hero-docked #hero-section #hero-volume-overlay:not(.hud-active) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 /* Conditional Right-to-Left Marquee Only Inside Docked Window Below #categories-nav */
 #current-station-name .station-name-marquee-track,
 #current-station-name .station-name-copy {
@@ -4269,11 +4300,11 @@ body.mobile-portrait-hero-docked #hero-section h1#current-station-name.is-marque
 }
 
 .intro-splash-img {
-    width: min(86vw, 72vh, 520px);
-    height: min(86vw, 72vh, 520px);
+    width: min(90vw, 76vh, 600px);
+    height: min(90vw, 76vh, 600px);
     object-fit: contain;
     border-radius: 1.5rem;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(0, 243, 255, 0.18);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(0, 243, 255, 0.2);
     display: block;
 }
 

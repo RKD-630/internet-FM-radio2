@@ -53,14 +53,14 @@
             else if (savedFontSize === 'minext') document.documentElement.style.fontSize = '55%';
         })();
     </script>
-    <!-- Full-Screen Welcome / Intro Logo Overlay -->
+    <!-- Welcome Logo Window (Click to Play First FM Station of List) -->
     <div id="intro-splash-overlay" class="intro-splash-overlay" role="button" tabindex="0"
-        aria-label="Start RKD Radio Network and play station">
+        aria-label="Click logo window to play first FM station">
         <div class="intro-splash-content">
             <img src="rkd_intro_logo.jpg" alt="RKD Radio Network - The Beat of the City" class="intro-splash-img">
             <div class="intro-splash-hint">
                 <i data-lucide="play"></i>
-                <span>Tap Logo to Start Radio</span>
+                <span>Click Logo to Play FM Radio</span>
             </div>
         </div>
     </div>
@@ -263,11 +263,10 @@
 
                 <div class="now-playing-card glass">
                     <div class="station-visual">
-                        <div class="vinyl-wrapper" id="vinyl-wrapper" role="button" tabindex="0"
-                            title="Click logo to play next station" aria-label="Station logo, click to play next station">
+                        <div class="vinyl-wrapper" id="vinyl-wrapper">
                             <div class="vinyl-groove"></div>
                             <img id="current-station-info-img" src="logo.png" alt="Station Logo"
-                                title="Click logo to play next station" loading="eager" fetchpriority="high"
+                                title="Click to save to playlist" loading="eager" fetchpriority="high"
                                 referrerpolicy="no-referrer">
                             <div class="center-spindle"></div>
                         </div>
