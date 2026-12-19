@@ -3299,6 +3299,7 @@ function init() {
 }
 
 function setupStatusObserver() {
+    if (!playerStatus) return;
     const statusObserver = new MutationObserver(() => {
         const text = playerStatus.textContent.toLowerCase();
 
@@ -4821,14 +4822,33 @@ function organizeIndiaStationsBySeries(stations) {
     return deduped.sort((a, b) => getIndiaSeriesRank(a) - getIndiaSeriesRank(b));
 }
 
-async function fetchRadioBrowserJson(pathAndQuery) {
+let latestFetchRequestId = 0;
+let activeFetchController = null;
+
+async function fetchRadioBrowserJson(pathAndQuery, externalSignal = null) {
     for (let attempt = 0; attempt < API_ENDPOINTS.length; attempt++) {
+        if (externalSignal && externalSignal.aborted) return null;
         const endpointIndex = (currentApiIndex + attempt) % API_ENDPOINTS.length;
         const base = API_ENDPOINTS[endpointIndex];
+        const mirrorController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        let timeoutId = null;
+        const onExternalAbort = () => {
+            if (mirrorController) mirrorController.abort();
+        };
+
+        if (mirrorController) {
+            timeoutId = setTimeout(() => mirrorController.abort(), 4500);
+            if (externalSignal) {
+                externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+            }
+        }
+
         try {
-            const resp = await fetch(`${base}${pathAndQuery}`);
+            const fetchOpts = mirrorController ? { signal: mirrorController.signal } : {};
+            const resp = await fetch(`${base}${pathAndQuery}`, fetchOpts);
             if (!resp.ok) continue;
             const data = await resp.json();
+            if (externalSignal && externalSignal.aborted) return null;
             if (Array.isArray(data)) {
                 currentApiIndex = endpointIndex;
                 API_BASE = base;
@@ -4842,7 +4862,13 @@ async function fetchRadioBrowserJson(pathAndQuery) {
                 return data;
             }
         } catch (err) {
+            if (externalSignal && externalSignal.aborted) return null;
             console.warn(`Radio API mirror failed (${base}):`, err);
+        } finally {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (externalSignal) {
+                externalSignal.removeEventListener('abort', onExternalAbort);
+            }
         }
     }
     return null;
@@ -4914,13 +4940,191 @@ function isSameStation(a, b) {
     return false;
 }
 
+async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, country, tag, signal) {
+    const lowerTag = tag.toLowerCase();
+    const lowerQuery = query.toLowerCase();
+
+    if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
+        return [...CUSTOM_GHAZAL_STATIONS];
+    } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_HINDI_STATIONS, ...resp];
+    } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_BHAKTI_STATIONS, ...resp];
+    } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
+        if (country === 'India' || currentMode === 'India') {
+            return [...CUSTOM_NEWS_STATIONS];
+        }
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
+    } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_BANGLA_STATIONS, ...resp];
+    } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_BHOJPURI_STATIONS, ...resp];
+    } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_PUNJABI_STATIONS, ...resp];
+    } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_TAMIL_STATIONS, ...resp];
+    } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_TELUGU_STATIONS, ...resp];
+    } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
+        const resp = (await fetchRadioBrowserJson(indiaFallbackPath, signal)) || [];
+        return [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
+    } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
+        const resp = (await fetchRadioBrowserJson(indiaFallbackPath, signal)) || [];
+        return [
+            ...CUSTOM_TAMIL_STATIONS,
+            ...CUSTOM_TELUGU_STATIONS,
+            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+            ...CUSTOM_BANGLA_STATIONS,
+            ...CUSTOM_BHOJPURI_STATIONS,
+            ...CUSTOM_PUNJABI_STATIONS,
+            ...resp
+        ];
+    } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_HINDI_STATIONS, ...resp];
+    } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
+    } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        const filteredSingerResp = resp.filter(s => {
+            const sName = (s && s.name ? s.name : '').toLowerCase();
+            return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
+        });
+        return [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
+    } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
+        const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
+        const classicCustom = allCustom.filter(s => {
+            if (!s.tags) return false;
+            const t = s.tags.toLowerCase();
+            return t.includes('classic') || t.includes('old') || t.includes('retro');
+        });
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...classicCustom, ...resp];
+    } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
+        const allCustom = [
+            ...CUSTOM_HINDI_STATIONS,
+            ...CUSTOM_BHAKTI_STATIONS,
+            ...CUSTOM_NEWS_STATIONS,
+            ...CUSTOM_BANGLA_STATIONS,
+            ...CUSTOM_BHOJPURI_STATIONS,
+            ...CUSTOM_PUNJABI_STATIONS,
+            ...CUSTOM_TAMIL_STATIONS,
+            ...CUSTOM_TELUGU_STATIONS,
+            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+            ...CUSTOM_AIR_STATIONS
+        ];
+        const airCustom = allCustom.filter(s => {
+            if (!s.tags) return false;
+            const t = s.tags.toLowerCase();
+            return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
+        });
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
+        if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
+            const qWords = lowerQuery.split(/\s+/).filter(Boolean);
+            const filtered = combined.filter(s => {
+                const name = (s.name || '').toLowerCase();
+                const tags = (s.tags || '').toLowerCase();
+                return qWords.every(w => name.includes(w) || tags.includes(w));
+            });
+            if (filtered.length > 0) {
+                combined = filtered;
+            }
+        }
+        return combined;
+    } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
+    } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+    } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_US_NEWS_STATIONS, ...resp];
+    } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
+    } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+    } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
+    } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
+        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
+        return [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
+    }
+
+    const rawApiRes = await fetchRadioBrowserJson(queryPath, signal);
+    if (signal && signal.aborted) return null;
+    if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
+        throw new Error('All Radio Browser API endpoints unreachable');
+    }
+    const apiRes = rawApiRes || [];
+    if (country === 'India' || currentMode === 'India') {
+        // Stations strictly in the requested series:
+        // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
+        const indiaSeriesCustom = [
+            ...TOP_INDIA_FEATURED_STATIONS,
+            ...CUSTOM_HINDI_STATIONS,
+            ...CUSTOM_BHAKTI_STATIONS,
+            ...CUSTOM_NEWS_STATIONS,
+            ...CUSTOM_BANGLA_STATIONS,
+            ...CUSTOM_BHOJPURI_STATIONS,
+            ...CUSTOM_PUNJABI_STATIONS,
+            ...CUSTOM_TAMIL_STATIONS,
+            ...CUSTOM_TELUGU_STATIONS,
+            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+            ...CUSTOM_SINGER_STATIONS,
+            ...CUSTOM_GHAZAL_STATIONS,
+            ...CUSTOM_DJ_REMIX_STATIONS,
+            ...CUSTOM_AIR_STATIONS
+        ];
+        if (query || tag) {
+            const matchedCustom = indiaSeriesCustom.filter(s => {
+                let matchQ = true;
+                let matchT = true;
+                if (query) {
+                    matchQ = (s.name && s.name.toLowerCase().includes(lowerQuery)) || (s.tags && s.tags.toLowerCase().includes(lowerQuery));
+                }
+                if (tag) {
+                    matchT = s.tags && s.tags.toLowerCase().includes(lowerTag);
+                }
+                return matchQ && matchT;
+            });
+            return [...matchedCustom, ...apiRes];
+        }
+        // For the "ALL" stations view in India category, arrange in the exact series:
+        // 1: Hindi, 2: Bhakti, 3: News, 4: Bangla, 5: Bhojpuri, 6: Punjabi, 7: Tamil, 8: Telugu, 9: Other Languages
+        return organizeIndiaStationsBySeries([...indiaSeriesCustom, ...apiRes]);
+    }
+    return apiRes;
+}
+
 async function fetchStations(query = '', country = '', tag = '', autoPlay = false) {
     lastQuery = query;
     lastCountry = country;
     lastTag = tag;
 
-    mainLoader.style.display = 'flex';
-    stationsGrid.innerHTML = '';
+    const fetchId = ++latestFetchRequestId;
+    if (activeFetchController) {
+        try { activeFetchController.abort(); } catch (e) {}
+    }
+    const requestController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeFetchController = requestController;
+    const signal = requestController ? requestController.signal : null;
+
+    if (mainLoader) mainLoader.style.display = 'flex';
+    if (stationsGrid) stationsGrid.innerHTML = '';
 
     let queryPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true`;
     if (country) queryPath += `&country=${encodeURIComponent(country)}`;
@@ -4929,182 +5133,15 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
     const indiaFallbackPath = '/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true';
 
     try {
-        const lowerTag = tag.toLowerCase();
-        const lowerQuery = query.toLowerCase();
-
-        if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
-            currentStations = [...CUSTOM_GHAZAL_STATIONS];
-        } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
-        } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BHAKTI_STATIONS, ...resp];
-        } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
-            if (country === 'India' || currentMode === 'India') {
-                currentStations = [...CUSTOM_NEWS_STATIONS];
-            } else {
-                const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-                currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
-            }
-        } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BANGLA_STATIONS, ...resp];
-        } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BHOJPURI_STATIONS, ...resp];
-        } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_PUNJABI_STATIONS, ...resp];
-        } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_TAMIL_STATIONS, ...resp];
-        } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_TELUGU_STATIONS, ...resp];
-        } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
-            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
-            currentStations = [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
-        } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
-            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
-            currentStations = [
-                ...CUSTOM_TAMIL_STATIONS,
-                ...CUSTOM_TELUGU_STATIONS,
-                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                ...CUSTOM_BANGLA_STATIONS,
-                ...CUSTOM_BHOJPURI_STATIONS,
-                ...CUSTOM_PUNJABI_STATIONS,
-                ...resp
-            ];
-        } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
-        } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
-        } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            const filteredSingerResp = resp.filter(s => {
-                const sName = (s && s.name ? s.name : '').toLowerCase();
-                return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
-            });
-            currentStations = [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
-        } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
-            const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
-            const classicCustom = allCustom.filter(s => {
-                if (!s.tags) return false;
-                const t = s.tags.toLowerCase();
-                return t.includes('classic') || t.includes('old') || t.includes('retro');
-            });
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...classicCustom, ...resp];
-        } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
-            const allCustom = [
-                ...CUSTOM_HINDI_STATIONS,
-                ...CUSTOM_BHAKTI_STATIONS,
-                ...CUSTOM_NEWS_STATIONS,
-                ...CUSTOM_BANGLA_STATIONS,
-                ...CUSTOM_BHOJPURI_STATIONS,
-                ...CUSTOM_PUNJABI_STATIONS,
-                ...CUSTOM_TAMIL_STATIONS,
-                ...CUSTOM_TELUGU_STATIONS,
-                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                ...CUSTOM_AIR_STATIONS
-            ];
-            const airCustom = allCustom.filter(s => {
-                if (!s.tags) return false;
-                const t = s.tags.toLowerCase();
-                return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
-            });
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
-            if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
-                const qWords = lowerQuery.split(/\s+/).filter(Boolean);
-                const filtered = combined.filter(s => {
-                    const name = (s.name || '').toLowerCase();
-                    const tags = (s.tags || '').toLowerCase();
-                    return qWords.every(w => name.includes(w) || tags.includes(w));
-                });
-                if (filtered.length > 0) {
-                    combined = filtered;
-                }
-            }
-            currentStations = combined;
-        } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
-        } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-        } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_US_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-        } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
-        } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
-            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
-            currentStations = [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
-        } else {
-            const rawApiRes = await fetchRadioBrowserJson(queryPath);
-            if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
-                throw new Error('All Radio Browser API endpoints unreachable');
-            }
-            const apiRes = rawApiRes || [];
-            if (country === 'India' || currentMode === 'India') {
-                // Stations strictly in the requested series:
-                // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
-                const indiaSeriesCustom = [
-                    ...TOP_INDIA_FEATURED_STATIONS,
-                    ...CUSTOM_HINDI_STATIONS,
-                    ...CUSTOM_BHAKTI_STATIONS,
-                    ...CUSTOM_NEWS_STATIONS,
-                    ...CUSTOM_BANGLA_STATIONS,
-                    ...CUSTOM_BHOJPURI_STATIONS,
-                    ...CUSTOM_PUNJABI_STATIONS,
-                    ...CUSTOM_TAMIL_STATIONS,
-                    ...CUSTOM_TELUGU_STATIONS,
-                    ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-                    ...CUSTOM_SINGER_STATIONS,
-                    ...CUSTOM_GHAZAL_STATIONS,
-                    ...CUSTOM_DJ_REMIX_STATIONS,
-                    ...CUSTOM_AIR_STATIONS
-                ];
-                if (query || tag) {
-                    const matchedCustom = indiaSeriesCustom.filter(s => {
-                        let matchQ = true;
-                        let matchT = true;
-                        if (query) {
-                            matchQ = (s.name && s.name.toLowerCase().includes(lowerQuery)) || (s.tags && s.tags.toLowerCase().includes(lowerQuery));
-                        }
-                        if (tag) {
-                            matchT = s.tags && s.tags.toLowerCase().includes(lowerTag);
-                        }
-                        return matchQ && matchT;
-                    });
-                    currentStations = [...matchedCustom, ...apiRes];
-                } else {
-                    // For the "ALL" stations view in India category, arrange in the exact series:
-                    // 1: Hindi, 2: Bhakti, 3: News, 4: Bangla, 5: Bhojpuri, 6: Punjabi, 7: Tamil, 8: Telugu, 9: Other Languages
-                    currentStations = organizeIndiaStationsBySeries([...indiaSeriesCustom, ...apiRes]);
-                }
-            } else {
-                currentStations = apiRes;
-            }
-        }
+        const fetchedStations = await resolveStationsForQuery(queryPath, indiaFallbackPath, query, country, tag, signal);
+        if (fetchId !== latestFetchRequestId || fetchedStations === null) return;
 
         // Enforce STRICT Active Station Filtering (lastcheckok === 1), Unique Channel Verification, and Block List
-        rawFetchedStations = Array.isArray(currentStations) ? [...currentStations] : [];
+        rawFetchedStations = Array.isArray(fetchedStations) ? [...fetchedStations] : [];
         enrichStationsWithOriginalLogos(rawFetchedStations);
         currentStations = filterStationsList(rawFetchedStations, country);
         renderStations();
-        resultsCount.textContent = `${currentStations.length} stations found`;
+        if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
 
         const shouldAutoStart = autoPlay || pendingStartFromIntroSplash;
         pendingStartFromIntroSplash = false;
@@ -5114,18 +5151,24 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
             } else {
                 currentStationIndex = 0;
                 updatePlayerUI(currentStations[0]);
-                playerStatus.textContent = 'Ready';
+                if (playerStatus) playerStatus.textContent = 'Ready';
             }
         }
     } catch (error) {
+        if (fetchId !== latestFetchRequestId) return;
         pendingStartFromIntroSplash = false;
         console.error('Fetch error:', error);
         rawFetchedStations = [];
         currentStations = [];
         if (resultsCount) resultsCount.textContent = '0 stations found';
-        stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server.</p><button type="button" class="primary-btn" onclick="fetchStations(lastQuery, lastCountry, lastTag)">Retry</button></div>';
+        if (stationsGrid) {
+            stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server.</p><button type="button" class="primary-btn" onclick="fetchStations(lastQuery, lastCountry, lastTag)">Retry</button></div>';
+        }
     } finally {
-        mainLoader.style.display = 'none';
+        if (fetchId === latestFetchRequestId) {
+            activeFetchController = null;
+            if (mainLoader) mainLoader.style.display = 'none';
+        }
     }
 }
 
