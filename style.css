@@ -3062,7 +3062,7 @@ body.is-fullscreen #discovery-view {
 body.is-fullscreen .hero-section {
     position: fixed;
     top: 16px;
-    bottom: 84px;
+    bottom: 92px;
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 2 * clamp(1rem, 3vw, 2rem));
@@ -3100,33 +3100,51 @@ body.is-fullscreen .now-playing-card.playing {
 }
 
 /* In Fullscreen mode: eq-controls-row attached at footer of hero-section */
-body.is-fullscreen .eq-controls-row {
-    position: relative;
-    bottom: auto;
-    left: auto;
-    transform: none;
-    width: 100%;
-    max-width: 650px;
-    margin: 0 auto;
-    padding: 0.42rem 1.25rem;
-    border-radius: 1rem;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: linear-gradient(135deg, rgba(18, 24, 38, 0.92) 0%, rgba(12, 16, 26, 0.85) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.45);
-    flex-shrink: 0;
+body.is-fullscreen .eq-controls-row,
+body.is-fullscreen.mobile-landscape #hero-section .eq-controls-row {
+    display: flex !important;
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 650px !important;
+    height: auto !important;
+    min-height: 42px !important;
+    margin: 0.35rem auto 0 auto !important;
+    padding: 0.42rem 1rem !important;
+    border-radius: 1rem !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    background: linear-gradient(135deg, rgba(18, 24, 38, 0.92) 0%, rgba(12, 16, 26, 0.85) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.45) !important;
+    flex-shrink: 0 !important;
+    z-index: 3 !important;
     transition: var(--transition-smooth);
 }
 
-body.is-fullscreen .player-controls {
+body[data-theme="light"].is-fullscreen #hero-section .eq-controls-row {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+body.is-fullscreen.mobile-landscape #hero-section .eq-controls-row .fx-btn,
+body.is-fullscreen.mobile-landscape #hero-section .eq-controls-row .vol-boost-check {
+    height: 32px !important;
+    font-size: 0.78rem !important;
+}
+
+body.is-fullscreen .player-controls,
+body.is-fullscreen.mobile-landscape .player-controls {
     position: fixed;
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 2 * clamp(1rem, 3vw, 2rem));
     max-width: 1100px;
-    z-index: 1000;
+    z-index: 1005 !important;
     padding: 0.8rem 1.5rem;
     border-radius: 1.25rem 1.25rem 0 0;
     backdrop-filter: blur(20px);
@@ -3162,25 +3180,25 @@ body.is-fullscreen.mobile-landscape .deck-left-col #hero-section {
 
 body.is-fullscreen .now-playing-card,
 body.is-fullscreen.mobile-landscape .now-playing-card {
-    flex: 1 !important;
+    flex: 1 1 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    gap: clamp(0.45rem, 1.8vh, 1.25rem) !important;
-    padding: clamp(0.55rem, 1.8vh, 1.5rem) clamp(1rem, 3vw, 2.25rem) !important;
+    gap: clamp(0.4rem, 1.5vh, 1rem) !important;
+    padding: clamp(0.5rem, 1.5vh, 1.25rem) clamp(1rem, 3vw, 2.25rem) !important;
 }
 
 body.is-fullscreen .station-visual,
 body.is-fullscreen.mobile-landscape .station-visual {
     order: 1 !important;
-    width: min(65cqh, 65cqw) !important;
-    height: min(65cqh, 65cqw) !important;
+    width: min(48cqh, 58cqw) !important;
+    height: min(48cqh, 58cqw) !important;
     flex-shrink: 0 !important;
     margin: 0 auto !important;
 }

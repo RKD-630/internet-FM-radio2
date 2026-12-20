@@ -3133,7 +3133,9 @@ function updateLandscapeLayout() {
         // 4. Move Main Tabs, EQ Controls (top of station list), & Content Views into Right Column
         if (deckRightCol) {
             if (mainTabs) deckRightCol.appendChild(mainTabs);
-            if (eqControlsRow) deckRightCol.appendChild(eqControlsRow);
+            if (eqControlsRow && !document.body.classList.contains('is-fullscreen')) {
+                deckRightCol.appendChild(eqControlsRow);
+            }
             if (appMain) deckRightCol.appendChild(appMain);
             setTimeout(() => scrollStationInLandscape('down'), 120);
         }
@@ -3517,13 +3519,39 @@ function setupEventListeners() {
             clearTimeout(fsFallbackTimer);
             fsFallbackTimer = null;
         }
+        isDraggingHeroVol = false;
+        if (heroSectionEl) heroSectionEl.classList.remove('is-dragging-vol');
+
         document.documentElement.classList.toggle('is-fullscreen', isFS);
         document.body.classList.toggle('is-fullscreen', isFS);
+
+        const eqControlsRow = document.querySelector('.eq-controls-row');
+        const deckRightCol = document.getElementById('deck-right-col');
+        const appMain = document.getElementById('app-main') || document.querySelector('main');
+
         if (isFS) {
+            const regionalBtn = document.getElementById('regional-dropdown-btn');
             const regionalMenu = document.getElementById('regional-dropdown-menu');
             if (regionalMenu) regionalMenu.style.display = 'none';
+            if (regionalBtn) regionalBtn.setAttribute('aria-expanded', 'false');
+            if (quickControlsMenu) quickControlsMenu.style.display = 'none';
+            if (eqControlsRow && heroSectionEl && eqControlsRow.parentElement !== heroSectionEl) {
+                heroSectionEl.appendChild(eqControlsRow);
+            }
+        } else if (eqControlsRow) {
+            if (isLandscapeDeckActive && deckRightCol) {
+                if (appMain && appMain.parentElement === deckRightCol) {
+                    deckRightCol.insertBefore(eqControlsRow, appMain);
+                } else {
+                    deckRightCol.appendChild(eqControlsRow);
+                }
+            } else if (heroSectionEl && eqControlsRow.parentElement !== heroSectionEl) {
+                heroSectionEl.appendChild(eqControlsRow);
+            }
         }
+
         updateMobilePortraitDockedHero();
+        scheduleMobilePortraitDockSync();
         scheduleStationNameMarqueeCheck();
     };
 
