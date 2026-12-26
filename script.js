@@ -337,30 +337,12 @@ const CUSTOM_BHAKTI_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-easy-96-radio',
-        name: 'Easy 96 Radio',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhakti, devotional, hindi, easy 96',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-bhajans-radio-guyana',
         name: 'Bhajans Radio Guyana',
         url_resolved: 'https://s3.citrus3.com:8042/stream',
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/07/bhajan-radio-guyana.jpg',
         country: 'India',
         tags: 'bhakti, bhajans, guyana, devotional',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-bhaktisudha',
-        name: 'Bhaktisudha',
-        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
-        country: 'India',
-        tags: 'bhakti, bhaktisudha, devotional, hindi',
         lastcheckok: 1
     },
     {
@@ -742,6 +724,162 @@ const CUSTOM_HINDI_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/asha-bhosle.jpg',
         country: 'India',
         tags: 'hindi, classic, retro, oldies, 60sforever, 60s',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-spice-fm-uk',
+        name: 'Spice FM UK',
+        url_resolved: 'https://spice988fm.radioca.st/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/spice-fm.jpg',
+        country: 'India',
+        tags: 'spicemuk, spice, hindi, uk, radio, music',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-sangam-uk',
+        name: 'Radio Sangam UK',
+        url_resolved: 'http://dard.out.airtime.pro:8000/dard_a',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-sangam.jpg',
+        country: 'India',
+        tags: 'radiosangmuk, sangam, hindi, uk, radio',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-sangeet-radio-usa',
+        name: 'Sangeet Radio USA',
+        url_resolved: 'https://s3.citrus3.com:8236/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sangeet-radio.jpg',
+        country: 'India',
+        tags: 'sangeet radio usa, sangeet, hindi, usa, bollywood',
+        lastcheckok: 1
+    }
+];
+
+const CUSTOM_BOLLYWOOD_STATIONS = [
+    {
+        stationuuid: 'custom-bollyhits-radio',
+        name: 'BollyHits Radio',
+        url_resolved: 'http://az13.yesstreaming.net:8450/bollyhitsradio192kbps',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'India',
+        tags: 'bollywood, hindi, bollyhits, hits, pop',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-vibesounds-hindi-gold',
+        name: 'VibeSounds Hindi Gold',
+        url_resolved: 'https://azuracast.vibesounds.in:8010/radio.mp3',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
+        country: 'India',
+        tags: 'bollywood, hindi, gold, classic, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-hits-of-bollywood-classic',
+        name: 'Hits Of Bollywood Classic',
+        url_resolved: 'http://50.7.77.115:8174/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'India',
+        tags: 'bollywood, hindi, hits, music',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-retro-bollywood',
+        name: 'Retro Bollywood',
+        url_resolved: 'http://64.71.79.181:5124/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
+        country: 'India',
+        tags: 'bollywood, retro, classic, oldies, hindi',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-desi-music-mix',
+        name: 'Desi Music Mix',
+        url_resolved: 'http://66.23.234.242:8012/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'India',
+        tags: 'bollywood, desi, hindi, mix, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-m4u-radio-bollywood',
+        name: 'M4U Radio Bollywood Mix',
+        url_resolved: 'http://72.44.89.82:8000/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
+        country: 'India',
+        tags: 'bollywood, mix, hindi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-my-masti-radio',
+        name: 'My Masti Radio',
+        url_resolved: 'http://144.217.203.184:9056/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'India',
+        tags: 'bollywood, masti, hindi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-non-stop-hindi-radio',
+        name: 'Non Stop Hindi Radio',
+        url_resolved: 'http://198.178.123.14:8216/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
+        country: 'India',
+        tags: 'bollywood, non stop, hindi, music',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-intamixx-radio-bollywood',
+        name: 'Intamixx Radio Bollywood',
+        url_resolved: 'http://50.7.70.58:8333/',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'India',
+        tags: 'bollywood, punjabi, mix, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-mirchi-mehfil-ghazal',
+        name: 'Mirchi Mehfil-e-Ghazal',
+        url_resolved: 'https://mirchimahfil-lh.akamaihd.net/i/MirchiMehfl_1@120798/index_1_a-b.m3u8',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
+        country: 'India',
+        tags: 'bollywood, mirchi, ghazal, classic, hindi',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-mirchi-983-fm',
+        name: 'Radio Mirchi 98.3 FM',
+        url_resolved: 'http://peridot.streamguys.com:7150/Mirchi',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
+        country: 'India',
+        tags: 'bollywood, mirchi, hindi, hits, pop',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-funasia-1049-dallas',
+        name: 'FunAsia 104.9 FM Dallas',
+        url_resolved: 'http://funasia.streamguys1.com/live-1',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/red-fm.jpg',
+        country: 'USA',
+        tags: 'bollywood, hindi, funasia, desi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-funasia-luv-fm',
+        name: 'FunAsia Luv FM',
+        url_resolved: 'http://funasia.streamguys1.com/live2',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mirchi-love-hindi.jpg',
+        country: 'USA',
+        tags: 'bollywood, romantic, funasia, hindi, love',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-funasia-bollywood-beats',
+        name: 'FunAsia Bollywood Beats',
+        url_resolved: 'http://funasia.streamguys1.com/live4',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'USA',
+        tags: 'bollywood, beats, funasia, hindi, hits',
         lastcheckok: 1
     }
 ];
@@ -1436,15 +1574,6 @@ const CUSTOM_AIR_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-air-punjabi',
-        name: 'AIR Punjabi',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio138/chunklist.m3u8',
-        favicon: 'air_akashvani_logo.jpg',
-        country: 'India',
-        tags: 'air, punjabi, regional, news, music',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-air-tamil',
         name: 'AIR Tamil Primary',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
@@ -1496,33 +1625,6 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, chennai, hindi, tamil',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-spice-fm-uk',
-        name: 'Spice FM UK',
-        url_resolved: 'https://spice988fm.radioca.st/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/spice-fm.jpg',
-        country: 'India',
-        tags: 'spicemuk, spice, hindi, uk, radio, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sangam-uk',
-        name: 'Radio Sangam UK',
-        url_resolved: 'http://dard.out.airtime.pro:8000/dard_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-sangam.jpg',
-        country: 'India',
-        tags: 'radiosangmuk, sangam, hindi, uk, radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-sangeet-radio-usa',
-        name: 'Sangeet Radio USA',
-        url_resolved: 'https://s3.citrus3.com:8236/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sangeet-radio.jpg',
-        country: 'India',
-        tags: 'sangeet radio usa, sangeet, hindi, usa, bollywood',
         lastcheckok: 1
     }
 ];
@@ -1680,15 +1782,6 @@ const CUSTOM_DJ_REMIX_STATIONS = [
 
 const CUSTOM_BHOJPURI_STATIONS = [
     {
-        stationuuid: 'custom-bhojpuri-hits',
-        name: 'Bhojpuri Superhits Radio',
-        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bhojpuri, regional, bihar, hits, sangeet',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-radio-kesari-bhojpuri',
         name: 'Radio Kesari Bhojpuri FM',
         url_resolved: 'https://stream.zeno.fm/7yhq985hnxhvv',
@@ -1757,7 +1850,7 @@ const CUSTOM_TAMIL_STATIONS = [
     {
         stationuuid: 'custom-air-tamil-primary',
         name: 'AIR Tamil Primary',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
+        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, tamil, chennai, regional',
@@ -1766,7 +1859,7 @@ const CUSTOM_TAMIL_STATIONS = [
     {
         stationuuid: 'custom-air-nagercoil-fm',
         name: 'AIR Nagercoil FM',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
+        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio129/chunklist.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, nagercoil, tamil, regional, fm',
@@ -1909,7 +2002,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     {
         stationuuid: 'custom-air-ananthapuri-fm',
         name: 'AIR Ananthapuri FM (Malayalam)',
-        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
+        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio229/playlist.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, ananthapuri fm, kerala, malayalam, regional',
@@ -2284,6 +2377,7 @@ function repairPlaylistLogos(playlist) {
         ...CUSTOM_PUNJABI_STATIONS,
         ...CUSTOM_BHAKTI_STATIONS,
         ...CUSTOM_HINDI_STATIONS,
+        ...CUSTOM_BOLLYWOOD_STATIONS,
         ...CUSTOM_AUSTRALIAN_NEWS_STATIONS,
         ...CUSTOM_EURO_NEWS_STATIONS,
         ...CUSTOM_BBC_UK_NEWS_STATIONS,
@@ -4828,21 +4922,51 @@ function getIndiaSeriesRank(station) {
     return 9;
 }
 
+function normalizeStationNameForDedup(name) {
+    if (!name || typeof name !== 'string') return '';
+    return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function normalizeStreamUrlForDedup(url) {
+    if (!url || typeof url !== 'string') return '';
+    let clean = url.trim().toLowerCase();
+    if (!clean) return '';
+    clean = clean.replace(/^https?:\/\//, '');
+    clean = clean.replace(/^stream-\d+\.zeno\.fm\//, 'stream.zeno.fm/');
+    const hashIdx = clean.indexOf('#');
+    if (hashIdx !== -1) clean = clean.slice(0, hashIdx);
+    const qIdx = clean.indexOf('?');
+    let basePart = qIdx !== -1 ? clean.slice(0, qIdx) : clean;
+    let queryPart = qIdx !== -1 ? clean.slice(qIdx + 1) : '';
+    basePart = basePart.replace(/^([^/]+):(?:80|443)(?=\/|$)/, '$1');
+    basePart = basePart.replace(/\/?;+$/, '').replace(/\/+$/, '');
+    if (queryPart) {
+        const keptParams = queryPart
+            .split('&')
+            .filter(p => p && !/^(?:rj-ttl|rj-tok|zt|aw_0_|_=|cb=|nocache=)/i.test(p));
+        queryPart = keptParams.join('&');
+    }
+    return queryPart ? `${basePart}?${queryPart}` : basePart;
+}
+
 function organizeIndiaStationsBySeries(stations) {
     // Ensure the top 12 featured stations are present at the beginning
     const combined = [...TOP_INDIA_FEATURED_STATIONS, ...stations];
     const seenUuids = new Set();
     const seenNames = new Set();
+    const seenUrls = new Set();
     const deduped = [];
 
     for (const s of combined) {
         if (!s) continue;
-        const normName = (s.name || '').trim().toLowerCase();
-        const uuid = s.stationuuid;
-        if (seenNames.has(normName) || (uuid && seenUuids.has(uuid))) {
+        const normName = normalizeStationNameForDedup(s.name);
+        const normUrl = normalizeStreamUrlForDedup(s.url_resolved || s.url);
+        const uuid = s.stationuuid ? String(s.stationuuid).trim().toLowerCase() : '';
+        if ((normName && seenNames.has(normName)) || (normUrl && seenUrls.has(normUrl)) || (uuid && seenUuids.has(uuid))) {
             continue;
         }
-        seenNames.add(normName);
+        if (normName) seenNames.add(normName);
+        if (normUrl) seenUrls.add(normUrl);
         if (uuid) seenUuids.add(uuid);
         deduped.push(s);
     }
@@ -4902,10 +5026,12 @@ async function fetchRadioBrowserJson(pathAndQuery, externalSignal = null) {
     return null;
 }
 
-function filterStationsList(stationsList, country = '') {
+function filterStationsList(stationsList, country = '', tag = '') {
     if (!Array.isArray(stationsList)) return [];
+    const seenUuids = new Set();
     const seenNames = new Set();
     const seenUrls = new Set();
+    const lowerTag = (tag || '').trim().toLowerCase();
     return stationsList.filter(station => {
         if (!station) return false;
         // Only include active stations verified by server check
@@ -4923,6 +5049,7 @@ function filterStationsList(stationsList, country = '') {
         }
 
         // Exclude London, Bangladesh, and China radio stations in India mode
+        // For the Bollywood subcategory (moved from Global into India), keep Global Bollywood stations while still excluding Bangladesh/China
         if (currentMode === 'India' || country === 'India') {
             const sCountry = (station.country || '').toLowerCase();
             const sName = (station.name || '').toLowerCase();
@@ -4930,14 +5057,25 @@ function filterStationsList(stationsList, country = '') {
 
             // Explicit exception for Gazal Radio London
             if (sName !== 'gazal radio london' && sName !== 'gazal radio london uk') {
-                if (sCountry.includes('bangladesh') || sCountry.includes('china') || sCountry.includes('uk') || sCountry.includes('united kingdom')) {
+                if (sCountry.includes('bangladesh') || sCountry.includes('china')) {
                     return false;
                 }
-                if (sName.includes('bangladesh') || sName.includes('china') || sName.includes('london') || sName.includes('landon') || sName.includes('chinese')) {
+                if (sName.includes('bangladesh') || sName.includes('china') || sName.includes('chinese')) {
                     return false;
                 }
-                if (sTags.includes('bangladesh') || sTags.includes('china') || sTags.includes('london')) {
+                if (sTags.includes('bangladesh') || sTags.includes('china')) {
                     return false;
+                }
+                if (lowerTag !== 'bollywood' && lowerTag !== 'punjabi' && lowerTag !== 'panjabi') {
+                    if (sCountry.includes('uk') || sCountry.includes('united kingdom')) {
+                        return false;
+                    }
+                    if (sName.includes('london') || sName.includes('landon')) {
+                        return false;
+                    }
+                    if (sTags.includes('london')) {
+                        return false;
+                    }
                 }
             }
         }
@@ -4945,14 +5083,17 @@ function filterStationsList(stationsList, country = '') {
         const streamUrl = station.url_resolved || station.url;
         if (!streamUrl || typeof streamUrl !== 'string' || !streamUrl.trim()) return false;
 
-        const normName = station.name ? station.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') : '';
-        const normUrl = streamUrl.trim().toLowerCase();
+        const normUuid = station.stationuuid ? String(station.stationuuid).trim().toLowerCase() : '';
+        const normName = normalizeStationNameForDedup(station.name);
+        const normUrl = normalizeStreamUrlForDedup(streamUrl);
 
+        if (normUuid && seenUuids.has(normUuid)) return false;
         if (normName && seenNames.has(normName)) return false;
-        if (seenUrls.has(normUrl)) return false;
+        if (normUrl && seenUrls.has(normUrl)) return false;
 
+        if (normUuid) seenUuids.add(normUuid);
         if (normName) seenNames.add(normName);
-        seenUrls.add(normUrl);
+        if (normUrl) seenUrls.add(normUrl);
 
         return true;
     });
@@ -4961,51 +5102,178 @@ function filterStationsList(stationsList, country = '') {
 function isSameStation(a, b) {
     if (!a || !b) return false;
     if (a.stationuuid && b.stationuuid && a.stationuuid === b.stationuuid) return true;
-    const urlA = a.url_resolved || a.url;
-    const urlB = b.url_resolved || b.url;
+    const urlA = normalizeStreamUrlForDedup(a.url_resolved || a.url);
+    const urlB = normalizeStreamUrlForDedup(b.url_resolved || b.url);
     if (urlA && urlB && urlA === urlB) return true;
-    if (a.name && b.name && a.name.trim().toUpperCase() === b.name.trim().toUpperCase()) return true;
+    const nameA = normalizeStationNameForDedup(a.name);
+    const nameB = normalizeStationNameForDedup(b.name);
+    if (nameA && nameB && nameA === nameB) return true;
     return false;
+}
+
+function stationMatchesKeywords(station, keywords) {
+    if (!station) return false;
+    const text = `${station.name || ''} ${station.tags || ''} ${station.language || ''}`.toLowerCase();
+    return keywords.some(kw => text.includes(kw));
+}
+
+async function fetchMergedApiPaths(paths, signal) {
+    const uniquePaths = Array.from(new Set(paths.filter(Boolean)));
+    const results = await Promise.all(uniquePaths.map(p => fetchRadioBrowserJson(p, signal)));
+    if (signal && signal.aborted) return null;
+    const merged = [];
+    for (const r of results) {
+        if (Array.isArray(r)) merged.push(...r);
+    }
+    return merged;
 }
 
 async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, country, tag, signal) {
     const lowerTag = tag.toLowerCase();
     const lowerQuery = query.toLowerCase();
+    const isIndiaContext = country === 'India' || currentMode === 'India';
 
     if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
-        return [...CUSTOM_GHAZAL_STATIONS];
+        const apiRes = await fetchMergedApiPaths([
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=ghazal`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=ghazal`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=gazal`,
+            `/stations/search?limit=50&order=clickcount&reverse=true&hidebroken=true&name=jagjit`
+        ], signal);
+        if (apiRes === null) return null;
+        const customGhazals = [
+            ...CUSTOM_GHAZAL_STATIONS,
+            ...[...CUSTOM_BOLLYWOOD_STATIONS, ...CUSTOM_PUNJABI_STATIONS].filter(s =>
+                stationMatchesKeywords(s, ['ghazal', 'gazal', 'jagjit'])
+            )
+        ];
+        return [...customGhazals, ...apiRes];
     } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_HINDI_STATIONS, ...resp];
+        const paths = [queryPath];
+        if (isIndiaContext) {
+            paths.push(`/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true&country=India&language=hindi`);
+            paths.push(`/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=hindi`);
+        }
+        const apiRes = await fetchMergedApiPaths(paths, signal);
+        if (apiRes === null) return null;
+        const filteredApi = isIndiaContext
+            ? apiRes.filter(s => !stationMatchesKeywords(s, ['tamil', 'telugu', 'malayalam', 'kannada', 'bangla', 'bengali', 'bhojpuri', 'marathi', 'gujarati']) || stationMatchesKeywords(s, ['hindi']))
+            : apiRes;
+        return [...CUSTOM_HINDI_STATIONS, ...filteredApi];
     } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_BHAKTI_STATIONS, ...resp];
+        const paths = [
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=devotional`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhakti`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhajan`
+        ];
+        const apiRes = await fetchMergedApiPaths(paths, signal);
+        if (apiRes === null) return null;
+        const bhaktiKeywords = ['bhakti', 'devotional', 'bhajan', 'aarti', 'kirtan', 'mantra', 'gita', 'shiva', 'krishna', 'hanuman', 'ganesh', 'sai', 'ram', 'durga', 'spiritual', 'vedic', 'satsang', 'temple'];
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, bhaktiKeywords));
+        return [...CUSTOM_BHAKTI_STATIONS, ...filteredApi];
     } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
-        if (country === 'India' || currentMode === 'India') {
-            return [...CUSTOM_NEWS_STATIONS];
+        if (isIndiaContext) {
+            const apiRes = await fetchMergedApiPaths([
+                `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=news`,
+                `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=news`,
+                `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=samachar`
+            ], signal);
+            if (apiRes === null) return null;
+            const newsKeywords = ['news', 'samachar', 'khabar', 'aaj tak', 'zee', 'ndtv', 'abp', 'wion', 'republic', 'dd india', 'fm gold', 'akashvani', 'all india radio', 'bbc', 'times'];
+            const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, newsKeywords));
+            const airNews = CUSTOM_AIR_STATIONS.filter(s => stationMatchesKeywords(s, ['news', 'fm gold']));
+            return [...CUSTOM_NEWS_STATIONS, ...airNews, ...filteredApi];
         }
         const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
         return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
     } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_BANGLA_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=bengali`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&language=bengali`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bangla`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['bangla', 'bengali', 'kolkata', 'rabindra', 'siliguri', 'geetanjali', 'maitree']));
+        return [...CUSTOM_BANGLA_STATIONS, ...filteredApi];
     } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_BHOJPURI_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhojpuri`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=bhojpuri`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&language=bhojpuri`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['bhojpuri', 'bhojburi', 'bihar', 'purvanchal']));
+        return [...CUSTOM_BHOJPURI_STATIONS, ...filteredApi];
     } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_PUNJABI_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=punjabi`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=punjabi`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=punjabi`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['punjabi', 'panjabi', 'bhangra', 'gurbani', 'punjab', 'amritsar', 'jalandhar', 'ludhiana', 'chandigarh']));
+        return [...CUSTOM_PUNJABI_STATIONS, ...filteredApi];
     } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_TAMIL_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=tamil`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=tamil`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['tamil', 'chennai', 'madurai', 'coimbatore', 'kodaikanal', 'nagercoil', 'kollywood']));
+        return [...CUSTOM_TAMIL_STATIONS, ...filteredApi];
     } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_TELUGU_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=telugu`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=telugu`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['telugu', 'telgu', 'hyderabad', 'visakhapatnam', 'tirupati', 'vijayawada', 'tollywood']));
+        return [...CUSTOM_TELUGU_STATIONS, ...filteredApi];
     } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
-        const resp = (await fetchRadioBrowserJson(indiaFallbackPath, signal)) || [];
-        return [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=marathi`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=kannada`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=malayalam`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=gujarati`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=marathi`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=kannada`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=malayalam`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=gujarati`,
+            indiaFallbackPath
+        ], signal);
+        if (apiRes === null) return null;
+        const otherLangKeywords = ['marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'oriya', 'assamese', 'konkani', 'kashmiri', 'manipuri', 'nepali', 'sanskrit', 'sindhi', 'urdu', 'rajasthani', 'haryanvi', 'maithili', 'dogri', 'santali', 'tulu', 'bengaluru', 'kerala', 'pune', 'kolhapur', 'kochi', 'manjeri', 'ananthapuri', 'ahmedabad', 'surat', 'guwahati', 'bhubaneswar'];
+        const mainLangExclusions = ['tamil', 'telugu', 'telgu', 'bangla', 'bengali', 'bhojpuri', 'punjabi', 'panjabi'];
+        const filteredApi = apiRes.filter(s =>
+            stationMatchesKeywords(s, otherLangKeywords) &&
+            !stationMatchesKeywords(s, mainLangExclusions)
+        );
+        const otherFromAir = CUSTOM_AIR_STATIONS.filter(s =>
+            stationMatchesKeywords(s, ['marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'assamese', 'kolhapur', 'pune', 'bengaluru', 'ananthapuri']) &&
+            !stationMatchesKeywords(s, ['hindi', 'tamil', 'telugu'])
+        );
+        return [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...otherFromAir, ...filteredApi];
     } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
-        const resp = (await fetchRadioBrowserJson(indiaFallbackPath, signal)) || [];
+        const apiRes = await fetchMergedApiPaths([
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=tamil`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=telugu`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=malayalam`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=kannada`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=marathi`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=bangla`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=punjabi`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=gujarati`,
+            indiaFallbackPath
+        ], signal);
+        if (apiRes === null) return null;
+        const regionalKeywords = ['regional', 'tamil', 'telugu', 'telgu', 'bangla', 'bengali', 'bhojpuri', 'punjabi', 'panjabi', 'marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'oriya', 'assamese', 'konkani', 'kashmiri', 'manipuri', 'rajasthani', 'haryanvi', 'urdu', 'nepali'];
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, regionalKeywords));
         return [
             ...CUSTOM_TAMIL_STATIONS,
             ...CUSTOM_TELUGU_STATIONS,
@@ -5013,50 +5281,117 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
             ...CUSTOM_BANGLA_STATIONS,
             ...CUSTOM_BHOJPURI_STATIONS,
             ...CUSTOM_PUNJABI_STATIONS,
-            ...resp
+            ...filteredApi
         ];
     } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_HINDI_STATIONS, ...resp];
+        const globalBollywoodTagPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true&tag=bollywood`;
+        const globalBollywoodNamePath = `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=bollywood`;
+        const apiRes = await fetchMergedApiPaths([queryPath, globalBollywoodTagPath, globalBollywoodNamePath], signal);
+        if (apiRes === null) return null;
+        const bollywoodCustomPool = [
+            ...CUSTOM_BOLLYWOOD_STATIONS,
+            ...[...CUSTOM_HINDI_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS, ...CUSTOM_SINGER_STATIONS].filter(s =>
+                stationMatchesKeywords(s, ['bollywood'])
+            )
+        ];
+        return [...bollywoodCustomPool, ...apiRes];
     } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=remix`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=dj`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=dance`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bollywood&name=remix`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=dj`
+        ], signal);
+        if (apiRes === null) return null;
+        const remixKeywords = ['dj', 'remix', 'club', 'dance', 'party', 'workout', 'beats', 'mashup', 'edm'];
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, remixKeywords));
+        return [...CUSTOM_DJ_REMIX_STATIONS, ...filteredApi];
     } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        const filteredSingerResp = resp.filter(s => {
+        const singerKeywords = ['kishore', 'rafi', 'lata', 'arijit', 'sanu', 'shreya', 'sonu', 'asha', 'alka', 'mukesh', 'udit', 'jagjit', 'aziz', 'singh', 'singer', 'vishal shekhar', 'rahman', 'atif'];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=kishore`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=rafi`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=lata`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=arijit`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=kumar%20sanu`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=shreya`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=sonu`,
+            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=mukesh`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredSingerResp = apiRes.filter(s => {
             const sName = (s && s.name ? s.name : '').toLowerCase();
-            return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
+            if (/bollywood\s*sad\s*songs/i.test(sName) || /retro\s*bollywood\s*70s/i.test(sName)) return false;
+            return stationMatchesKeywords(s, singerKeywords);
         });
         return [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
     } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
-        const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
-        const classicCustom = allCustom.filter(s => {
-            if (!s.tags) return false;
-            const t = s.tags.toLowerCase();
-            return t.includes('classic') || t.includes('old') || t.includes('retro');
-        });
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...classicCustom, ...resp];
+        const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BOLLYWOOD_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_AIR_STATIONS];
+        const classicKeywords = ['classic', 'oldies', 'retro', '60s', '70s', '80s', '90s', 'evergreen', 'purane', 'vintage', 'golden'];
+        const classicCustom = allCustom.filter(s => stationMatchesKeywords(s, classicKeywords));
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=retro`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=oldies`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=retro&language=hindi`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=oldies&language=hindi`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, classicKeywords));
+        return [...classicCustom, ...filteredApi];
+    } else if (lowerTag === 'music' && isIndiaContext) {
+        const musicCustomPool = [
+            ...CUSTOM_HINDI_STATIONS,
+            ...CUSTOM_BOLLYWOOD_STATIONS,
+            ...CUSTOM_DJ_REMIX_STATIONS,
+            ...CUSTOM_SINGER_STATIONS,
+            ...CUSTOM_GHAZAL_STATIONS
+        ].filter(s =>
+            stationMatchesKeywords(s, ['music', 'pop', 'instrumental', 'melodies', 'hits', 'sangeet', 'indie']) &&
+            !stationMatchesKeywords(s, ['news', 'tv'])
+        );
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=pop`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=instrumental`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=indie`
+        ], signal);
+        if (apiRes === null) return null;
+        const filteredApi = apiRes.filter(s => !stationMatchesKeywords(s, ['news', 'talk only', 'sport']));
+        return [...musicCustomPool, ...filteredApi];
     } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
         const allCustom = [
             ...CUSTOM_HINDI_STATIONS,
-            ...CUSTOM_BHAKTI_STATIONS,
             ...CUSTOM_NEWS_STATIONS,
             ...CUSTOM_BANGLA_STATIONS,
-            ...CUSTOM_BHOJPURI_STATIONS,
-            ...CUSTOM_PUNJABI_STATIONS,
             ...CUSTOM_TAMIL_STATIONS,
             ...CUSTOM_TELUGU_STATIONS,
             ...CUSTOM_OTHER_LANGUAGES_STATIONS,
             ...CUSTOM_AIR_STATIONS
         ];
-        const airCustom = allCustom.filter(s => {
-            if (!s.tags) return false;
-            const t = s.tags.toLowerCase();
-            return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
-        });
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
+        const isAirStation = (s) => {
+            if (!s) return false;
+            const n = (s.name || '').toLowerCase();
+            const t = (s.tags || '').toLowerCase();
+            return /\bair\b/i.test(n) || /\bair\b/i.test(t)
+                || n.includes('all india radio') || t.includes('all india radio')
+                || n.includes('akashvani') || t.includes('akashvani')
+                || n.includes('vividh bharati') || t.includes('vividh bharati')
+                || n.includes('fm rainbow') || t.includes('rainbow');
+        };
+        const airCustom = allCustom.filter(isAirStation);
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&name=akashvani`,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&name=all%20india%20radio`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=vividh`,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=rainbow`
+        ], signal);
+        if (apiRes === null) return null;
+        let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...apiRes.filter(isAirStation)];
         if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
             const qWords = lowerQuery.split(/\s+/).filter(Boolean);
             const filtered = combined.filter(s => {
@@ -5104,6 +5439,7 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
         const indiaSeriesCustom = [
             ...TOP_INDIA_FEATURED_STATIONS,
             ...CUSTOM_HINDI_STATIONS,
+            ...CUSTOM_BOLLYWOOD_STATIONS,
             ...CUSTOM_BHAKTI_STATIONS,
             ...CUSTOM_NEWS_STATIONS,
             ...CUSTOM_BANGLA_STATIONS,
@@ -5167,7 +5503,7 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
         // Enforce STRICT Active Station Filtering (lastcheckok === 1), Unique Channel Verification, and Block List
         rawFetchedStations = Array.isArray(fetchedStations) ? [...fetchedStations] : [];
         enrichStationsWithOriginalLogos(rawFetchedStations);
-        currentStations = filterStationsList(rawFetchedStations, country);
+        currentStations = filterStationsList(rawFetchedStations, country, tag);
         renderStations();
         if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
 
@@ -5265,7 +5601,7 @@ function renderStations() {
     }
 
     stationsGrid.innerHTML = currentStations.map((station, index) => {
-        const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
+        const isFav = currentPlaylist.some(s => isSameStation(s, station));
         const rawName = station.name || 'Unknown Station';
         const nameUpperEscaped = escapeHtml(rawName.toUpperCase());
         const safeNameAttr = escapeHtml(rawName);
@@ -5819,7 +6155,7 @@ function updateLucideIconElement(iconId, iconName, fallbackContainer = null) {
 }
 
 function syncHeroFavButton(station) {
-    const isFav = Boolean(station && currentPlaylist.some(s => s.stationuuid === station.stationuuid));
+    const isFav = Boolean(station && currentPlaylist.some(s => isSameStation(s, station)));
     updateLucideIconElement('fav-heart-icon', isFav ? 'heart' : 'heart-off', addToPlaylistBtn);
     if (addToPlaylistBtn) {
         addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
@@ -5951,7 +6287,7 @@ function syncPlaylistActiveIndexAfterRemoval(removedIndex) {
 
 // Playlist Functions
 function togglePlaylistStation(station) {
-    const index = currentPlaylist.findIndex(s => s.stationuuid === station.stationuuid);
+    const index = currentPlaylist.findIndex(s => isSameStation(s, station));
     if (index > -1) {
         currentPlaylist.splice(index, 1);
         syncPlaylistActiveIndexAfterRemoval(index);
@@ -6464,7 +6800,7 @@ function refreshStationsAfterBlockChange() {
     const prevActiveStation = getActiveStation();
 
     const baseList = rawFetchedStations.length > 0 ? rawFetchedStations : currentStations;
-    currentStations = filterStationsList(baseList, lastCountry || '');
+    currentStations = filterStationsList(baseList, lastCountry || '', lastTag || '');
     if (resultsCount) {
         resultsCount.textContent = `${currentStations.length} stations found`;
     }
