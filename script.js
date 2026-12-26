@@ -757,15 +757,6 @@ const CUSTOM_HINDI_STATIONS = [
 
 const CUSTOM_BOLLYWOOD_STATIONS = [
     {
-        stationuuid: 'custom-bollyhits-radio',
-        name: 'BollyHits Radio',
-        url_resolved: 'http://az13.yesstreaming.net:8450/bollyhitsradio192kbps',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'bollywood, hindi, bollyhits, hits, pop',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-vibesounds-hindi-gold',
         name: 'VibeSounds Hindi Gold',
         url_resolved: 'https://azuracast.vibesounds.in:8010/radio.mp3',
@@ -775,48 +766,21 @@ const CUSTOM_BOLLYWOOD_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-hits-of-bollywood-classic',
-        name: 'Hits Of Bollywood Classic',
-        url_resolved: 'http://50.7.77.115:8174/',
+        stationuuid: '33ec3f1d-b86a-45ab-a8c6-c6940ac77753',
+        name: "Bollywood 2000's Radio",
+        url_resolved: 'https://drive.uber.radio/uber/bollywood2000s/icecast.audio',
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
         country: 'India',
-        tags: 'bollywood, hindi, hits, music',
+        tags: 'bollywood, 2000s, hindi, hits',
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-retro-bollywood',
-        name: 'Retro Bollywood',
-        url_resolved: 'http://64.71.79.181:5124/',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'bollywood, retro, classic, oldies, hindi',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-desi-music-mix',
-        name: 'Desi Music Mix',
-        url_resolved: 'http://66.23.234.242:8012/',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'bollywood, desi, hindi, mix, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-m4u-radio-bollywood',
-        name: 'M4U Radio Bollywood Mix',
-        url_resolved: 'http://72.44.89.82:8000/',
+        stationuuid: '273c4a22-5a4a-11e8-b0ce-52543be04c81',
+        name: 'Fnf.Fm Hindi',
+        url_resolved: 'http://192.99.8.192:5032/;stream',
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
         country: 'India',
-        tags: 'bollywood, mix, hindi, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-my-masti-radio',
-        name: 'My Masti Radio',
-        url_resolved: 'http://144.217.203.184:9056/',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'bollywood, masti, hindi, hits',
+        tags: 'bollywood, hindi, hits',
         lastcheckok: 1
     },
     {
@@ -829,30 +793,75 @@ const CUSTOM_BOLLYWOOD_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-intamixx-radio-bollywood',
-        name: 'Intamixx Radio Bollywood',
-        url_resolved: 'http://50.7.70.58:8333/',
+        stationuuid: '022ee200-6337-418d-b497-530fb365191e',
+        name: 'Oye Radio',
+        url_resolved: 'https://stream.oye.radio/listen/oye_radio/radio.mp3',
+        favicon: 'https://oye.radio/wp-content/uploads/2022/07/cropped-Oye-radio-logo-270x270.png',
+        country: 'Australia',
+        tags: 'bollywood, desi, indian, punjabi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '79e04d78-8c37-4083-9c70-caa009f84217',
+        name: 'Radio Mirchi Bay Area',
+        url_resolved: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SFO_HIN_PSTAAC.aac',
+        favicon: 'https://static-media.streema.com/media/cache/6c/23/6c23aa893f7a781a098f50d1a56a39a4.png',
+        country: 'USA',
+        tags: 'bollywood, hindi, mirchi',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '15d870bb-86aa-4f97-8360-b586f71886d4',
+        name: 'Radio Digital Malayali',
+        url_resolved: 'https://radio.digitalmalayali.in/listen/stream/radio.mp3',
+        favicon: 'https://radio.digitalmalayali.in/static/uploads/album_art.1688135987.jpg',
+        country: 'India',
+        tags: 'bollywood, hindi, indian, lofi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '1b9c4361-ad06-44a7-8d05-f569dda1f706',
+        name: 'Radio SD 90.8 FM',
+        url_resolved: 'http://uk2.internet-radio.com:8066/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
+        country: 'India',
+        tags: 'bollywood, hindi, talk, music',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '8e30841f-01e0-4e5a-90a7-fd629f26beb5',
+        name: 'Pew Hits Desi',
+        url_resolved: 'https://pewhits.duckdns.org/stream/pewhitsdesi',
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
         country: 'India',
-        tags: 'bollywood, punjabi, mix, hits',
+        tags: 'bollywood, desi, hindi, hits',
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-mirchi-mehfil-ghazal',
-        name: 'Mirchi Mehfil-e-Ghazal',
-        url_resolved: 'https://mirchimahfil-lh.akamaihd.net/i/MirchiMehfl_1@120798/index_1_a-b.m3u8',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'bollywood, mirchi, ghazal, classic, hindi',
+        stationuuid: 'a754b1cb-4a13-47ab-9215-10473d5a13c8',
+        name: 'Hum FM 106.2',
+        url_resolved: 'https://server.mediacast4u.stream/8002/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
+        country: 'UAE',
+        tags: 'bollywood, hindi, hits, dubai',
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-radio-mirchi-983-fm',
-        name: 'Radio Mirchi 98.3 FM',
-        url_resolved: 'http://peridot.streamguys.com:7150/Mirchi',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'bollywood, mirchi, hindi, hits, pop',
+        stationuuid: '961849a8-0601-11e8-ae97-52543be04c81',
+        name: 'Ujala Radio',
+        url_resolved: 'http://stream2.ujala.nl/stream/2/listen.mp3',
+        favicon: 'https://ujala.nl/wp-content/uploads/2017/02/cropped-ujala-logo_los-180x180.png',
+        country: 'Netherlands',
+        tags: 'bollywood, hindi, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'df59a041-0f80-466b-b257-4f551229a771',
+        name: 'BBC Asian Network',
+        url_resolved: 'http://as-hls-ww-live.akamaized.net/pool_22108647/live/ww/bbc_asian_network/bbc_asian_network.isml/bbc_asian_network-audio%3d128000.norewind.m3u8',
+        favicon: 'https://cdn-radiotime-logos.tunein.com/s44490q.png',
+        country: 'UK',
+        tags: 'bhangra, bollywood, pop, south asian music',
         lastcheckok: 1
     },
     {
@@ -884,80 +893,7 @@ const CUSTOM_BOLLYWOOD_STATIONS = [
     }
 ];
 
-const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-abc-news-radio',
-        name: 'ABC NewsRadio Australia',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/PBW/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ABC_NewsRadio_logo.svg/512px-ABC_NewsRadio_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, abc, newsradio, fm, english',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-abc-radio-national',
-        name: 'ABC Radio National (RN)',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2RN/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, politics, culture, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-2gb-873-sydney',
-        name: '2GB News Talk 873 AM Sydney',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2GB/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/2GB_logo.svg/512px-2GB_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, sydney, 2gb',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-702-abc-sydney',
-        name: '702 ABC Radio News Sydney',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2BL/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, sydney, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-774-abc-melbourne',
-        name: '774 ABC Radio News Melbourne',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/3LO/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, melbourne, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-612-abc-brisbane',
-        name: '612 ABC Radio News Brisbane',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/4QR/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, brisbane, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-720-abc-perth',
-        name: '720 ABC Radio News Perth',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/6WF/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, perth, abc',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-891-abc-adelaide',
-        name: '891 ABC Radio News Adelaide',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/5AN/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
-        country: 'Australia',
-        tags: 'news, australia news, talk, adelaide, abc',
-        lastcheckok: 1
-    }
-];
+const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [];
 
 const CUSTOM_EURO_NEWS_STATIONS = [
     {
@@ -1024,24 +960,6 @@ const CUSTOM_BBC_UK_NEWS_STATIONS = [
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/BBC_Radio_5_Live_2022.svg/512px-BBC_Radio_5_Live_2022.svg.png',
         country: 'UK',
         tags: 'bbc news, uk news, british, 5 live, news, sport, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-lbc-uk-news-973',
-        name: 'LBC UK News & Talk 97.3 FM',
-        url_resolved: 'https://icecast.globalht.com/LBCUK',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, lbc, london, news, talk',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-lbc-news-247',
-        name: 'LBC News 24/7 UK',
-        url_resolved: 'https://icecast.globalht.com/LBCNews',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
-        country: 'UK',
-        tags: 'bbc news, uk news, british, lbc news, rolling news, talk',
         lastcheckok: 1
     },
     {
@@ -1162,30 +1080,12 @@ const CUSTOM_GLOBAL_POP_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-capital-fm-london',
-        name: 'Capital FM 95.8 London Pop',
-        url_resolved: 'https://icecast.globalht.com/CapitalUK',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Capital_FM_logo.svg/512px-Capital_FM_logo.svg.png',
-        country: 'UK',
-        tags: 'pop, top40, hit music, london, capital fm',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-1046-rtl-berlin-pop',
         name: '104.6 RTL Berlin Pop Hits',
         url_resolved: 'https://stream.104.6rtl.com/rtl-live/mp3-128',
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/RTL_Group_logo_2021.svg/512px-RTL_Group_logo_2021.svg.png',
         country: 'Germany',
         tags: 'pop, top40, rtl, berlin, germany',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-nova-969-sydney-pop',
-        name: 'Nova 96.9 FM Sydney Pop',
-        url_resolved: 'https://live-radio01.mediahubaustralia.com/2SYD/mp3/',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Nova_Entertainment_logo.svg/512px-Nova_Entertainment_logo.svg.png',
-        country: 'Australia',
-        tags: 'pop, top40, nova, sydney, australia',
         lastcheckok: 1
     }
 ];
@@ -1327,16 +1227,6 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, ranchi, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-air-rainbow-mumbai',
-        name: 'AIR FM Rainbow Mumbai',
-        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum02/air050_Auto.m3u8',
-        corsRestricted: true,
-        favicon: 'fm_rainbow_logo.jpg',
-        country: 'India',
-        tags: 'air, rainbow fm, mumbai, marathi, hindi',
         lastcheckok: 1
     },
     {
@@ -2028,26 +1918,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     }
 ];
 
-const CUSTOM_RUSSIAN_NEWS_STATIONS = [
-    {
-        stationuuid: 'custom-rt-news-russia',
-        name: 'RT News Russia',
-        url_resolved: 'http://icecast.rt.cdnvideo.ru/rtnews',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/RT_logo.svg',
-        country: 'Russia',
-        tags: 'russian news, news, russia, rt, world news',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sputnik-russia',
-        name: 'Radio Sputnik Russia',
-        url_resolved: 'https://voiceofrussia.icecast.mfn.ru/voxru128.mp3',
-        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Sputnik_logo.svg/512px-Sputnik_logo.svg.png',
-        country: 'Russia',
-        tags: 'russian news, sputnik, news, russia',
-        lastcheckok: 1
-    }
-];
+const CUSTOM_RUSSIAN_NEWS_STATIONS = [];
 
 // Application State
 let currentStations = [];
@@ -5026,6 +4897,87 @@ async function fetchRadioBrowserJson(pathAndQuery, externalSignal = null) {
     return null;
 }
 
+const UNPLAYABLE_STREAMS_STORAGE_KEY = 'fm_unplayable_stream_urls_v1';
+const UNPLAYABLE_STREAM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+let unplayableStreamMap = {};
+try {
+    const rawUnplayable = localStorage.getItem(UNPLAYABLE_STREAMS_STORAGE_KEY);
+    if (rawUnplayable) {
+        const parsed = JSON.parse(rawUnplayable);
+        if (parsed && typeof parsed === 'object') {
+            const now = Date.now();
+            Object.keys(parsed).forEach(k => {
+                if (typeof parsed[k] === 'number' && parsed[k] > now) {
+                    unplayableStreamMap[k] = parsed[k];
+                }
+            });
+        }
+    }
+} catch (e) {
+    unplayableStreamMap = {};
+}
+
+function saveUnplayableStreamMap() {
+    try {
+        localStorage.setItem(UNPLAYABLE_STREAMS_STORAGE_KEY, JSON.stringify(unplayableStreamMap));
+    } catch (e) {}
+}
+
+function markStationUnplayable(station) {
+    if (!station) return;
+    const normUrl = normalizeStreamUrlForDedup(station.url_resolved || station.url);
+    if (!normUrl) return;
+    unplayableStreamMap[normUrl] = Date.now() + UNPLAYABLE_STREAM_TTL_MS;
+    saveUnplayableStreamMap();
+}
+
+function isStationUnplayable(station) {
+    if (!station) return true;
+    if (station.corsRestricted) return true;
+    const normUrl = normalizeStreamUrlForDedup(station.url_resolved || station.url);
+    if (!normUrl) return true;
+    const expiresAt = unplayableStreamMap[normUrl];
+    if (!expiresAt) return false;
+    if (expiresAt <= Date.now()) {
+        delete unplayableStreamMap[normUrl];
+        saveUnplayableStreamMap();
+        return false;
+    }
+    return true;
+}
+
+function removeUnplayableStation(station, source, index) {
+    if (!station) return -1;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return -1;
+    markStationUnplayable(station);
+
+    rawFetchedStations = rawFetchedStations.filter(s => !isSameStation(s, station));
+    const removedSearchIdx = currentStations.findIndex(s => isSameStation(s, station));
+    if (removedSearchIdx !== -1) {
+        currentStations.splice(removedSearchIdx, 1);
+    }
+
+    if (source === 'playlist') {
+        const playlistIdx = (index >= 0 && index < currentPlaylist.length && isSameStation(currentPlaylist[index], station))
+            ? index
+            : currentPlaylist.findIndex(s => isSameStation(s, station));
+        if (playlistIdx !== -1) {
+            currentPlaylist.splice(playlistIdx, 1);
+            try {
+                localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
+            } catch (e) {}
+        }
+        renderPlaylist();
+        renderStations();
+        if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
+        return playlistIdx !== -1 ? playlistIdx : index;
+    }
+
+    renderStations();
+    if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
+    return removedSearchIdx !== -1 ? removedSearchIdx : index;
+}
+
 function filterStationsList(stationsList, country = '', tag = '') {
     if (!Array.isArray(stationsList)) return [];
     const seenUuids = new Set();
@@ -5036,6 +4988,7 @@ function filterStationsList(stationsList, country = '', tag = '') {
         if (!station) return false;
         // Only include active stations verified by server check
         if (station.lastcheckok !== 1 && station.lastcheckok !== undefined) return false;
+        if (isStationUnplayable(station)) return false;
 
         const rawName = station.name || '';
         // Exclude permanently blocked stations (Jesus, DD News, DD National HD)
@@ -5180,10 +5133,12 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
                 `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=samachar`
             ], signal);
             if (apiRes === null) return null;
+            const isKolkataStation = (s) => stationMatchesKeywords(s, ['kolkata', 'calcutta']);
             const newsKeywords = ['news', 'samachar', 'khabar', 'aaj tak', 'zee', 'ndtv', 'abp', 'wion', 'republic', 'dd india', 'fm gold', 'akashvani', 'all india radio', 'bbc', 'times'];
-            const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, newsKeywords));
-            const airNews = CUSTOM_AIR_STATIONS.filter(s => stationMatchesKeywords(s, ['news', 'fm gold']));
-            return [...CUSTOM_NEWS_STATIONS, ...airNews, ...filteredApi];
+            const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, newsKeywords) && !isKolkataStation(s));
+            const airNews = CUSTOM_AIR_STATIONS.filter(s => stationMatchesKeywords(s, ['news', 'fm gold']) && !isKolkataStation(s));
+            const customIndiaNews = CUSTOM_NEWS_STATIONS.filter(s => !isKolkataStation(s));
+            return [...customIndiaNews, ...airNews, ...filteredApi];
         }
         const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
         return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
@@ -5927,6 +5882,39 @@ function playStation(index, source = 'search', element = null, options = {}) {
     function handleAllCandidatesFailed(reason) {
         if (attemptToken !== activePlaybackToken) return;
         cleanupActiveAttemptMedia();
+
+        const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+        if (isOnline) {
+            const removedIdx = removeUnplayableStation(station, source, index);
+            const activeList = source === 'search' ? currentStations : currentPlaylist;
+            if (!activeList || activeList.length === 0) {
+                consecutiveErrors = 0;
+                currentStationIndex = -1;
+                resetMediaElementForErrorState('No Playable Stations');
+                updateQueueInfo();
+                return;
+            }
+            if (removedIdx >= 0) {
+                currentStationIndex = removedIdx > 0 ? removedIdx - 1 : -1;
+            }
+            consecutiveErrors++;
+            if (consecutiveErrors < 12) {
+                if (playerStatus) {
+                    playerStatus.textContent = reason === 'timeout'
+                        ? 'Removed Unplayable Station - Playing Next...'
+                        : 'Removed Offline Station - Playing Next...';
+                }
+                setTimeout(() => {
+                    if (attemptToken === activePlaybackToken) {
+                        stepStation(1, true);
+                    }
+                }, 250);
+            } else {
+                consecutiveErrors = 0;
+                resetMediaElementForErrorState('Playback Error');
+            }
+            return;
+        }
 
         if (reason === 'cors_or_network' && station.corsRestricted && !autoAdvanceOnFail) {
             consecutiveErrors = 0;
