@@ -337,12 +337,30 @@ const CUSTOM_BHAKTI_STATIONS = [
         lastcheckok: 1
     },
     {
+        stationuuid: 'custom-easy-96-radio',
+        name: 'Easy 96 Radio',
+        url_resolved: 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
+        country: 'India',
+        tags: 'bhakti, devotional, hindi, easy 96',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-bhajans-radio-guyana',
         name: 'Bhajans Radio Guyana',
         url_resolved: 'https://s3.citrus3.com:8042/stream',
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/07/bhajan-radio-guyana.jpg',
         country: 'India',
         tags: 'bhakti, bhajans, guyana, devotional',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bhaktisudha',
+        name: 'Bhaktisudha',
+        url_resolved: 'https://drive.uber.radio/uber/bollywoodlove/icecast.audio',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'bhakti, bhaktisudha, devotional, hindi',
         lastcheckok: 1
     },
     {
@@ -725,175 +743,83 @@ const CUSTOM_HINDI_STATIONS = [
         country: 'India',
         tags: 'hindi, classic, retro, oldies, 60sforever, 60s',
         lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-spice-fm-uk',
-        name: 'Spice FM UK',
-        url_resolved: 'https://spice988fm.radioca.st/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/spice-fm.jpg',
-        country: 'India',
-        tags: 'spicemuk, spice, hindi, uk, radio, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-radio-sangam-uk',
-        name: 'Radio Sangam UK',
-        url_resolved: 'http://dard.out.airtime.pro:8000/dard_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-sangam.jpg',
-        country: 'India',
-        tags: 'radiosangmuk, sangam, hindi, uk, radio',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-sangeet-radio-usa',
-        name: 'Sangeet Radio USA',
-        url_resolved: 'https://s3.citrus3.com:8236/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sangeet-radio.jpg',
-        country: 'India',
-        tags: 'sangeet radio usa, sangeet, hindi, usa, bollywood',
-        lastcheckok: 1
     }
 ];
 
-const CUSTOM_BOLLYWOOD_STATIONS = [
+const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [
     {
-        stationuuid: 'custom-vibesounds-hindi-gold',
-        name: 'VibeSounds Hindi Gold',
-        url_resolved: 'https://azuracast.vibesounds.in:8010/radio.mp3',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mohammed-rafi.jpg',
-        country: 'India',
-        tags: 'bollywood, hindi, gold, classic, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '33ec3f1d-b86a-45ab-a8c6-c6940ac77753',
-        name: "Bollywood 2000's Radio",
-        url_resolved: 'https://drive.uber.radio/uber/bollywood2000s/icecast.audio',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'bollywood, 2000s, hindi, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '273c4a22-5a4a-11e8-b0ce-52543be04c81',
-        name: 'Fnf.Fm Hindi',
-        url_resolved: 'http://192.99.8.192:5032/;stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-mirchi-hindi.jpg',
-        country: 'India',
-        tags: 'bollywood, hindi, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-non-stop-hindi-radio',
-        name: 'Non Stop Hindi Radio',
-        url_resolved: 'http://198.178.123.14:8216/',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
-        country: 'India',
-        tags: 'bollywood, non stop, hindi, music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '022ee200-6337-418d-b497-530fb365191e',
-        name: 'Oye Radio',
-        url_resolved: 'https://stream.oye.radio/listen/oye_radio/radio.mp3',
-        favicon: 'https://oye.radio/wp-content/uploads/2022/07/cropped-Oye-radio-logo-270x270.png',
+        stationuuid: 'custom-abc-news-radio',
+        name: 'ABC NewsRadio Australia',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/PBW/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ABC_NewsRadio_logo.svg/512px-ABC_NewsRadio_logo.svg.png',
         country: 'Australia',
-        tags: 'bollywood, desi, indian, punjabi, hits',
+        tags: 'news, australia news, talk, abc, newsradio, fm, english',
         lastcheckok: 1
     },
     {
-        stationuuid: '79e04d78-8c37-4083-9c70-caa009f84217',
-        name: 'Radio Mirchi Bay Area',
-        url_resolved: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SFO_HIN_PSTAAC.aac',
-        favicon: 'https://static-media.streema.com/media/cache/6c/23/6c23aa893f7a781a098f50d1a56a39a4.png',
-        country: 'USA',
-        tags: 'bollywood, hindi, mirchi',
+        stationuuid: 'custom-abc-radio-national',
+        name: 'ABC Radio National (RN)',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/2RN/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, politics, culture, abc',
         lastcheckok: 1
     },
     {
-        stationuuid: '15d870bb-86aa-4f97-8360-b586f71886d4',
-        name: 'Radio Digital Malayali',
-        url_resolved: 'https://radio.digitalmalayali.in/listen/stream/radio.mp3',
-        favicon: 'https://radio.digitalmalayali.in/static/uploads/album_art.1688135987.jpg',
-        country: 'India',
-        tags: 'bollywood, hindi, indian, lofi, hits',
+        stationuuid: 'custom-2gb-873-sydney',
+        name: '2GB News Talk 873 AM Sydney',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/2GB/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/2GB_logo.svg/512px-2GB_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, sydney, 2gb',
         lastcheckok: 1
     },
     {
-        stationuuid: '1b9c4361-ad06-44a7-8d05-f569dda1f706',
-        name: 'Radio SD 90.8 FM',
-        url_resolved: 'http://uk2.internet-radio.com:8066/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-city-hindi.jpg',
-        country: 'India',
-        tags: 'bollywood, hindi, talk, music',
+        stationuuid: 'custom-702-abc-sydney',
+        name: '702 ABC Radio News Sydney',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/2BL/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, sydney, abc',
         lastcheckok: 1
     },
     {
-        stationuuid: '8e30841f-01e0-4e5a-90a7-fd629f26beb5',
-        name: 'Pew Hits Desi',
-        url_resolved: 'https://pewhits.duckdns.org/stream/pewhitsdesi',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'India',
-        tags: 'bollywood, desi, hindi, hits',
+        stationuuid: 'custom-774-abc-melbourne',
+        name: '774 ABC Radio News Melbourne',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/3LO/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, melbourne, abc',
         lastcheckok: 1
     },
     {
-        stationuuid: 'a754b1cb-4a13-47ab-9215-10473d5a13c8',
-        name: 'Hum FM 106.2',
-        url_resolved: 'https://server.mediacast4u.stream/8002/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'UAE',
-        tags: 'bollywood, hindi, hits, dubai',
+        stationuuid: 'custom-612-abc-brisbane',
+        name: '612 ABC Radio News Brisbane',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/4QR/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, brisbane, abc',
         lastcheckok: 1
     },
     {
-        stationuuid: '961849a8-0601-11e8-ae97-52543be04c81',
-        name: 'Ujala Radio',
-        url_resolved: 'http://stream2.ujala.nl/stream/2/listen.mp3',
-        favicon: 'https://ujala.nl/wp-content/uploads/2017/02/cropped-ujala-logo_los-180x180.png',
-        country: 'Netherlands',
-        tags: 'bollywood, hindi, hits',
+        stationuuid: 'custom-720-abc-perth',
+        name: '720 ABC Radio News Perth',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/6WF/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, perth, abc',
         lastcheckok: 1
     },
     {
-        stationuuid: 'df59a041-0f80-466b-b257-4f551229a771',
-        name: 'BBC Asian Network',
-        url_resolved: 'http://as-hls-ww-live.akamaized.net/pool_22108647/live/ww/bbc_asian_network/bbc_asian_network.isml/bbc_asian_network-audio%3d128000.norewind.m3u8',
-        favicon: 'https://cdn-radiotime-logos.tunein.com/s44490q.png',
-        country: 'UK',
-        tags: 'bhangra, bollywood, pop, south asian music',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-funasia-1049-dallas',
-        name: 'FunAsia 104.9 FM Dallas',
-        url_resolved: 'http://funasia.streamguys1.com/live-1',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/red-fm.jpg',
-        country: 'USA',
-        tags: 'bollywood, hindi, funasia, desi, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-funasia-luv-fm',
-        name: 'FunAsia Luv FM',
-        url_resolved: 'http://funasia.streamguys1.com/live2',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/mirchi-love-hindi.jpg',
-        country: 'USA',
-        tags: 'bollywood, romantic, funasia, hindi, love',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'custom-funasia-bollywood-beats',
-        name: 'FunAsia Bollywood Beats',
-        url_resolved: 'http://funasia.streamguys1.com/live4',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'USA',
-        tags: 'bollywood, beats, funasia, hindi, hits',
+        stationuuid: 'custom-891-abc-adelaide',
+        name: '891 ABC Radio News Adelaide',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/5AN/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/ABC_RN_logo.svg/512px-ABC_RN_logo.svg.png',
+        country: 'Australia',
+        tags: 'news, australia news, talk, adelaide, abc',
         lastcheckok: 1
     }
 ];
-
-const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [];
 
 const CUSTOM_EURO_NEWS_STATIONS = [
     {
@@ -960,6 +886,24 @@ const CUSTOM_BBC_UK_NEWS_STATIONS = [
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/BBC_Radio_5_Live_2022.svg/512px-BBC_Radio_5_Live_2022.svg.png',
         country: 'UK',
         tags: 'bbc news, uk news, british, 5 live, news, sport, talk',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-lbc-uk-news-973',
+        name: 'LBC UK News & Talk 97.3 FM',
+        url_resolved: 'https://icecast.globalht.com/LBCUK',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
+        country: 'UK',
+        tags: 'bbc news, uk news, british, lbc, london, news, talk',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-lbc-news-247',
+        name: 'LBC News 24/7 UK',
+        url_resolved: 'https://icecast.globalht.com/LBCNews',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/LBC_logo_2014.svg/512px-LBC_logo_2014.svg.png',
+        country: 'UK',
+        tags: 'bbc news, uk news, british, lbc news, rolling news, talk',
         lastcheckok: 1
     },
     {
@@ -1080,12 +1024,30 @@ const CUSTOM_GLOBAL_POP_STATIONS = [
         lastcheckok: 1
     },
     {
+        stationuuid: 'custom-capital-fm-london',
+        name: 'Capital FM 95.8 London Pop',
+        url_resolved: 'https://icecast.globalht.com/CapitalUK',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Capital_FM_logo.svg/512px-Capital_FM_logo.svg.png',
+        country: 'UK',
+        tags: 'pop, top40, hit music, london, capital fm',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-1046-rtl-berlin-pop',
         name: '104.6 RTL Berlin Pop Hits',
         url_resolved: 'https://stream.104.6rtl.com/rtl-live/mp3-128',
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/RTL_Group_logo_2021.svg/512px-RTL_Group_logo_2021.svg.png',
         country: 'Germany',
         tags: 'pop, top40, rtl, berlin, germany',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-nova-969-sydney-pop',
+        name: 'Nova 96.9 FM Sydney Pop',
+        url_resolved: 'https://live-radio01.mediahubaustralia.com/2SYD/mp3/',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Nova_Entertainment_logo.svg/512px-Nova_Entertainment_logo.svg.png',
+        country: 'Australia',
+        tags: 'pop, top40, nova, sydney, australia',
         lastcheckok: 1
     }
 ];
@@ -1227,6 +1189,16 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
         tags: 'air, rainbow fm, ranchi, hindi, entertainment',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-air-rainbow-mumbai',
+        name: 'AIR FM Rainbow Mumbai',
+        url_resolved: 'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airmum02/air050_Auto.m3u8',
+        corsRestricted: true,
+        favicon: 'fm_rainbow_logo.jpg',
+        country: 'India',
+        tags: 'air, rainbow fm, mumbai, marathi, hindi',
         lastcheckok: 1
     },
     {
@@ -1464,6 +1436,15 @@ const CUSTOM_AIR_STATIONS = [
         lastcheckok: 1
     },
     {
+        stationuuid: 'custom-air-punjabi',
+        name: 'AIR Punjabi',
+        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio138/chunklist.m3u8',
+        favicon: 'air_akashvani_logo.jpg',
+        country: 'India',
+        tags: 'air, punjabi, regional, news, music',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-air-tamil',
         name: 'AIR Tamil Primary',
         url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
@@ -1515,6 +1496,33 @@ const CUSTOM_AIR_STATIONS = [
         favicon: 'vividh_bharti_logo.png',
         country: 'India',
         tags: 'air, vividh bharati, chennai, hindi, tamil',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-spice-fm-uk',
+        name: 'Spice FM UK',
+        url_resolved: 'https://spice988fm.radioca.st/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/spice-fm.jpg',
+        country: 'India',
+        tags: 'spicemuk, spice, hindi, uk, radio, music',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-sangam-uk',
+        name: 'Radio Sangam UK',
+        url_resolved: 'http://dard.out.airtime.pro:8000/dard_a',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/radio-sangam.jpg',
+        country: 'India',
+        tags: 'radiosangmuk, sangam, hindi, uk, radio',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-sangeet-radio-usa',
+        name: 'Sangeet Radio USA',
+        url_resolved: 'https://s3.citrus3.com:8236/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/sangeet-radio.jpg',
+        country: 'India',
+        tags: 'sangeet radio usa, sangeet, hindi, usa, bollywood',
         lastcheckok: 1
     }
 ];
@@ -1672,6 +1680,15 @@ const CUSTOM_DJ_REMIX_STATIONS = [
 
 const CUSTOM_BHOJPURI_STATIONS = [
     {
+        stationuuid: 'custom-bhojpuri-hits',
+        name: 'Bhojpuri Superhits Radio',
+        url_resolved: 'https://stream.zeno.fm/0zkr7x8ztm0uv',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/easy-96-radio.jpg',
+        country: 'India',
+        tags: 'bhojpuri, regional, bihar, hits, sangeet',
+        lastcheckok: 1
+    },
+    {
         stationuuid: 'custom-radio-kesari-bhojpuri',
         name: 'Radio Kesari Bhojpuri FM',
         url_resolved: 'https://stream.zeno.fm/7yhq985hnxhvv',
@@ -1740,7 +1757,7 @@ const CUSTOM_TAMIL_STATIONS = [
     {
         stationuuid: 'custom-air-tamil-primary',
         name: 'AIR Tamil Primary',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio025/playlist.m3u8',
+        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio023/hlspbaudio023_Auto.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, tamil, chennai, regional',
@@ -1749,7 +1766,7 @@ const CUSTOM_TAMIL_STATIONS = [
     {
         stationuuid: 'custom-air-nagercoil-fm',
         name: 'AIR Nagercoil FM',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio129/chunklist.m3u8',
+        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio026/hlspbaudio026_Auto.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, nagercoil, tamil, regional, fm',
@@ -1892,7 +1909,7 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     {
         stationuuid: 'custom-air-ananthapuri-fm',
         name: 'AIR Ananthapuri FM (Malayalam)',
-        url_resolved: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio229/playlist.m3u8',
+        url_resolved: 'https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudio028/hlspbaudio028_Auto.m3u8',
         favicon: 'air_akashvani_logo.jpg',
         country: 'India',
         tags: 'air, ananthapuri fm, kerala, malayalam, regional',
@@ -1918,7 +1935,26 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     }
 ];
 
-const CUSTOM_RUSSIAN_NEWS_STATIONS = [];
+const CUSTOM_RUSSIAN_NEWS_STATIONS = [
+    {
+        stationuuid: 'custom-rt-news-russia',
+        name: 'RT News Russia',
+        url_resolved: 'http://icecast.rt.cdnvideo.ru/rtnews',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/RT_logo.svg',
+        country: 'Russia',
+        tags: 'russian news, news, russia, rt, world news',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-sputnik-russia',
+        name: 'Radio Sputnik Russia',
+        url_resolved: 'https://voiceofrussia.icecast.mfn.ru/voxru128.mp3',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Sputnik_logo.svg/512px-Sputnik_logo.svg.png',
+        country: 'Russia',
+        tags: 'russian news, sputnik, news, russia',
+        lastcheckok: 1
+    }
+];
 
 // Application State
 let currentStations = [];
@@ -2248,7 +2284,6 @@ function repairPlaylistLogos(playlist) {
         ...CUSTOM_PUNJABI_STATIONS,
         ...CUSTOM_BHAKTI_STATIONS,
         ...CUSTOM_HINDI_STATIONS,
-        ...CUSTOM_BOLLYWOOD_STATIONS,
         ...CUSTOM_AUSTRALIAN_NEWS_STATIONS,
         ...CUSTOM_EURO_NEWS_STATIONS,
         ...CUSTOM_BBC_UK_NEWS_STATIONS,
@@ -2406,6 +2441,8 @@ let eqHdTrebleFilter = null;
 let eqHdMidFilter = null;
 let surroundDelayNode = null;
 let surroundFeedbackGain = null;
+let analyserNode = null;
+let freqDataArray = null;
 
 function initAudioEngine() {
     if (audioCtx) return;
@@ -2461,7 +2498,15 @@ function initAudioEngine() {
         surroundFeedbackGain = audioCtx.createGain();
         surroundFeedbackGain.gain.value = 0;
 
-        // 5. Master Gain Node (2.2x Output Boost when Vol-Boost is checked) + Soft Limiter
+        // 5. Real-time Frequency Analyser Node (feeds station-visual equalizer light glow)
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 512;
+        analyserNode.smoothingTimeConstant = 0.78;
+        analyserNode.minDecibels = -88;
+        analyserNode.maxDecibels = -18;
+        freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+        // 6. Master Gain Node (2.2x Output Boost when Vol-Boost is checked) + Soft Limiter
         masterGainNode = audioCtx.createGain();
         masterGainNode.gain.value = isVolBoostEnabled ? (currentVolumeLevel / 100) * 2.2 : (currentVolumeLevel / 100);
 
@@ -2473,17 +2518,18 @@ function initAudioEngine() {
         masterLimiterNode.release.value = 0.15;
 
         // Connect Processing Graph:
-        // source -> djBass -> eqHdTreble -> eqHdMid -> masterGain -> limiter -> destination
+        // source -> djBass -> eqHdTreble -> eqHdMid -> analyser -> masterGain -> limiter -> destination
         sourceNode.connect(djBassFilter);
         djBassFilter.connect(eqHdTrebleFilter);
         eqHdTrebleFilter.connect(eqHdMidFilter);
-        eqHdMidFilter.connect(masterGainNode);
+        eqHdMidFilter.connect(analyserNode);
 
         // Parallel 3D Surround Spatial Routing
         eqHdMidFilter.connect(surroundDelayNode);
         surroundDelayNode.connect(surroundFeedbackGain);
-        surroundFeedbackGain.connect(masterGainNode);
+        surroundFeedbackGain.connect(analyserNode);
 
+        analyserNode.connect(masterGainNode);
         masterGainNode.connect(masterLimiterNode);
         masterLimiterNode.connect(audioCtx.destination);
 
@@ -2597,6 +2643,7 @@ let resumeInterruptionDebounceTimer = null;
 let lastAutoResumeAttemptTs = 0;
 const activeExternalInPageMedia = new Set();
 let backgroundListenersInitialized = false;
+const keepAliveAudio = document.getElementById('keep-alive-audio');
 const stationsGrid = document.getElementById('stations-grid');
 const searchInput = document.getElementById('station-search');
 const searchBtn = document.getElementById('search-btn');
@@ -2616,16 +2663,21 @@ const currentStationName = document.getElementById('current-station-name');
 const currentStationMeta = document.getElementById('current-station-meta');
 const currentStationImg = document.getElementById('current-station-info-img');
 const addToPlaylistBtn = document.getElementById('add-to-playlist-btn');
+const favHeartIcon = document.getElementById('fav-heart-icon');
 const resultsCount = document.getElementById('results-count');
 const mainLoader = document.getElementById('main-loader');
 const nowPlayingCard = document.querySelector('.now-playing-card');
 const quickControlsToggle = document.getElementById('quick-controls-toggle');
 const quickControlsMenu = document.getElementById('quick-controls-menu');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const fullscreenLabel = document.getElementById('fullscreen-label');
 const tabRefreshBtn = document.getElementById('tab-refresh-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
 const themeLabel = document.getElementById('theme-label');
 const playlistDeleteToggle = document.getElementById('playlist-delete-toggle');
 const playlistDeleteLabel = document.getElementById('playlist-delete-label');
+const playlistDeleteIcon = document.getElementById('playlist-delete-icon');
 const eqHdBtn = document.getElementById('eq-hd-btn');
 const djBoostBtn = document.getElementById('dj-boost-btn');
 const surround3dBtn = document.getElementById('3d-surround-btn');
@@ -2644,6 +2696,7 @@ const quickFavCount = document.getElementById('quick-fav-count');
 
 const sleepTimerSelect = document.getElementById('sleep-timer-select');
 const fontSizeSelect = document.getElementById('font-size-select');
+const sleepTimerMenu = document.getElementById('sleep-timer-menu');
 const timerBadge = document.getElementById('timer-badge');
 const gridViewBtn = document.getElementById('grid-view-btn');
 const listViewBtn = document.getElementById('list-view-btn');
@@ -2658,30 +2711,12 @@ let isDraggingHeroVol = false;
 let volDragStartX = 0;
 let volDragStartValue = 30;
 let volHudTimeout = null;
-let isIntroSplashDismissed = false;
-let pendingStartFromIntroSplash = false;
-
-function scheduleHeroVolumeHide(delayMs = 1200) {
-    clearTimeout(volHudTimeout);
-    volHudTimeout = setTimeout(() => {
-        if (!isDraggingHeroVol && heroVolOverlay) {
-            heroVolOverlay.classList.remove('hud-active');
-            if (currentVolumeLevel > 0) {
-                heroVolOverlay.classList.remove('visible');
-            }
-        }
-    }, delayMs);
-}
 
 function syncVolumeMuteUIState(level) {
     const isZero = level <= 0;
     isMuted = isZero;
     if (heroVolOverlay) {
         heroVolOverlay.classList.toggle('is-muted', isZero);
-        if (isZero) {
-            clearTimeout(volHudTimeout);
-            heroVolOverlay.classList.add('visible');
-        }
     }
     if (heroVolLabel) {
         heroVolLabel.textContent = isZero ? 'MUTED' : 'VOLUME';
@@ -2695,8 +2730,14 @@ function showHeroVolumeHUD(value) {
     if (!heroVolOverlay || !heroVolText) return;
     heroVolText.textContent = `${value}`;
     syncVolumeMuteUIState(value);
-    heroVolOverlay.classList.add('visible', 'hud-active');
-    scheduleHeroVolumeHide(1200);
+    heroVolOverlay.classList.add('visible');
+
+    clearTimeout(volHudTimeout);
+    volHudTimeout = setTimeout(() => {
+        if (!isDraggingHeroVol) {
+            heroVolOverlay.classList.remove('visible');
+        }
+    }, 1200);
 }
 
 function setupHeroVolumeDrag() {
@@ -2706,17 +2747,14 @@ function setupHeroVolumeDrag() {
     let volDragStartY = 0;
     let scrollStartTop = 0;
     let dragDirectionLocked = null; // 'horizontal' | 'vertical' | null
-    let didHeroDrag = false;
-    let suppressHeroDockTapUntil = 0;
 
     // Mouse Drag
     heroSec.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button, input, a, label, .fav-heart-btn')) {
+        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
             return;
         }
         isDraggingHeroVol = true;
         dragDirectionLocked = null;
-        didHeroDrag = false;
         volDragStartX = e.clientX;
         volDragStartY = e.clientY;
         scrollStartTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
@@ -2731,7 +2769,6 @@ function setupHeroVolumeDrag() {
 
         if (!dragDirectionLocked) {
             if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
-                didHeroDrag = true;
                 if (Math.abs(deltaX) >= Math.abs(deltaY)) {
                     dragDirectionLocked = 'horizontal';
                     if (heroSec) heroSec.classList.add('is-dragging-vol');
@@ -2752,29 +2789,25 @@ function setupHeroVolumeDrag() {
         }
     });
 
-    const scheduleHideVolHud = () => scheduleHeroVolumeHide(1000);
-
     document.addEventListener('mouseup', () => {
         if (isDraggingHeroVol) {
-            if (didHeroDrag) {
-                suppressHeroDockTapUntil = Date.now() + 260;
-            }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            scheduleHideVolHud();
+            volHudTimeout = setTimeout(() => {
+                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
+            }, 1000);
         }
     });
 
     // Touch Drag
     heroSec.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button, input, a, label, .fav-heart-btn')) {
+        if (e.target.closest('button, input, a, label, .viz-btn, .fav-heart-btn')) {
             return;
         }
         if (e.touches.length === 1) {
             isDraggingHeroVol = true;
             dragDirectionLocked = null;
-            didHeroDrag = false;
             volDragStartX = e.touches[0].clientX;
             volDragStartY = e.touches[0].clientY;
             volDragStartValue = currentVolumeLevel;
@@ -2790,7 +2823,6 @@ function setupHeroVolumeDrag() {
 
         if (!dragDirectionLocked) {
             if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
-                didHeroDrag = true;
                 if (Math.abs(deltaX) >= Math.abs(deltaY)) {
                     dragDirectionLocked = 'horizontal';
                     if (heroSec) heroSec.classList.add('is-dragging-vol');
@@ -2811,241 +2843,18 @@ function setupHeroVolumeDrag() {
 
     const endTouch = () => {
         if (isDraggingHeroVol) {
-            if (didHeroDrag) {
-                suppressHeroDockTapUntil = Date.now() + 260;
-            }
             isDraggingHeroVol = false;
             dragDirectionLocked = null;
             if (heroSec) heroSec.classList.remove('is-dragging-vol');
-            scheduleHideVolHud();
+            volHudTimeout = setTimeout(() => {
+                if (heroVolOverlay) heroVolOverlay.classList.remove('visible');
+            }, 1000);
         }
     };
 
     heroSec.addEventListener('touchend', endTouch);
     heroSec.addEventListener('touchcancel', endTouch);
-
-    // Clean stationary tap on the docked mobile portrait radio bar scrolls back to full deck
-    heroSec.addEventListener('click', (e) => {
-        if (!document.body.classList.contains('mobile-portrait-hero-docked')) return;
-        if (Date.now() < suppressHeroDockTapUntil) return;
-        if (e.target.closest('button, input, a, label, .fav-heart-btn')) return;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
 }
-
-let stationMarqueeRafId = null;
-let lastMarqueeStateKey = '';
-
-function ensureStationNameTrackNodes(h1) {
-    if (!h1) return null;
-    let track = h1.querySelector('.station-name-marquee-track');
-    if (!track) {
-        const text = (h1.textContent || 'Choose a Station').trim();
-        h1.textContent = '';
-        track = document.createElement('span');
-        track.className = 'station-name-marquee-track';
-        const copy1 = document.createElement('span');
-        copy1.className = 'station-name-copy';
-        copy1.textContent = text;
-        const copy2 = document.createElement('span');
-        copy2.className = 'station-name-copy station-name-dup';
-        copy2.setAttribute('aria-hidden', 'true');
-        copy2.textContent = text;
-        track.appendChild(copy1);
-        track.appendChild(copy2);
-        h1.appendChild(track);
-    }
-    return track;
-}
-
-function setStationNameDisplay(name) {
-    if (!currentStationName) return;
-    const track = ensureStationNameTrackNodes(currentStationName);
-    if (!track) return;
-    const copies = track.querySelectorAll('.station-name-copy');
-    copies.forEach(c => {
-        c.textContent = name;
-    });
-    lastMarqueeStateKey = '';
-    scheduleStationNameMarqueeCheck();
-}
-
-function updateStationNameMarquee() {
-    if (!currentStationName) return;
-    const categoriesNavEl = document.getElementById('categories-nav');
-    const categoriesNavVisible = Boolean(categoriesNavEl && categoriesNavEl.getBoundingClientRect().height > 0);
-    const isDockedBelowCategories = document.body.classList.contains('mobile-portrait-hero-docked') && isMobilePortraitHeroDocked && categoriesNavVisible;
-    if (!isDockedBelowCategories || document.body.classList.contains('is-fullscreen')) {
-        lastMarqueeStateKey = '';
-        currentStationName.classList.remove('is-marquee');
-        currentStationName.style.removeProperty('--station-marquee-duration');
-        return;
-    }
-
-    const track = ensureStationNameTrackNodes(currentStationName);
-    const primaryCopy = track ? track.querySelector('.station-name-copy:not(.station-name-dup)') : null;
-    if (!track || !primaryCopy) return;
-
-    const availableWidth = currentStationName.clientWidth || (currentStationName.parentElement ? currentStationName.parentElement.clientWidth : 0);
-    if (!availableWidth) return;
-
-    const fontSizePx = Math.round(parseFloat(window.getComputedStyle(currentStationName).fontSize) || 0);
-    const stateKey = `${primaryCopy.textContent || ''}|${Math.round(availableWidth)}|${fontSizePx}|docked`;
-    if (stateKey === lastMarqueeStateKey) return;
-    lastMarqueeStateKey = stateKey;
-
-    currentStationName.classList.remove('is-marquee');
-
-    const prevTrackDisplay = track.style.display;
-    const prevCopyDisplay = primaryCopy.style.display;
-    const prevCopyWhiteSpace = primaryCopy.style.whiteSpace;
-    const prevCopyPadding = primaryCopy.style.paddingRight;
-
-    track.style.display = 'inline-block';
-    primaryCopy.style.display = 'inline-block';
-    primaryCopy.style.whiteSpace = 'nowrap';
-    primaryCopy.style.paddingRight = '0px';
-
-    const textWidth = primaryCopy.getBoundingClientRect().width;
-
-    track.style.display = prevTrackDisplay;
-    primaryCopy.style.display = prevCopyDisplay;
-    primaryCopy.style.whiteSpace = prevCopyWhiteSpace;
-    primaryCopy.style.paddingRight = prevCopyPadding;
-
-    if (Math.ceil(textWidth) > Math.floor(availableWidth) + 2) {
-        const pxPerSecond = 52;
-        const loopDistance = textWidth + 48;
-        const durationSec = Math.max(6, Math.min(24, loopDistance / pxPerSecond));
-        currentStationName.style.setProperty('--station-marquee-duration', `${durationSec.toFixed(2)}s`);
-        currentStationName.classList.add('is-marquee');
-    } else {
-        currentStationName.classList.remove('is-marquee');
-        currentStationName.style.removeProperty('--station-marquee-duration');
-    }
-}
-
-function scheduleStationNameMarqueeCheck() {
-    if (stationMarqueeRafId !== null) return;
-    stationMarqueeRafId = requestAnimationFrame(() => {
-        stationMarqueeRafId = null;
-        updateStationNameMarquee();
-    });
-}
-
-// Mobile Portrait Sticky Radio Station Window (fixes compact #hero-section below #categories-nav when scrolled down while playing)
-let isMobilePortraitHeroDocked = false;
-let mobilePortraitDockRafId = null;
-
-function isMobilePortraitDockEligible() {
-    if (document.body.classList.contains('mobile-landscape') || document.body.classList.contains('is-fullscreen')) {
-        return false;
-    }
-    if (isLandscapeDeckMode()) return false;
-    return window.innerWidth <= 992;
-}
-
-function shouldShowDockedHeroWhilePlaying() {
-    const activeStation = typeof getActiveStation === 'function' ? getActiveStation() : null;
-    const hasActiveStream = Boolean(audioPlayer && (audioPlayer.currentSrc || audioPlayer.src || hlsInstance));
-    return Boolean(activeStation || isRadioDesiredOn || hasActiveStream);
-}
-
-function syncMobilePortraitDockGeometry(heroSec) {
-    if (!heroSec) return;
-    const categoriesNavEl = document.getElementById('categories-nav');
-    const appContainer = document.querySelector('.app-container');
-
-    let dockTop = 12;
-    let dockLeft = 12;
-    let dockWidth = Math.max(240, window.innerWidth - 24);
-
-    if (categoriesNavEl) {
-        const navRect = categoriesNavEl.getBoundingClientRect();
-        if (navRect.height > 0 && navRect.width > 0) {
-            dockTop = Math.max(8, Math.round(navRect.bottom + 8));
-            dockLeft = Math.round(navRect.left);
-            dockWidth = Math.round(navRect.width);
-        } else if (appContainer) {
-            const appRect = appContainer.getBoundingClientRect();
-            const cs = window.getComputedStyle(appContainer);
-            const padL = parseFloat(cs.paddingLeft) || 12;
-            const padR = parseFloat(cs.paddingRight) || 12;
-            dockLeft = Math.round(appRect.left + padL);
-            dockWidth = Math.max(240, Math.round(appRect.width - padL - padR));
-        }
-    }
-
-    heroSec.style.setProperty('--mobile-hero-dock-top', `${dockTop}px`);
-    heroSec.style.setProperty('--mobile-hero-dock-left', `${dockLeft}px`);
-    heroSec.style.setProperty('--mobile-hero-dock-width', `${dockWidth}px`);
-}
-
-function undockMobilePortraitHero(heroSec, placeholder) {
-    const wasDocked = isMobilePortraitHeroDocked || document.body.classList.contains('mobile-portrait-hero-docked');
-    if (wasDocked) {
-        document.body.classList.remove('mobile-portrait-hero-docked');
-        isMobilePortraitHeroDocked = false;
-    }
-    if (placeholder) {
-        placeholder.style.display = 'none';
-        placeholder.style.height = '0px';
-    }
-    if (heroSec) {
-        heroSec.style.removeProperty('--mobile-hero-dock-top');
-        heroSec.style.removeProperty('--mobile-hero-dock-left');
-        heroSec.style.removeProperty('--mobile-hero-dock-width');
-    }
-    if (wasDocked) {
-        scheduleStationNameMarqueeCheck();
-    }
-}
-
-function updateMobilePortraitDockedHero() {
-    const heroSec = document.getElementById('hero-section');
-    const placeholder = document.getElementById('hero-dock-placeholder');
-    if (!heroSec || !placeholder) return;
-
-    if (!isMobilePortraitDockEligible() || !shouldShowDockedHeroWhilePlaying()) {
-        undockMobilePortraitHero(heroSec, placeholder);
-        return;
-    }
-
-    const anchorRect = isMobilePortraitHeroDocked
-        ? placeholder.getBoundingClientRect()
-        : heroSec.getBoundingClientRect();
-
-    // Dock once original hero-section scrolls off the top; undock with hysteresis when scrolled back up
-    if (!isMobilePortraitHeroDocked) {
-        if (anchorRect.bottom <= 24) {
-            const cs = window.getComputedStyle(heroSec);
-            const marginBottom = parseFloat(cs.marginBottom) || 0;
-            const totalHeight = Math.max(0, Math.round(heroSec.offsetHeight + marginBottom));
-            placeholder.style.height = `${totalHeight}px`;
-            placeholder.style.display = 'block';
-            syncMobilePortraitDockGeometry(heroSec);
-            document.body.classList.add('mobile-portrait-hero-docked');
-            isMobilePortraitHeroDocked = true;
-            scheduleStationNameMarqueeCheck();
-        }
-    } else {
-        if (anchorRect.bottom > 70) {
-            undockMobilePortraitHero(heroSec, placeholder);
-        } else {
-            syncMobilePortraitDockGeometry(heroSec);
-        }
-    }
-}
-
-function scheduleMobilePortraitDockSync() {
-    if (mobilePortraitDockRafId !== null) return;
-    mobilePortraitDockRafId = requestAnimationFrame(() => {
-        mobilePortraitDockRafId = null;
-        updateMobilePortraitDockedHero();
-    });
-}
-
-window.addEventListener('scroll', scheduleMobilePortraitDockSync, { passive: true });
 
 // Landscape Dynamic Deck Layout Manager (Mobile & PC Landscape)
 let isLandscapeDeckActive = false;
@@ -3075,7 +2884,6 @@ function updateLandscapeLayout() {
     const playerControls = document.querySelector('.player-controls');
 
     if (shouldBeLandscape) {
-        undockMobilePortraitHero(heroSection, document.getElementById('hero-dock-placeholder'));
         isLandscapeDeckActive = true;
         document.body.classList.add('mobile-landscape');
 
@@ -3098,9 +2906,7 @@ function updateLandscapeLayout() {
         // 4. Move Main Tabs, EQ Controls (top of station list), & Content Views into Right Column
         if (deckRightCol) {
             if (mainTabs) deckRightCol.appendChild(mainTabs);
-            if (eqControlsRow && !document.body.classList.contains('is-fullscreen')) {
-                deckRightCol.appendChild(eqControlsRow);
-            }
+            if (eqControlsRow) deckRightCol.appendChild(eqControlsRow);
             if (appMain) deckRightCol.appendChild(appMain);
             setTimeout(() => scrollStationInLandscape('down'), 120);
         }
@@ -3143,8 +2949,6 @@ function updateLandscapeLayout() {
     if (window.lucide) {
         lucide.createIcons();
     }
-    updateMobilePortraitDockedHero();
-    scheduleStationNameMarqueeCheck();
 }
 
 // In landscape mode: smooth scroll station list down (Next) or up (Previous)
@@ -3178,64 +2982,15 @@ function scrollStationInLandscape(direction = 'down') {
     });
 }
 
-window.addEventListener('resize', () => {
-    updateLandscapeLayout();
-    scheduleMobilePortraitDockSync();
-    scheduleStationNameMarqueeCheck();
-});
+window.addEventListener('resize', updateLandscapeLayout);
 window.addEventListener('orientationchange', () => {
-    setTimeout(() => {
-        updateLandscapeLayout();
-        updateMobilePortraitDockedHero();
-        scheduleStationNameMarqueeCheck();
-    }, 80);
+    setTimeout(updateLandscapeLayout, 80);
 });
-
-function setupIntroSplash() {
-    const introOverlay = document.getElementById('intro-splash-overlay');
-    if (!introOverlay) {
-        isIntroSplashDismissed = true;
-        return false;
-    }
-    isIntroSplashDismissed = false;
-
-    const dismissAndPlayFirst = (e) => {
-        if (e && typeof e.preventDefault === 'function') e.preventDefault();
-        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-        if (isIntroSplashDismissed) return;
-        isIntroSplashDismissed = true;
-
-        markUserInteraction();
-        ensureAudioContextResumed();
-        introOverlay.classList.add('is-hidden');
-        introOverlay.setAttribute('aria-hidden', 'true');
-        setTimeout(() => {
-            if (introOverlay.classList.contains('is-hidden')) {
-                introOverlay.style.display = 'none';
-            }
-        }, 300);
-
-        if (currentStations.length > 0) {
-            playStation(0, 'search');
-        } else {
-            pendingStartFromIntroSplash = true;
-            if (playerStatus) playerStatus.textContent = 'Starting Radio...';
-        }
-    };
-
-    introOverlay.addEventListener('click', dismissAndPlayFirst);
-    introOverlay.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.code === 'Space') {
-            dismissAndPlayFirst(e);
-        }
-    });
-    return true;
-}
 
 // Initialize Application
 function init() {
-    const hasIntroSplash = setupIntroSplash();
     setupEventListeners();
+    setupStationAudioAura();
     setupHeroVolumeDrag();
     setupBlockRadioModal();
     setupHowToPlayModal();
@@ -3243,7 +2998,7 @@ function init() {
     loadTheme();
     if (indiaCats) indiaCats.style.display = currentMode === 'India' ? 'flex' : 'none';
     if (globalCats) globalCats.style.display = currentMode === 'Global' ? 'flex' : 'none';
-    fetchStations('', 'India', '', !hasIntroSplash);
+    fetchStations('', 'India', '', true);
     updatePlaylistDeleteUI();
     renderPlaylist();
     if (volBoostCheck) {
@@ -3258,15 +3013,9 @@ function init() {
     setupStatusObserver();
     setupBackgroundAndAudioFocusListeners();
     updateLandscapeLayout();
-    updateMobilePortraitDockedHero();
-    scheduleStationNameMarqueeCheck();
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(scheduleStationNameMarqueeCheck).catch(() => {});
-    }
 }
 
 function setupStatusObserver() {
-    if (!playerStatus) return;
     const statusObserver = new MutationObserver(() => {
         const text = playerStatus.textContent.toLowerCase();
 
@@ -3295,28 +3044,27 @@ function setupStatusObserver() {
     statusObserver.observe(playerStatus, { childList: true, characterData: true, subtree: true });
 }
 
+function showToast(message, icon = 'info') {
+    // Disabled all button click notifications/popups as requested
+    return;
+}
+
 let isCategoryDragging = false;
 let hasDraggedCategory = false;
 
 function setupEventListeners() {
     // Search
-    const clearSearchInput = () => {
-        searchInput.value = '';
-        clearSearchBtn.style.display = 'none';
-        fetchStations('', currentMode === 'India' ? 'India' : '');
-    };
     searchBtn.addEventListener('click', performSearch);
     searchInput.addEventListener('input', () => {
         clearSearchBtn.style.display = searchInput.value.trim() ? 'flex' : 'none';
     });
-    clearSearchBtn.addEventListener('click', clearSearchInput);
-    searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            performSearch();
-        } else if (e.key === 'Escape') {
-            if (searchInput.value) clearSearchInput();
-            searchInput.blur();
-        }
+    clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        fetchStations('', currentMode === 'India' ? 'India' : '');
+    });
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') performSearch();
     });
 
     function performSearch() {
@@ -3338,6 +3086,7 @@ function setupEventListeners() {
             indiaCats.style.display = 'none';
             globalCats.style.display = 'flex';
             fetchStations('', '');
+            showToast('Switched to Global Mode', 'globe');
         } else {
             currentMode = 'India';
             modeToggleText.textContent = 'India';
@@ -3346,6 +3095,7 @@ function setupEventListeners() {
             globalCats.style.display = 'none';
             indiaCats.style.display = 'flex';
             fetchStations('', 'India');
+            showToast('Switched to India Mode', 'flag');
         }
         resetRegionalDropdownUI();
         updateActiveCat('All');
@@ -3462,117 +3212,42 @@ function setupEventListeners() {
         tabRefreshBtn.addEventListener('click', () => fetchStations(lastQuery, lastCountry, lastTag));
     }
 
-    // Fullscreen (toggles fullscreen <-> normal screen ONLY on 2 clicks/taps inside #hero-section)
-    const heroSectionEl = document.getElementById('hero-section');
-    let fsFallbackTimer = null;
-    const getNativeFullscreenEl = () => (
-        document.fullscreenElement
-        || document.webkitFullscreenElement
-        || document.mozFullScreenElement
-        || document.msFullscreenElement
-        || null
-    );
-    const isFullscreenApiEnabled = () => Boolean(
-        document.fullscreenEnabled
-        || document.webkitFullscreenEnabled
-        || document.mozFullScreenEnabled
-        || document.msFullscreenEnabled
-    );
-
-    const applyFullscreenClasses = (isFS) => {
-        if (fsFallbackTimer) {
-            clearTimeout(fsFallbackTimer);
-            fsFallbackTimer = null;
-        }
-        isDraggingHeroVol = false;
-        if (heroSectionEl) heroSectionEl.classList.remove('is-dragging-vol');
-
+    // Fullscreen
+    const handleFSChange = () => {
+        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        const fsIcon = document.getElementById('fullscreen-icon');
+        const fsLabel = document.getElementById('fullscreen-label');
         document.documentElement.classList.toggle('is-fullscreen', isFS);
-        document.body.classList.toggle('is-fullscreen', isFS);
-
-        const eqControlsRow = document.querySelector('.eq-controls-row');
-        const deckRightCol = document.getElementById('deck-right-col');
-        const appMain = document.getElementById('app-main') || document.querySelector('main');
-
         if (isFS) {
-            const regionalBtn = document.getElementById('regional-dropdown-btn');
+            document.body.classList.add('is-fullscreen');
             const regionalMenu = document.getElementById('regional-dropdown-menu');
             if (regionalMenu) regionalMenu.style.display = 'none';
-            if (regionalBtn) regionalBtn.setAttribute('aria-expanded', 'false');
-            if (quickControlsMenu) quickControlsMenu.style.display = 'none';
-            if (eqControlsRow && heroSectionEl && eqControlsRow.parentElement !== heroSectionEl) {
-                heroSectionEl.appendChild(eqControlsRow);
-            }
-        } else if (eqControlsRow) {
-            if (isLandscapeDeckActive && deckRightCol) {
-                if (appMain && appMain.parentElement === deckRightCol) {
-                    deckRightCol.insertBefore(eqControlsRow, appMain);
-                } else {
-                    deckRightCol.appendChild(eqControlsRow);
-                }
-            } else if (heroSectionEl && eqControlsRow.parentElement !== heroSectionEl) {
-                heroSectionEl.appendChild(eqControlsRow);
-            }
+            if (fsIcon) fsIcon.setAttribute('data-lucide', 'minimize');
+            if (fsLabel) fsLabel.textContent = 'On';
+        } else {
+            document.body.classList.remove('is-fullscreen');
+            if (fsIcon) fsIcon.setAttribute('data-lucide', 'maximize');
+            if (fsLabel) fsLabel.textContent = 'Off';
         }
-
-        updateMobilePortraitDockedHero();
-        scheduleMobilePortraitDockSync();
-        scheduleStationNameMarqueeCheck();
+        if (window.lucide) lucide.createIcons();
     };
 
-    const handleFSChange = () => {
-        applyFullscreenClasses(Boolean(getNativeFullscreenEl()));
-    };
-
+    // Fullscreen Toggle Helper
     const toggleFullscreen = () => {
-        if (fsFallbackTimer) {
-            clearTimeout(fsFallbackTimer);
-            fsFallbackTimer = null;
-        }
-        const nativeFS = getNativeFullscreenEl();
-        const isCurrentlyFS = Boolean(nativeFS || document.body.classList.contains('is-fullscreen'));
-
-        if (!isCurrentlyFS) {
+        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        if (!isFS) {
             const el = document.documentElement;
             const reqFS = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-            if (reqFS && isFullscreenApiEnabled()) {
-                try {
-                    const res = reqFS.call(el);
-                    if (res && typeof res.catch === 'function') {
-                        res.catch(() => applyFullscreenClasses(true));
-                    }
-                    fsFallbackTimer = setTimeout(() => {
-                        if (!getNativeFullscreenEl() && !document.body.classList.contains('is-fullscreen')) {
-                            applyFullscreenClasses(true);
-                        }
-                    }, 150);
-                } catch (err) {
-                    applyFullscreenClasses(true);
-                }
-            } else {
-                applyFullscreenClasses(true);
-            }
+            if (reqFS) reqFS.call(el).catch(err => console.log(err));
         } else {
             const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-            if (nativeFS && exitFS) {
-                try {
-                    const res = exitFS.call(document);
-                    if (res && typeof res.catch === 'function') {
-                        res.catch(() => applyFullscreenClasses(false));
-                    }
-                    fsFallbackTimer = setTimeout(() => {
-                        if (!getNativeFullscreenEl() && document.body.classList.contains('is-fullscreen')) {
-                            applyFullscreenClasses(false);
-                        }
-                    }, 150);
-                } catch (err) {
-                    applyFullscreenClasses(false);
-                }
-            } else {
-                applyFullscreenClasses(false);
-            }
+            if (exitFS) exitFS.call(document);
         }
     };
+
+    if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+    }
 
     // Quick Controls Dropdown Toggle Menu
     if (quickControlsToggle && quickControlsMenu) {
@@ -3587,87 +3262,18 @@ function setupEventListeners() {
             }
         });
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && quickControlsMenu.style.display !== 'none') {
-                quickControlsMenu.style.display = 'none';
-            }
-        });
-
         quickControlsMenu.addEventListener('click', (e) => {
             e.stopPropagation();
         });
     }
 
-    // Double-click or double-tap ONLY inside #hero-section to toggle fullscreen <-> normal screen
-    if (heroSectionEl) {
-        const isValidHeroFullscreenTarget = (target) => {
-            if (!target || !heroSectionEl.contains(target)) return false;
-            if (target.closest('input, textarea, select, button, a, label, .fav-heart-btn, .vol-boost-check, .player-controls, #next-btn, #prev-btn, #play-pause-btn')) {
-                return false;
-            }
-            return true;
-        };
-
-        let lastHeroFullscreenToggleAt = 0;
-        let lastHeroTapAt = 0;
-        let heroTouchStartX = 0;
-        let heroTouchStartY = 0;
-        let heroTouchMoved = false;
-
-        heroSectionEl.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1 || !isValidHeroFullscreenTarget(e.target)) {
-                heroTouchMoved = true;
-                return;
-            }
-            heroTouchStartX = e.touches[0].clientX;
-            heroTouchStartY = e.touches[0].clientY;
-            heroTouchMoved = false;
-        }, { passive: true });
-
-        heroSectionEl.addEventListener('touchmove', (e) => {
-            if (heroTouchMoved || e.touches.length !== 1) return;
-            const dx = e.touches[0].clientX - heroTouchStartX;
-            const dy = e.touches[0].clientY - heroTouchStartY;
-            if (Math.hypot(dx, dy) > 8) {
-                heroTouchMoved = true;
-            }
-        }, { passive: true });
-
-        heroSectionEl.addEventListener('touchend', (e) => {
-            if (heroTouchMoved || document.body.classList.contains('mobile-portrait-hero-docked') || !isValidHeroFullscreenTarget(e.target)) {
-                lastHeroTapAt = 0;
-                return;
-            }
-            const now = Date.now();
-            if (lastHeroTapAt > 0 && (now - lastHeroTapAt) <= 420) {
-                lastHeroTapAt = 0;
-                lastHeroFullscreenToggleAt = now;
-                if (e.cancelable) e.preventDefault();
-                toggleFullscreen();
-            } else {
-                lastHeroTapAt = now;
-            }
-        });
-
-        heroSectionEl.addEventListener('dblclick', (e) => {
-            if (!isValidHeroFullscreenTarget(e.target)) return;
-            if (document.body.classList.contains('mobile-portrait-hero-docked')) return;
-            if (Date.now() - lastHeroFullscreenToggleAt < 450) return;
-
-            e.preventDefault();
-            if (window.getSelection) {
-                const sel = window.getSelection();
-                if (sel && typeof sel.removeAllRanges === 'function') sel.removeAllRanges();
-            }
-            lastHeroFullscreenToggleAt = Date.now();
-            toggleFullscreen();
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !getNativeFullscreenEl() && document.body.classList.contains('is-fullscreen')) {
-            applyFullscreenClasses(false);
+    // Double click window / hero section to toggle fullscreen
+    document.addEventListener('dblclick', (e) => {
+        if (e.target.closest('input, textarea, select, button, a, label, .fav-heart-btn')) {
+            return;
         }
+        e.preventDefault();
+        toggleFullscreen();
     });
 
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
@@ -3749,6 +3355,20 @@ function setupEventListeners() {
         });
     }
 
+    if (sleepTimerMenu) {
+        const timerOpts = sleepTimerMenu.querySelectorAll('.timer-opt');
+        timerOpts.forEach(opt => {
+            opt.addEventListener('click', () => {
+                timerOpts.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                const mins = parseInt(opt.dataset.minutes);
+                setSleepTimer(mins);
+            });
+        });
+    }
+
+
+
     // Main Tabs
     mainTabs.forEach(tab => {
         tab.addEventListener('click', () => switchView(tab.dataset.tab));
@@ -3756,16 +3376,6 @@ function setupEventListeners() {
 
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-        if (!isIntroSplashDismissed) {
-            if (e.code === 'Space' || e.key === 'Enter') {
-                const introOverlay = document.getElementById('intro-splash-overlay');
-                if (introOverlay) {
-                    e.preventDefault();
-                    introOverlay.click();
-                }
-            }
-            return;
-        }
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         switch (e.code) {
             case 'Space': e.preventDefault(); togglePlay(); break;
@@ -4149,8 +3759,9 @@ function applyRadioPlayingUI() {
     if (playerStatus) playerStatus.textContent = 'Playing';
     if (nowPlayingCard) nowPlayingCard.classList.add('playing');
     requestWakeLock();
+    // Keep silent keep-alive WAV paused so OS MediaSession binds solely to the live #audio-player stream on mobile minimize
+    if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
     setMediaSessionPlaybackState('playing');
-    updateMobilePortraitDockedHero();
 }
 
 function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls = false) {
@@ -4161,8 +3772,8 @@ function applyRadioPausedUI(statusText = 'Paused', preserveMediaSessionControls 
     if (playerStatus && statusText) playerStatus.textContent = statusText;
     if (nowPlayingCard) nowPlayingCard.classList.remove('playing');
     releaseWakeLock();
+    if (keepAliveAudio) keepAliveAudio.pause();
     setMediaSessionPlaybackState((isRadioDesiredOn || preserveMediaSessionControls) ? 'paused' : 'none');
-    updateMobilePortraitDockedHero();
 }
 
 function clearRadioPlaybackDesiredState() {
@@ -4176,7 +3787,6 @@ function clearRadioPlaybackDesiredState() {
         resumeInterruptionDebounceTimer = null;
     }
     setMediaSessionPlaybackState('none');
-    updateMobilePortraitDockedHero();
 }
 
 function handleStreamPlayNotAllowed(options = null) {
@@ -4219,7 +3829,7 @@ function hasOtherActiveInPageMedia() {
     if (activeExternalInPageMedia.size > 0) return true;
     const mediaEls = document.querySelectorAll('audio, video');
     for (const el of mediaEls) {
-        if (el !== audioPlayer && !el.paused && !el.ended) {
+        if (el !== audioPlayer && el !== keepAliveAudio && !el.paused && !el.ended) {
             return true;
         }
     }
@@ -4234,6 +3844,9 @@ function enterExternalMediaPauseState(pauseMediaElement = true) {
     }
     isPausedByExternalMedia = true;
     if (!externalPauseTimestamp) externalPauseTimestamp = Date.now();
+    if (keepAliveAudio && !keepAliveAudio.paused) {
+        keepAliveAudio.pause();
+    }
     if (hlsInstance && typeof hlsInstance.stopLoad === 'function') {
         try {
             hlsInstance.stopLoad();
@@ -4379,6 +3992,7 @@ function setupBackgroundAndAudioFocusListeners() {
             isRadioDesiredOn = false;
             isPausedByExternalMedia = false;
             externalPauseTimestamp = 0;
+            if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
             if (audioPlayer && !audioPlayer.paused) {
                 audioPlayer.pause();
             } else {
@@ -4454,7 +4068,7 @@ function setupBackgroundAndAudioFocusListeners() {
     document.addEventListener('play', (e) => {
         const target = e.target;
         if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer) return;
+        if (target === audioPlayer || target === keepAliveAudio) return;
 
         activeExternalInPageMedia.add(target);
         if (isRadioDesiredOn) {
@@ -4465,7 +4079,7 @@ function setupBackgroundAndAudioFocusListeners() {
     const handleExternalInPageMediaStop = (e) => {
         const target = e.target;
         if (!(target instanceof HTMLMediaElement)) return;
-        if (target === audioPlayer) return;
+        if (target === audioPlayer || target === keepAliveAudio) return;
 
         const wasTracked = activeExternalInPageMedia.has(target);
         if ((e.type === 'emptied' || e.type === 'abort') && !wasTracked) return;
@@ -4793,51 +4407,21 @@ function getIndiaSeriesRank(station) {
     return 9;
 }
 
-function normalizeStationNameForDedup(name) {
-    if (!name || typeof name !== 'string') return '';
-    return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-function normalizeStreamUrlForDedup(url) {
-    if (!url || typeof url !== 'string') return '';
-    let clean = url.trim().toLowerCase();
-    if (!clean) return '';
-    clean = clean.replace(/^https?:\/\//, '');
-    clean = clean.replace(/^stream-\d+\.zeno\.fm\//, 'stream.zeno.fm/');
-    const hashIdx = clean.indexOf('#');
-    if (hashIdx !== -1) clean = clean.slice(0, hashIdx);
-    const qIdx = clean.indexOf('?');
-    let basePart = qIdx !== -1 ? clean.slice(0, qIdx) : clean;
-    let queryPart = qIdx !== -1 ? clean.slice(qIdx + 1) : '';
-    basePart = basePart.replace(/^([^/]+):(?:80|443)(?=\/|$)/, '$1');
-    basePart = basePart.replace(/\/?;+$/, '').replace(/\/+$/, '');
-    if (queryPart) {
-        const keptParams = queryPart
-            .split('&')
-            .filter(p => p && !/^(?:rj-ttl|rj-tok|zt|aw_0_|_=|cb=|nocache=)/i.test(p));
-        queryPart = keptParams.join('&');
-    }
-    return queryPart ? `${basePart}?${queryPart}` : basePart;
-}
-
 function organizeIndiaStationsBySeries(stations) {
     // Ensure the top 12 featured stations are present at the beginning
     const combined = [...TOP_INDIA_FEATURED_STATIONS, ...stations];
     const seenUuids = new Set();
     const seenNames = new Set();
-    const seenUrls = new Set();
     const deduped = [];
 
     for (const s of combined) {
         if (!s) continue;
-        const normName = normalizeStationNameForDedup(s.name);
-        const normUrl = normalizeStreamUrlForDedup(s.url_resolved || s.url);
-        const uuid = s.stationuuid ? String(s.stationuuid).trim().toLowerCase() : '';
-        if ((normName && seenNames.has(normName)) || (normUrl && seenUrls.has(normUrl)) || (uuid && seenUuids.has(uuid))) {
+        const normName = (s.name || '').trim().toLowerCase();
+        const uuid = s.stationuuid;
+        if (seenNames.has(normName) || (uuid && seenUuids.has(uuid))) {
             continue;
         }
-        if (normName) seenNames.add(normName);
-        if (normUrl) seenUrls.add(normUrl);
+        seenNames.add(normName);
         if (uuid) seenUuids.add(uuid);
         deduped.push(s);
     }
@@ -4845,33 +4429,14 @@ function organizeIndiaStationsBySeries(stations) {
     return deduped.sort((a, b) => getIndiaSeriesRank(a) - getIndiaSeriesRank(b));
 }
 
-let latestFetchRequestId = 0;
-let activeFetchController = null;
-
-async function fetchRadioBrowserJson(pathAndQuery, externalSignal = null) {
+async function fetchRadioBrowserJson(pathAndQuery) {
     for (let attempt = 0; attempt < API_ENDPOINTS.length; attempt++) {
-        if (externalSignal && externalSignal.aborted) return null;
         const endpointIndex = (currentApiIndex + attempt) % API_ENDPOINTS.length;
         const base = API_ENDPOINTS[endpointIndex];
-        const mirrorController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        let timeoutId = null;
-        const onExternalAbort = () => {
-            if (mirrorController) mirrorController.abort();
-        };
-
-        if (mirrorController) {
-            timeoutId = setTimeout(() => mirrorController.abort(), 4500);
-            if (externalSignal) {
-                externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-            }
-        }
-
         try {
-            const fetchOpts = mirrorController ? { signal: mirrorController.signal } : {};
-            const resp = await fetch(`${base}${pathAndQuery}`, fetchOpts);
+            const resp = await fetch(`${base}${pathAndQuery}`);
             if (!resp.ok) continue;
             const data = await resp.json();
-            if (externalSignal && externalSignal.aborted) return null;
             if (Array.isArray(data)) {
                 currentApiIndex = endpointIndex;
                 API_BASE = base;
@@ -4885,110 +4450,20 @@ async function fetchRadioBrowserJson(pathAndQuery, externalSignal = null) {
                 return data;
             }
         } catch (err) {
-            if (externalSignal && externalSignal.aborted) return null;
             console.warn(`Radio API mirror failed (${base}):`, err);
-        } finally {
-            if (timeoutId) clearTimeout(timeoutId);
-            if (externalSignal) {
-                externalSignal.removeEventListener('abort', onExternalAbort);
-            }
         }
     }
     return null;
 }
 
-const UNPLAYABLE_STREAMS_STORAGE_KEY = 'fm_unplayable_stream_urls_v1';
-const UNPLAYABLE_STREAM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-let unplayableStreamMap = {};
-try {
-    const rawUnplayable = localStorage.getItem(UNPLAYABLE_STREAMS_STORAGE_KEY);
-    if (rawUnplayable) {
-        const parsed = JSON.parse(rawUnplayable);
-        if (parsed && typeof parsed === 'object') {
-            const now = Date.now();
-            Object.keys(parsed).forEach(k => {
-                if (typeof parsed[k] === 'number' && parsed[k] > now) {
-                    unplayableStreamMap[k] = parsed[k];
-                }
-            });
-        }
-    }
-} catch (e) {
-    unplayableStreamMap = {};
-}
-
-function saveUnplayableStreamMap() {
-    try {
-        localStorage.setItem(UNPLAYABLE_STREAMS_STORAGE_KEY, JSON.stringify(unplayableStreamMap));
-    } catch (e) {}
-}
-
-function markStationUnplayable(station) {
-    if (!station) return;
-    const normUrl = normalizeStreamUrlForDedup(station.url_resolved || station.url);
-    if (!normUrl) return;
-    unplayableStreamMap[normUrl] = Date.now() + UNPLAYABLE_STREAM_TTL_MS;
-    saveUnplayableStreamMap();
-}
-
-function isStationUnplayable(station) {
-    if (!station) return true;
-    if (station.corsRestricted) return true;
-    const normUrl = normalizeStreamUrlForDedup(station.url_resolved || station.url);
-    if (!normUrl) return true;
-    const expiresAt = unplayableStreamMap[normUrl];
-    if (!expiresAt) return false;
-    if (expiresAt <= Date.now()) {
-        delete unplayableStreamMap[normUrl];
-        saveUnplayableStreamMap();
-        return false;
-    }
-    return true;
-}
-
-function removeUnplayableStation(station, source, index) {
-    if (!station) return -1;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return -1;
-    markStationUnplayable(station);
-
-    rawFetchedStations = rawFetchedStations.filter(s => !isSameStation(s, station));
-    const removedSearchIdx = currentStations.findIndex(s => isSameStation(s, station));
-    if (removedSearchIdx !== -1) {
-        currentStations.splice(removedSearchIdx, 1);
-    }
-
-    if (source === 'playlist') {
-        const playlistIdx = (index >= 0 && index < currentPlaylist.length && isSameStation(currentPlaylist[index], station))
-            ? index
-            : currentPlaylist.findIndex(s => isSameStation(s, station));
-        if (playlistIdx !== -1) {
-            currentPlaylist.splice(playlistIdx, 1);
-            try {
-                localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
-            } catch (e) {}
-        }
-        renderPlaylist();
-        renderStations();
-        if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
-        return playlistIdx !== -1 ? playlistIdx : index;
-    }
-
-    renderStations();
-    if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
-    return removedSearchIdx !== -1 ? removedSearchIdx : index;
-}
-
-function filterStationsList(stationsList, country = '', tag = '') {
+function filterStationsList(stationsList, country = '') {
     if (!Array.isArray(stationsList)) return [];
-    const seenUuids = new Set();
     const seenNames = new Set();
     const seenUrls = new Set();
-    const lowerTag = (tag || '').trim().toLowerCase();
     return stationsList.filter(station => {
         if (!station) return false;
         // Only include active stations verified by server check
         if (station.lastcheckok !== 1 && station.lastcheckok !== undefined) return false;
-        if (isStationUnplayable(station)) return false;
 
         const rawName = station.name || '';
         // Exclude permanently blocked stations (Jesus, DD News, DD National HD)
@@ -5002,7 +4477,6 @@ function filterStationsList(stationsList, country = '', tag = '') {
         }
 
         // Exclude London, Bangladesh, and China radio stations in India mode
-        // For the Bollywood subcategory (moved from Global into India), keep Global Bollywood stations while still excluding Bangladesh/China
         if (currentMode === 'India' || country === 'India') {
             const sCountry = (station.country || '').toLowerCase();
             const sName = (station.name || '').toLowerCase();
@@ -5010,25 +4484,14 @@ function filterStationsList(stationsList, country = '', tag = '') {
 
             // Explicit exception for Gazal Radio London
             if (sName !== 'gazal radio london' && sName !== 'gazal radio london uk') {
-                if (sCountry.includes('bangladesh') || sCountry.includes('china')) {
+                if (sCountry.includes('bangladesh') || sCountry.includes('china') || sCountry.includes('uk') || sCountry.includes('united kingdom')) {
                     return false;
                 }
-                if (sName.includes('bangladesh') || sName.includes('china') || sName.includes('chinese')) {
+                if (sName.includes('bangladesh') || sName.includes('china') || sName.includes('london') || sName.includes('landon') || sName.includes('chinese')) {
                     return false;
                 }
-                if (sTags.includes('bangladesh') || sTags.includes('china')) {
+                if (sTags.includes('bangladesh') || sTags.includes('china') || sTags.includes('london')) {
                     return false;
-                }
-                if (lowerTag !== 'bollywood' && lowerTag !== 'punjabi' && lowerTag !== 'panjabi') {
-                    if (sCountry.includes('uk') || sCountry.includes('united kingdom')) {
-                        return false;
-                    }
-                    if (sName.includes('london') || sName.includes('landon')) {
-                        return false;
-                    }
-                    if (sTags.includes('london')) {
-                        return false;
-                    }
                 }
             }
         }
@@ -5036,17 +4499,14 @@ function filterStationsList(stationsList, country = '', tag = '') {
         const streamUrl = station.url_resolved || station.url;
         if (!streamUrl || typeof streamUrl !== 'string' || !streamUrl.trim()) return false;
 
-        const normUuid = station.stationuuid ? String(station.stationuuid).trim().toLowerCase() : '';
-        const normName = normalizeStationNameForDedup(station.name);
-        const normUrl = normalizeStreamUrlForDedup(streamUrl);
+        const normName = station.name ? station.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+        const normUrl = streamUrl.trim().toLowerCase();
 
-        if (normUuid && seenUuids.has(normUuid)) return false;
         if (normName && seenNames.has(normName)) return false;
-        if (normUrl && seenUrls.has(normUrl)) return false;
+        if (seenUrls.has(normUrl)) return false;
 
-        if (normUuid) seenUuids.add(normUuid);
         if (normName) seenNames.add(normName);
-        if (normUrl) seenUrls.add(normUrl);
+        seenUrls.add(normUrl);
 
         return true;
     });
@@ -5055,378 +4515,11 @@ function filterStationsList(stationsList, country = '', tag = '') {
 function isSameStation(a, b) {
     if (!a || !b) return false;
     if (a.stationuuid && b.stationuuid && a.stationuuid === b.stationuuid) return true;
-    const urlA = normalizeStreamUrlForDedup(a.url_resolved || a.url);
-    const urlB = normalizeStreamUrlForDedup(b.url_resolved || b.url);
+    const urlA = a.url_resolved || a.url;
+    const urlB = b.url_resolved || b.url;
     if (urlA && urlB && urlA === urlB) return true;
-    const nameA = normalizeStationNameForDedup(a.name);
-    const nameB = normalizeStationNameForDedup(b.name);
-    if (nameA && nameB && nameA === nameB) return true;
+    if (a.name && b.name && a.name.trim().toUpperCase() === b.name.trim().toUpperCase()) return true;
     return false;
-}
-
-function stationMatchesKeywords(station, keywords) {
-    if (!station) return false;
-    const text = `${station.name || ''} ${station.tags || ''} ${station.language || ''}`.toLowerCase();
-    return keywords.some(kw => text.includes(kw));
-}
-
-async function fetchMergedApiPaths(paths, signal) {
-    const uniquePaths = Array.from(new Set(paths.filter(Boolean)));
-    const results = await Promise.all(uniquePaths.map(p => fetchRadioBrowserJson(p, signal)));
-    if (signal && signal.aborted) return null;
-    const merged = [];
-    for (const r of results) {
-        if (Array.isArray(r)) merged.push(...r);
-    }
-    return merged;
-}
-
-async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, country, tag, signal) {
-    const lowerTag = tag.toLowerCase();
-    const lowerQuery = query.toLowerCase();
-    const isIndiaContext = country === 'India' || currentMode === 'India';
-
-    if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
-        const apiRes = await fetchMergedApiPaths([
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=ghazal`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=ghazal`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=gazal`,
-            `/stations/search?limit=50&order=clickcount&reverse=true&hidebroken=true&name=jagjit`
-        ], signal);
-        if (apiRes === null) return null;
-        const customGhazals = [
-            ...CUSTOM_GHAZAL_STATIONS,
-            ...[...CUSTOM_BOLLYWOOD_STATIONS, ...CUSTOM_PUNJABI_STATIONS].filter(s =>
-                stationMatchesKeywords(s, ['ghazal', 'gazal', 'jagjit'])
-            )
-        ];
-        return [...customGhazals, ...apiRes];
-    } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
-        const paths = [queryPath];
-        if (isIndiaContext) {
-            paths.push(`/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true&country=India&language=hindi`);
-            paths.push(`/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=hindi`);
-        }
-        const apiRes = await fetchMergedApiPaths(paths, signal);
-        if (apiRes === null) return null;
-        const filteredApi = isIndiaContext
-            ? apiRes.filter(s => !stationMatchesKeywords(s, ['tamil', 'telugu', 'malayalam', 'kannada', 'bangla', 'bengali', 'bhojpuri', 'marathi', 'gujarati']) || stationMatchesKeywords(s, ['hindi']))
-            : apiRes;
-        return [...CUSTOM_HINDI_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
-        const paths = [
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=devotional`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhakti`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhajan`
-        ];
-        const apiRes = await fetchMergedApiPaths(paths, signal);
-        if (apiRes === null) return null;
-        const bhaktiKeywords = ['bhakti', 'devotional', 'bhajan', 'aarti', 'kirtan', 'mantra', 'gita', 'shiva', 'krishna', 'hanuman', 'ganesh', 'sai', 'ram', 'durga', 'spiritual', 'vedic', 'satsang', 'temple'];
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, bhaktiKeywords));
-        return [...CUSTOM_BHAKTI_STATIONS, ...filteredApi];
-    } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
-        if (isIndiaContext) {
-            const apiRes = await fetchMergedApiPaths([
-                `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=news`,
-                `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=news`,
-                `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=samachar`
-            ], signal);
-            if (apiRes === null) return null;
-            const isKolkataStation = (s) => stationMatchesKeywords(s, ['kolkata', 'calcutta']);
-            const newsKeywords = ['news', 'samachar', 'khabar', 'aaj tak', 'zee', 'ndtv', 'abp', 'wion', 'republic', 'dd india', 'fm gold', 'akashvani', 'all india radio', 'bbc', 'times'];
-            const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, newsKeywords) && !isKolkataStation(s));
-            const airNews = CUSTOM_AIR_STATIONS.filter(s => stationMatchesKeywords(s, ['news', 'fm gold']) && !isKolkataStation(s));
-            const customIndiaNews = CUSTOM_NEWS_STATIONS.filter(s => !isKolkataStation(s));
-            return [...customIndiaNews, ...airNews, ...filteredApi];
-        }
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
-    } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=bengali`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&language=bengali`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bangla`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['bangla', 'bengali', 'kolkata', 'rabindra', 'siliguri', 'geetanjali', 'maitree']));
-        return [...CUSTOM_BANGLA_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bhojpuri`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=bhojpuri`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&language=bhojpuri`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['bhojpuri', 'bhojburi', 'bihar', 'purvanchal']));
-        return [...CUSTOM_BHOJPURI_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=punjabi`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=punjabi`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=punjabi`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['punjabi', 'panjabi', 'bhangra', 'gurbani', 'punjab', 'amritsar', 'jalandhar', 'ludhiana', 'chandigarh']));
-        return [...CUSTOM_PUNJABI_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=tamil`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=tamil`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['tamil', 'chennai', 'madurai', 'coimbatore', 'kodaikanal', 'nagercoil', 'kollywood']));
-        return [...CUSTOM_TAMIL_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=telugu`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&language=telugu`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, ['telugu', 'telgu', 'hyderabad', 'visakhapatnam', 'tirupati', 'vijayawada', 'tollywood']));
-        return [...CUSTOM_TELUGU_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
-        const apiRes = await fetchMergedApiPaths([
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=marathi`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=kannada`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=malayalam`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=gujarati`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=marathi`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=kannada`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=malayalam`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=gujarati`,
-            indiaFallbackPath
-        ], signal);
-        if (apiRes === null) return null;
-        const otherLangKeywords = ['marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'oriya', 'assamese', 'konkani', 'kashmiri', 'manipuri', 'nepali', 'sanskrit', 'sindhi', 'urdu', 'rajasthani', 'haryanvi', 'maithili', 'dogri', 'santali', 'tulu', 'bengaluru', 'kerala', 'pune', 'kolhapur', 'kochi', 'manjeri', 'ananthapuri', 'ahmedabad', 'surat', 'guwahati', 'bhubaneswar'];
-        const mainLangExclusions = ['tamil', 'telugu', 'telgu', 'bangla', 'bengali', 'bhojpuri', 'punjabi', 'panjabi'];
-        const filteredApi = apiRes.filter(s =>
-            stationMatchesKeywords(s, otherLangKeywords) &&
-            !stationMatchesKeywords(s, mainLangExclusions)
-        );
-        const otherFromAir = CUSTOM_AIR_STATIONS.filter(s =>
-            stationMatchesKeywords(s, ['marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'assamese', 'kolhapur', 'pune', 'bengaluru', 'ananthapuri']) &&
-            !stationMatchesKeywords(s, ['hindi', 'tamil', 'telugu'])
-        );
-        return [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...otherFromAir, ...filteredApi];
-    } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
-        const apiRes = await fetchMergedApiPaths([
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=tamil`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=telugu`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=malayalam`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=kannada`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=marathi`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=bangla`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=punjabi`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=gujarati`,
-            indiaFallbackPath
-        ], signal);
-        if (apiRes === null) return null;
-        const regionalKeywords = ['regional', 'tamil', 'telugu', 'telgu', 'bangla', 'bengali', 'bhojpuri', 'punjabi', 'panjabi', 'marathi', 'kannada', 'malayalam', 'gujarati', 'odia', 'oriya', 'assamese', 'konkani', 'kashmiri', 'manipuri', 'rajasthani', 'haryanvi', 'urdu', 'nepali'];
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, regionalKeywords));
-        return [
-            ...CUSTOM_TAMIL_STATIONS,
-            ...CUSTOM_TELUGU_STATIONS,
-            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-            ...CUSTOM_BANGLA_STATIONS,
-            ...CUSTOM_BHOJPURI_STATIONS,
-            ...CUSTOM_PUNJABI_STATIONS,
-            ...filteredApi
-        ];
-    } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
-        const globalBollywoodTagPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true&tag=bollywood`;
-        const globalBollywoodNamePath = `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&name=bollywood`;
-        const apiRes = await fetchMergedApiPaths([queryPath, globalBollywoodTagPath, globalBollywoodNamePath], signal);
-        if (apiRes === null) return null;
-        const bollywoodCustomPool = [
-            ...CUSTOM_BOLLYWOOD_STATIONS,
-            ...[...CUSTOM_HINDI_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS, ...CUSTOM_SINGER_STATIONS].filter(s =>
-                stationMatchesKeywords(s, ['bollywood'])
-            )
-        ];
-        return [...bollywoodCustomPool, ...apiRes];
-    } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=remix`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=dj`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=dance`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=bollywood&name=remix`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=dj`
-        ], signal);
-        if (apiRes === null) return null;
-        const remixKeywords = ['dj', 'remix', 'club', 'dance', 'party', 'workout', 'beats', 'mashup', 'edm'];
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, remixKeywords));
-        return [...CUSTOM_DJ_REMIX_STATIONS, ...filteredApi];
-    } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
-        const singerKeywords = ['kishore', 'rafi', 'lata', 'arijit', 'sanu', 'shreya', 'sonu', 'asha', 'alka', 'mukesh', 'udit', 'jagjit', 'aziz', 'singh', 'singer', 'vishal shekhar', 'rahman', 'atif'];
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=kishore`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=rafi`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=lata`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=arijit`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=kumar%20sanu`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=shreya`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=sonu`,
-            `/stations/search?limit=80&order=clickcount&reverse=true&hidebroken=true&name=mukesh`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredSingerResp = apiRes.filter(s => {
-            const sName = (s && s.name ? s.name : '').toLowerCase();
-            if (/bollywood\s*sad\s*songs/i.test(sName) || /retro\s*bollywood\s*70s/i.test(sName)) return false;
-            return stationMatchesKeywords(s, singerKeywords);
-        });
-        return [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
-    } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
-        const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BOLLYWOOD_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_AIR_STATIONS];
-        const classicKeywords = ['classic', 'oldies', 'retro', '60s', '70s', '80s', '90s', 'evergreen', 'purane', 'vintage', 'golden'];
-        const classicCustom = allCustom.filter(s => stationMatchesKeywords(s, classicKeywords));
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=retro`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=oldies`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=retro&language=hindi`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=oldies&language=hindi`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, classicKeywords));
-        return [...classicCustom, ...filteredApi];
-    } else if (lowerTag === 'music' && isIndiaContext) {
-        const musicCustomPool = [
-            ...CUSTOM_HINDI_STATIONS,
-            ...CUSTOM_BOLLYWOOD_STATIONS,
-            ...CUSTOM_DJ_REMIX_STATIONS,
-            ...CUSTOM_SINGER_STATIONS,
-            ...CUSTOM_GHAZAL_STATIONS
-        ].filter(s =>
-            stationMatchesKeywords(s, ['music', 'pop', 'instrumental', 'melodies', 'hits', 'sangeet', 'indie']) &&
-            !stationMatchesKeywords(s, ['news', 'tv'])
-        );
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=pop`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=instrumental`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&tag=indie`
-        ], signal);
-        if (apiRes === null) return null;
-        const filteredApi = apiRes.filter(s => !stationMatchesKeywords(s, ['news', 'talk only', 'sport']));
-        return [...musicCustomPool, ...filteredApi];
-    } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
-        const allCustom = [
-            ...CUSTOM_HINDI_STATIONS,
-            ...CUSTOM_NEWS_STATIONS,
-            ...CUSTOM_BANGLA_STATIONS,
-            ...CUSTOM_TAMIL_STATIONS,
-            ...CUSTOM_TELUGU_STATIONS,
-            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-            ...CUSTOM_AIR_STATIONS
-        ];
-        const isAirStation = (s) => {
-            if (!s) return false;
-            const n = (s.name || '').toLowerCase();
-            const t = (s.tags || '').toLowerCase();
-            return /\bair\b/i.test(n) || /\bair\b/i.test(t)
-                || n.includes('all india radio') || t.includes('all india radio')
-                || n.includes('akashvani') || t.includes('akashvani')
-                || n.includes('vividh bharati') || t.includes('vividh bharati')
-                || n.includes('fm rainbow') || t.includes('rainbow');
-        };
-        const airCustom = allCustom.filter(isAirStation);
-        const apiRes = await fetchMergedApiPaths([
-            queryPath,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&name=akashvani`,
-            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&name=all%20india%20radio`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=vividh`,
-            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&country=India&name=rainbow`
-        ], signal);
-        if (apiRes === null) return null;
-        let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...apiRes.filter(isAirStation)];
-        if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
-            const qWords = lowerQuery.split(/\s+/).filter(Boolean);
-            const filtered = combined.filter(s => {
-                const name = (s.name || '').toLowerCase();
-                const tags = (s.tags || '').toLowerCase();
-                return qWords.every(w => name.includes(w) || tags.includes(w));
-            });
-            if (filtered.length > 0) {
-                combined = filtered;
-            }
-        }
-        return combined;
-    } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
-    } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-    } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_US_NEWS_STATIONS, ...resp];
-    } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
-    } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
-    } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
-    } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
-    }
-
-    const rawApiRes = await fetchRadioBrowserJson(queryPath, signal);
-    if (signal && signal.aborted) return null;
-    if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
-        throw new Error('All Radio Browser API endpoints unreachable');
-    }
-    const apiRes = rawApiRes || [];
-    if (country === 'India' || currentMode === 'India') {
-        // Stations strictly in the requested series:
-        // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
-        const indiaSeriesCustom = [
-            ...TOP_INDIA_FEATURED_STATIONS,
-            ...CUSTOM_HINDI_STATIONS,
-            ...CUSTOM_BOLLYWOOD_STATIONS,
-            ...CUSTOM_BHAKTI_STATIONS,
-            ...CUSTOM_NEWS_STATIONS,
-            ...CUSTOM_BANGLA_STATIONS,
-            ...CUSTOM_BHOJPURI_STATIONS,
-            ...CUSTOM_PUNJABI_STATIONS,
-            ...CUSTOM_TAMIL_STATIONS,
-            ...CUSTOM_TELUGU_STATIONS,
-            ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-            ...CUSTOM_SINGER_STATIONS,
-            ...CUSTOM_GHAZAL_STATIONS,
-            ...CUSTOM_DJ_REMIX_STATIONS,
-            ...CUSTOM_AIR_STATIONS
-        ];
-        if (query || tag) {
-            const matchedCustom = indiaSeriesCustom.filter(s => {
-                let matchQ = true;
-                let matchT = true;
-                if (query) {
-                    matchQ = (s.name && s.name.toLowerCase().includes(lowerQuery)) || (s.tags && s.tags.toLowerCase().includes(lowerQuery));
-                }
-                if (tag) {
-                    matchT = s.tags && s.tags.toLowerCase().includes(lowerTag);
-                }
-                return matchQ && matchT;
-            });
-            return [...matchedCustom, ...apiRes];
-        }
-        // For the "ALL" stations view in India category, arrange in the exact series:
-        // 1: Hindi, 2: Bhakti, 3: News, 4: Bangla, 5: Bhojpuri, 6: Punjabi, 7: Tamil, 8: Telugu, 9: Other Languages
-        return organizeIndiaStationsBySeries([...indiaSeriesCustom, ...apiRes]);
-    }
-    return apiRes;
 }
 
 async function fetchStations(query = '', country = '', tag = '', autoPlay = false) {
@@ -5434,16 +4527,8 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
     lastCountry = country;
     lastTag = tag;
 
-    const fetchId = ++latestFetchRequestId;
-    if (activeFetchController) {
-        try { activeFetchController.abort(); } catch (e) {}
-    }
-    const requestController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    activeFetchController = requestController;
-    const signal = requestController ? requestController.signal : null;
-
-    if (mainLoader) mainLoader.style.display = 'flex';
-    if (stationsGrid) stationsGrid.innerHTML = '';
+    mainLoader.style.display = 'flex';
+    stationsGrid.innerHTML = '';
 
     let queryPath = `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true`;
     if (country) queryPath += `&country=${encodeURIComponent(country)}`;
@@ -5452,42 +4537,199 @@ async function fetchStations(query = '', country = '', tag = '', autoPlay = fals
     const indiaFallbackPath = '/stations/search?country=India&limit=60&order=clickcount&reverse=true&hidebroken=true';
 
     try {
-        const fetchedStations = await resolveStationsForQuery(queryPath, indiaFallbackPath, query, country, tag, signal);
-        if (fetchId !== latestFetchRequestId || fetchedStations === null) return;
+        const lowerTag = tag.toLowerCase();
+        const lowerQuery = query.toLowerCase();
+
+        if (lowerTag === 'ghazal' || lowerTag === 'gazal' || lowerQuery.includes('ghazal') || lowerQuery.includes('gazal')) {
+            currentStations = [...CUSTOM_GHAZAL_STATIONS];
+        } else if (lowerTag === 'hindi' || (lowerTag !== 'bollywood' && lowerQuery.includes('hindi'))) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
+        } else if (lowerTag === 'bhakti' || lowerTag === 'devotional' || lowerQuery.includes('bhakti')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_BHAKTI_STATIONS, ...resp];
+        } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
+            if (country === 'India' || currentMode === 'India') {
+                currentStations = [...CUSTOM_NEWS_STATIONS];
+            } else {
+                const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+                currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
+            }
+        } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_BANGLA_STATIONS, ...resp];
+        } else if (lowerTag === 'bhojpuri' || lowerTag === 'bhojburi' || lowerQuery.includes('bhojpuri') || lowerQuery.includes('bhojburi')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_BHOJPURI_STATIONS, ...resp];
+        } else if (lowerTag === 'punjabi' || lowerTag === 'panjabi' || lowerQuery.includes('punjabi') || lowerQuery.includes('panjabi')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_PUNJABI_STATIONS, ...resp];
+        } else if (lowerTag === 'tamil' || lowerQuery.includes('tamil')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_TAMIL_STATIONS, ...resp];
+        } else if (lowerTag === 'telugu' || lowerTag === 'telgu' || lowerQuery.includes('telugu') || lowerQuery.includes('telgu')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_TELUGU_STATIONS, ...resp];
+        } else if (lowerTag === 'other' || lowerTag.includes('other laguage') || lowerTag.includes('other language') || lowerTag === 'other languages') {
+            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
+            currentStations = [...CUSTOM_OTHER_LANGUAGES_STATIONS, ...resp];
+        } else if (lowerTag === 'regional' || lowerQuery.includes('regional')) {
+            const resp = (await fetchRadioBrowserJson(indiaFallbackPath)) || [];
+            currentStations = [
+                ...CUSTOM_TAMIL_STATIONS,
+                ...CUSTOM_TELUGU_STATIONS,
+                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+                ...CUSTOM_BANGLA_STATIONS,
+                ...CUSTOM_BHOJPURI_STATIONS,
+                ...CUSTOM_PUNJABI_STATIONS,
+                ...resp
+            ];
+        } else if (lowerTag === 'bollywood' || lowerQuery.includes('bollywood')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_HINDI_STATIONS, ...resp];
+        } else if (lowerTag === 'dj remix' || lowerTag === 'remix' || lowerQuery.includes('remix') || lowerQuery.includes('dj')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_DJ_REMIX_STATIONS, ...resp];
+        } else if (lowerTag === 'singer' || lowerQuery.includes('singer') || lowerQuery.includes('sanu') || lowerQuery.includes('aziz') || lowerQuery.includes('shreya')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            const filteredSingerResp = resp.filter(s => {
+                const sName = (s && s.name ? s.name : '').toLowerCase();
+                return !/bollywood\s*sad\s*songs/i.test(sName) && !/retro\s*bollywood\s*70s/i.test(sName);
+            });
+            currentStations = [...CUSTOM_SINGER_STATIONS, ...filteredSingerResp];
+        } else if (lowerTag === 'classic' || lowerTag === 'old' || lowerTag === 'retro' || lowerQuery.includes('classic') || lowerQuery.includes('old') || lowerQuery.includes('retro')) {
+            const allCustom = [...CUSTOM_HINDI_STATIONS, ...CUSTOM_BHAKTI_STATIONS, ...CUSTOM_NEWS_STATIONS, ...CUSTOM_BANGLA_STATIONS, ...CUSTOM_BHOJPURI_STATIONS, ...CUSTOM_PUNJABI_STATIONS, ...CUSTOM_TAMIL_STATIONS, ...CUSTOM_TELUGU_STATIONS, ...CUSTOM_SINGER_STATIONS, ...CUSTOM_GHAZAL_STATIONS, ...CUSTOM_DJ_REMIX_STATIONS];
+            const classicCustom = allCustom.filter(s => {
+                if (!s.tags) return false;
+                const t = s.tags.toLowerCase();
+                return t.includes('classic') || t.includes('old') || t.includes('retro');
+            });
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...classicCustom, ...resp];
+        } else if (lowerTag === 'air' || lowerTag === 'all india radio' || lowerTag === 'akashvani' || lowerTag.includes('rainbow') || /\bair\b/i.test(lowerQuery) || lowerQuery.includes('all india radio') || lowerQuery.includes('akashvani') || lowerQuery.includes('rainbow')) {
+            const allCustom = [
+                ...CUSTOM_HINDI_STATIONS,
+                ...CUSTOM_BHAKTI_STATIONS,
+                ...CUSTOM_NEWS_STATIONS,
+                ...CUSTOM_BANGLA_STATIONS,
+                ...CUSTOM_BHOJPURI_STATIONS,
+                ...CUSTOM_PUNJABI_STATIONS,
+                ...CUSTOM_TAMIL_STATIONS,
+                ...CUSTOM_TELUGU_STATIONS,
+                ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+                ...CUSTOM_AIR_STATIONS
+            ];
+            const airCustom = allCustom.filter(s => {
+                if (!s.tags) return false;
+                const t = s.tags.toLowerCase();
+                return t.includes('air') || t.includes('all india radio') || t.includes('akashvani') || t.includes('rainbow');
+            });
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            let combined = [...CUSTOM_AIR_STATIONS, ...airCustom, ...resp];
+            if (lowerQuery && lowerQuery !== 'air' && lowerQuery !== 'all india radio' && lowerQuery !== 'akashvani') {
+                const qWords = lowerQuery.split(/\s+/).filter(Boolean);
+                const filtered = combined.filter(s => {
+                    const name = (s.name || '').toLowerCase();
+                    const tags = (s.tags || '').toLowerCase();
+                    return qWords.every(w => name.includes(w) || tags.includes(w));
+                });
+                if (filtered.length > 0) {
+                    combined = filtered;
+                }
+            }
+            currentStations = combined;
+        } else if (lowerTag === 'pop' || lowerQuery.includes('pop')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
+        } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+        } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_US_NEWS_STATIONS, ...resp];
+        } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
+        } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+        } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
+        } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
+            const resp = (await fetchRadioBrowserJson(queryPath)) || [];
+            currentStations = [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
+        } else {
+            const rawApiRes = await fetchRadioBrowserJson(queryPath);
+            if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
+                throw new Error('All Radio Browser API endpoints unreachable');
+            }
+            const apiRes = rawApiRes || [];
+            if (country === 'India' || currentMode === 'India') {
+                // Stations strictly in the requested series:
+                // 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages / Other
+                const indiaSeriesCustom = [
+                    ...TOP_INDIA_FEATURED_STATIONS,
+                    ...CUSTOM_HINDI_STATIONS,
+                    ...CUSTOM_BHAKTI_STATIONS,
+                    ...CUSTOM_NEWS_STATIONS,
+                    ...CUSTOM_BANGLA_STATIONS,
+                    ...CUSTOM_BHOJPURI_STATIONS,
+                    ...CUSTOM_PUNJABI_STATIONS,
+                    ...CUSTOM_TAMIL_STATIONS,
+                    ...CUSTOM_TELUGU_STATIONS,
+                    ...CUSTOM_OTHER_LANGUAGES_STATIONS,
+                    ...CUSTOM_SINGER_STATIONS,
+                    ...CUSTOM_GHAZAL_STATIONS,
+                    ...CUSTOM_DJ_REMIX_STATIONS,
+                    ...CUSTOM_AIR_STATIONS
+                ];
+                if (query || tag) {
+                    const matchedCustom = indiaSeriesCustom.filter(s => {
+                        let matchQ = true;
+                        let matchT = true;
+                        if (query) {
+                            matchQ = (s.name && s.name.toLowerCase().includes(lowerQuery)) || (s.tags && s.tags.toLowerCase().includes(lowerQuery));
+                        }
+                        if (tag) {
+                            matchT = s.tags && s.tags.toLowerCase().includes(lowerTag);
+                        }
+                        return matchQ && matchT;
+                    });
+                    currentStations = [...matchedCustom, ...apiRes];
+                } else {
+                    // For the "ALL" stations view in India category, arrange in the exact series:
+                    // 1: Hindi, 2: Bhakti, 3: News, 4: Bangla, 5: Bhojpuri, 6: Punjabi, 7: Tamil, 8: Telugu, 9: Other Languages
+                    currentStations = organizeIndiaStationsBySeries([...indiaSeriesCustom, ...apiRes]);
+                }
+            } else {
+                currentStations = apiRes;
+            }
+        }
 
         // Enforce STRICT Active Station Filtering (lastcheckok === 1), Unique Channel Verification, and Block List
-        rawFetchedStations = Array.isArray(fetchedStations) ? [...fetchedStations] : [];
+        rawFetchedStations = Array.isArray(currentStations) ? [...currentStations] : [];
         enrichStationsWithOriginalLogos(rawFetchedStations);
-        currentStations = filterStationsList(rawFetchedStations, country, tag);
+        currentStations = filterStationsList(rawFetchedStations, country);
         renderStations();
-        if (resultsCount) resultsCount.textContent = `${currentStations.length} stations found`;
+        resultsCount.textContent = `${currentStations.length} stations found`;
 
-        const shouldAutoStart = autoPlay || pendingStartFromIntroSplash;
-        pendingStartFromIntroSplash = false;
         if (currentStations.length > 0) {
-            if (shouldAutoStart) {
+            if (autoPlay) {
                 playStation(0, 'search');
             } else {
                 currentStationIndex = 0;
                 updatePlayerUI(currentStations[0]);
-                if (playerStatus) playerStatus.textContent = 'Ready';
+                playerStatus.textContent = 'Ready';
             }
         }
     } catch (error) {
-        if (fetchId !== latestFetchRequestId) return;
-        pendingStartFromIntroSplash = false;
         console.error('Fetch error:', error);
         rawFetchedStations = [];
         currentStations = [];
-        if (resultsCount) resultsCount.textContent = '0 stations found';
-        if (stationsGrid) {
-            stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server.</p><button type="button" class="primary-btn" onclick="fetchStations(lastQuery, lastCountry, lastTag)">Retry</button></div>';
-        }
+        stationsGrid.innerHTML = '<div class="empty-state"><p>Unable to connect to radio server. Retrying...</p></div>';
     } finally {
-        if (fetchId === latestFetchRequestId) {
-            activeFetchController = null;
-            if (mainLoader) mainLoader.style.display = 'none';
-        }
+        mainLoader.style.display = 'none';
     }
 }
 
@@ -5546,17 +4788,15 @@ function renderBlockCheckboxHTML(stationName) {
 
 // Render Stations Grid
 function renderStations() {
-    if (!stationsGrid) return;
     if (currentStations.length === 0) {
         stationsGrid.innerHTML = '<div class="empty-state"><i data-lucide="radio"></i><p>No stations found for this selection.</p></div>';
         updateQueueInfo();
         if (window.lucide) lucide.createIcons();
-        scheduleMobilePortraitDockSync();
         return;
     }
 
     stationsGrid.innerHTML = currentStations.map((station, index) => {
-        const isFav = currentPlaylist.some(s => isSameStation(s, station));
+        const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
         const rawName = station.name || 'Unknown Station';
         const nameUpperEscaped = escapeHtml(rawName.toUpperCase());
         const safeNameAttr = escapeHtml(rawName);
@@ -5583,15 +4823,17 @@ function renderStations() {
     }).join('');
     updateQueueInfo();
     highlightActiveStation();
-    if (window.lucide) lucide.createIcons();
-    scheduleMobilePortraitDockSync();
+    lucide.createIcons();
 }
 
 // Playlist Reorder Drag & Drop Engine
 let draggedPlaylistIndex = null;
 
 function reorderPlaylist(fromIndex, toIndex) {
-    if (!isPlaylistDeleteAllowed) return;
+    if (!isPlaylistDeleteAllowed) {
+        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
+        return;
+    }
     if (fromIndex === toIndex || fromIndex < 0 || fromIndex >= currentPlaylist.length || toIndex < 0 || toIndex >= currentPlaylist.length) {
         return;
     }
@@ -5619,7 +4861,10 @@ function reorderPlaylist(fromIndex, toIndex) {
 }
 
 function movePlaylistItem(index, direction) {
-    if (!isPlaylistDeleteAllowed) return;
+    if (!isPlaylistDeleteAllowed) {
+        showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock');
+        return;
+    }
     let targetIndex = index + direction;
     while (targetIndex >= 0 && targetIndex < currentPlaylist.length && isNameBlocked(currentPlaylist[targetIndex]?.name)) {
         targetIndex += direction;
@@ -5734,7 +4979,7 @@ function renderPlaylist() {
                         <i data-lucide="trash-2" style="color: var(--accent-color)"></i>
                     </button>
                     ` : `
-                    <button class="icon-btn" style="opacity: 0.4; cursor: not-allowed;" onclick="event.stopPropagation();" title="Editing Locked in Deck Settings">
+                    <button class="icon-btn" style="opacity: 0.4; cursor: not-allowed;" onclick="event.stopPropagation(); showToast('Playlist edit/reorder is OFF in Deck Settings', 'lock')" title="Editing Locked in Deck Settings">
                         <i data-lucide="lock" style="color: var(--text-muted)"></i>
                     </button>
                     `}
@@ -5754,8 +4999,7 @@ function renderPlaylist() {
 
     updateQueueInfo();
     highlightActiveStation();
-    if (window.lucide) lucide.createIcons();
-    scheduleMobilePortraitDockSync();
+    lucide.createIcons();
 }
 
 function switchView(target) {
@@ -5783,8 +5027,6 @@ function switchView(target) {
     if (isLandscapeDeckMode() || document.body.classList.contains('mobile-landscape')) {
         setTimeout(() => scrollStationInLandscape('down'), 80);
     }
-    updateMobilePortraitDockedHero();
-    scheduleStationNameMarqueeCheck();
 }
 
 function getStationStreamCandidates(station) {
@@ -5807,7 +5049,6 @@ function getStationStreamCandidates(station) {
 
 function resetMediaElementForErrorState(statusText) {
     clearRadioPlaybackDesiredState();
-    stopSmartAutoScanUI();
     if (playCheckTimeout) {
         clearTimeout(playCheckTimeout);
         playCheckTimeout = null;
@@ -5833,6 +5074,7 @@ function resetMediaElementForErrorState(statusText) {
     }
     if (playerStatus && statusText) playerStatus.textContent = statusText;
     releaseWakeLock();
+    if (keepAliveAudio) keepAliveAudio.pause();
 }
 
 // Playback Engine - Instant Super Fast Radio Playback
@@ -5882,39 +5124,6 @@ function playStation(index, source = 'search', element = null, options = {}) {
     function handleAllCandidatesFailed(reason) {
         if (attemptToken !== activePlaybackToken) return;
         cleanupActiveAttemptMedia();
-
-        const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
-        if (isOnline) {
-            const removedIdx = removeUnplayableStation(station, source, index);
-            const activeList = source === 'search' ? currentStations : currentPlaylist;
-            if (!activeList || activeList.length === 0) {
-                consecutiveErrors = 0;
-                currentStationIndex = -1;
-                resetMediaElementForErrorState('No Playable Stations');
-                updateQueueInfo();
-                return;
-            }
-            if (removedIdx >= 0) {
-                currentStationIndex = removedIdx > 0 ? removedIdx - 1 : -1;
-            }
-            consecutiveErrors++;
-            if (consecutiveErrors < 12) {
-                if (playerStatus) {
-                    playerStatus.textContent = reason === 'timeout'
-                        ? 'Removed Unplayable Station - Playing Next...'
-                        : 'Removed Offline Station - Playing Next...';
-                }
-                setTimeout(() => {
-                    if (attemptToken === activePlaybackToken) {
-                        stepStation(1, true);
-                    }
-                }, 250);
-            } else {
-                consecutiveErrors = 0;
-                resetMediaElementForErrorState('Playback Error');
-            }
-            return;
-        }
 
         if (reason === 'cors_or_network' && station.corsRestricted && !autoAdvanceOnFail) {
             consecutiveErrors = 0;
@@ -6016,7 +5225,7 @@ function playStation(index, source = 'search', element = null, options = {}) {
             hlsInstance.on(Hls.Events.ERROR, (event, data) => {
                 if (attemptToken !== activePlaybackToken || handledFatal) return;
                 if (!data || !data.fatal) return;
-                if (isPausedByExternalMedia) return;
+                if (!isRadioDesiredOn || isPausedByExternalMedia) return;
 
                 switch (data.type) {
                     case Hls.ErrorTypes.NETWORK_ERROR: {
@@ -6126,52 +5335,32 @@ function updateQueueInfo() {
     }, 3000);
 }
 
-function updateLucideIconElement(iconId, iconName, fallbackContainer = null) {
-    let target = document.getElementById(iconId);
-    if (!target && fallbackContainer) {
-        target = fallbackContainer.querySelector('[data-lucide], svg');
-    }
-    if (!target) return;
-    if (target.tagName && target.tagName.toLowerCase() === 'svg' && target.getAttribute('data-lucide') === iconName) {
-        return;
-    }
-    const replacement = document.createElement('i');
-    replacement.setAttribute('data-lucide', iconName);
-    if (iconId) replacement.id = iconId;
-    target.replaceWith(replacement);
-    if (window.lucide) lucide.createIcons();
-}
-
-function syncHeroFavButton(station) {
-    const isFav = Boolean(station && currentPlaylist.some(s => isSameStation(s, station)));
-    updateLucideIconElement('fav-heart-icon', isFav ? 'heart' : 'heart-off', addToPlaylistBtn);
-    if (addToPlaylistBtn) {
-        addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
-    }
-}
-
 function updatePlayerUI(station) {
     const name = (station.name || 'Unknown Station').toUpperCase();
     const country = station.country || 'Global';
     const tags = station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM Radio';
 
-    if (currentStationName) setStationNameDisplay(name);
+    if (currentStationName) currentStationName.textContent = name;
     if (currentStationMeta) currentStationMeta.textContent = `${country} • ${tags}`;
     if (currentStationImg) {
         applyOriginalStationLogo(currentStationImg, station);
     }
 
-    syncHeroFavButton(station);
+    const isFav = currentPlaylist.some(s => s.stationuuid === station.stationuuid);
+    if (favHeartIcon) {
+        favHeartIcon.setAttribute('data-lucide', isFav ? 'heart' : 'heart-off');
+        if (addToPlaylistBtn) {
+            addToPlaylistBtn.style.color = isFav ? 'var(--accent-color)' : '#fff';
+        }
+    }
     updateQueueInfo();
     highlightActiveStation();
     updateMediaSessionMetadata(station);
-    if (window.lucide) lucide.createIcons();
-    updateMobilePortraitDockedHero();
+    lucide.createIcons();
 }
 
 function stopRadioStream() {
     clearRadioPlaybackDesiredState();
-    stopSmartAutoScanUI();
     activePlaybackToken++;
     activeStreamFallbackHandler = null;
     if (playCheckTimeout) {
@@ -6197,15 +5386,16 @@ function stopRadioStream() {
     }
     if (playerStatus) playerStatus.textContent = 'Stopped';
     releaseWakeLock();
+    if (keepAliveAudio) keepAliveAudio.pause();
 }
 
 function togglePlay() {
     ensureAudioContextResumed();
-    const isCurrentlyActive = (!audioPlayer.paused && Boolean(audioPlayer.currentSrc || audioPlayer.src))
-        || ((isSwitchingStation || playCheckTimeout !== null || hlsInstance !== null) && !isPausedByExternalMedia);
+    const isPlaying = !audioPlayer.paused && audioPlayer.src && audioPlayer.readyState > 0;
 
-    if (isCurrentlyActive) {
+    if (isPlaying) {
         stopRadioStream();
+        showToast('Radio Stream Stopped', 'square');
     } else {
         const list = currentSource === 'search' ? currentStations : currentPlaylist;
         if (list.length > 0) {
@@ -6250,15 +5440,12 @@ function updateVolume(value, showHUD = false) {
         lastVolume = currentVolumeLevel;
     }
     applyAudioFXSettings();
-    if (heroVolText) {
-        heroVolText.textContent = `${currentVolumeLevel}`;
-    }
     syncVolumeMuteUIState(currentVolumeLevel);
 
     if (showHUD && typeof showHeroVolumeHUD === 'function') {
         showHeroVolumeHUD(currentVolumeLevel);
-    } else if (heroVolOverlay && currentVolumeLevel > 0) {
-        heroVolOverlay.classList.remove('visible', 'hud-active');
+    } else if (heroVolText) {
+        heroVolText.textContent = `${currentVolumeLevel}`;
     }
 }
 
@@ -6275,19 +5462,18 @@ function syncPlaylistActiveIndexAfterRemoval(removedIndex) {
 
 // Playlist Functions
 function togglePlaylistStation(station) {
-    const index = currentPlaylist.findIndex(s => isSameStation(s, station));
+    const index = currentPlaylist.findIndex(s => s.stationuuid === station.stationuuid);
     if (index > -1) {
         currentPlaylist.splice(index, 1);
         syncPlaylistActiveIndexAfterRemoval(index);
+        showToast('Removed from Favorites', 'trash-2');
     } else {
         currentPlaylist.push(station);
+        showToast('Saved to Favorites', 'heart');
     }
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
-    renderStations();
-    const activeStation = getActiveStation();
-    syncHeroFavButton(activeStation || station);
-    updateQueueInfo();
+    updatePlayerUI(station);
 }
 
 function togglePlaylistById(uuid) {
@@ -6301,7 +5487,10 @@ function updatePlaylistDeleteUI() {
     if (playlistDeleteLabel) {
         playlistDeleteLabel.textContent = isPlaylistDeleteAllowed ? 'ON' : 'OFF';
     }
-    updateLucideIconElement('playlist-delete-icon', isPlaylistDeleteAllowed ? 'trash-2' : 'lock', playlistDeleteToggle);
+    if (playlistDeleteIcon) {
+        playlistDeleteIcon.setAttribute('data-lucide', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
+        lucide.createIcons();
+    }
 }
 
 function togglePlaylistDeleteMode() {
@@ -6309,18 +5498,20 @@ function togglePlaylistDeleteMode() {
     localStorage.setItem('fm_allow_playlist_delete', isPlaylistDeleteAllowed);
     updatePlaylistDeleteUI();
     renderPlaylist();
+    showToast(isPlaylistDeleteAllowed ? 'Playlist Delete Enabled' : 'Playlist Delete Locked', isPlaylistDeleteAllowed ? 'trash-2' : 'lock');
 }
 
 function removeFromPlaylist(index) {
-    if (!isPlaylistDeleteAllowed) return;
+    if (!isPlaylistDeleteAllowed) {
+        showToast('Playlist delete is OFF in Deck Settings', 'lock');
+        return;
+    }
     if (index < 0 || index >= currentPlaylist.length) return;
     currentPlaylist.splice(index, 1);
     syncPlaylistActiveIndexAfterRemoval(index);
     localStorage.setItem('fm_playlist', JSON.stringify(currentPlaylist));
     renderPlaylist();
-    renderStations();
-    syncHeroFavButton(getActiveStation());
-    updateQueueInfo();
+    showToast('Removed from Favorites', 'trash-2');
 }
 
 function updateActiveCat(label) {
@@ -6453,12 +5644,19 @@ function setTheme(theme) {
     document.body.setAttribute('data-theme', theme);
     localStorage.setItem('fm_theme', theme);
 
-    const themeIconName = theme === 'light' ? 'sun' : 'moon';
-    updateLucideIconElement('theme-icon', themeIconName, themeToggle);
+    if (themeIcon) {
+        themeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
+    }
+    const headerThemeIcon = document.getElementById('header-theme-icon');
+    if (headerThemeIcon) {
+        headerThemeIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
+    }
     const headerThemeBtn = document.getElementById('header-theme-btn');
-    updateLucideIconElement('header-theme-icon', themeIconName, headerThemeBtn);
     if (headerThemeBtn) {
         headerThemeBtn.setAttribute('title', theme === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme');
+    }
+    if (window.lucide) {
+        lucide.createIcons();
     }
     if (themeLabel) {
         themeLabel.textContent = theme === 'light' ? 'Light' : 'Dark';
@@ -6509,8 +5707,9 @@ function setAppFontSize(size, notify = false, persist = true) {
         sel.value = normalized;
     });
 
-    scheduleMobilePortraitDockSync();
-    scheduleStationNameMarqueeCheck();
+    if (notify && typeof showToast === 'function') {
+        showToast(`Font Size: ${config.label}`, 'type');
+    }
 }
 
 function loadFontSize() {
@@ -6527,18 +5726,21 @@ function toggleHDEQ() {
     isHDEQEnabled = !isHDEQEnabled;
     eqHdBtn.classList.toggle('active', isHDEQEnabled);
     applyAudioFXSettings();
+    showToast(isHDEQEnabled ? 'HD Audio & EQ Active' : 'HD Audio Off', 'sliders');
 }
 
 function toggleDJBoost() {
     isDJBoostEnabled = !isDJBoostEnabled;
     djBoostBtn.classList.toggle('active', isDJBoostEnabled);
     applyAudioFXSettings();
+    showToast(isDJBoostEnabled ? 'DJ Beats Boost Active' : 'DJ Boost Off', 'zap');
 }
 
 function toggle3DSurround() {
     is3DSurroundEnabled = !is3DSurroundEnabled;
     surround3dBtn.classList.toggle('active', is3DSurroundEnabled);
     applyAudioFXSettings();
+    showToast(is3DSurroundEnabled ? '3D Surround Active' : '3D Sound Off', 'disc');
 }
 
 function toggleVolBoost(e) {
@@ -6548,45 +5750,39 @@ function toggleVolBoost(e) {
         volCheckContainer.classList.toggle('active', isVolBoostEnabled);
     }
     applyAudioFXSettings();
-}
-
-function stopSmartAutoScanUI() {
-    if (smartScanTimeout) {
-        clearTimeout(smartScanTimeout);
-        smartScanTimeout = null;
-    }
-    if (!isSmartScanning) return;
-    isSmartScanning = false;
-    if (smartAutoScanBtn) {
-        smartAutoScanBtn.classList.remove('scanning');
-        smartAutoScanBtn.innerHTML = '<i data-lucide="zap"></i><span>Auto Scan</span>';
-        smartAutoScanBtn.style.background = '';
-        smartAutoScanBtn.style.color = '';
-        if (window.lucide) lucide.createIcons();
-    }
+    showToast(isVolBoostEnabled ? 'Volume Boost ON' : 'Volume Boost OFF', 'volume-2');
 }
 
 function toggleSmartAutoScan() {
-    if (!smartAutoScanBtn) return;
+    isSmartScanning = !isSmartScanning;
+    smartAutoScanBtn.classList.toggle('scanning', isSmartScanning);
     if (isSmartScanning) {
-        stopSmartAutoScanUI();
-        return;
+        smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
+        smartAutoScanBtn.style.background = 'var(--accent-color)';
+        smartAutoScanBtn.style.color = '#fff';
+        lucide.createIcons();
+        showToast('Auto Scan Started', 'zap');
+        playSmartScanStation();
+    } else {
+        smartAutoScanBtn.innerHTML = '<i data-lucide="zap"></i><span>Auto Scan</span>';
+        smartAutoScanBtn.style.background = '';
+        smartAutoScanBtn.style.color = '';
+        lucide.createIcons();
+        clearTimeout(smartScanTimeout);
+        showToast('Auto Scan Stopped', 'stop-circle');
     }
-    isSmartScanning = true;
-    smartAutoScanBtn.classList.add('scanning');
-    smartAutoScanBtn.innerHTML = '<i data-lucide="stop-circle"></i><span>Stop Scan</span>';
-    smartAutoScanBtn.style.background = 'var(--accent-color)';
-    smartAutoScanBtn.style.color = '#fff';
-    if (window.lucide) lucide.createIcons();
-    playSmartScanStation();
 }
 
-function setAutoScanDuration(seconds) {
+function setAutoScanDuration(seconds, showNotification = true) {
     autoScanDuration = parseInt(seconds, 10) || 7;
     localStorage.setItem('fm_auto_scan_duration', autoScanDuration);
 
     const selectMenu = document.getElementById('auto-scan-speed-menu-select');
     if (selectMenu) selectMenu.value = autoScanDuration;
+
+    if (showNotification) {
+        showToast(`Auto Scan set to ${autoScanDuration}s per station`, 'timer');
+    }
 
     if (isSmartScanning) {
         clearTimeout(smartScanTimeout);
@@ -6611,17 +5807,20 @@ function setSleepTimer(minutes) {
     if (sleepTimerSelect) sleepTimerSelect.value = minutes;
     if (minutes === 0) {
         if (timerBadge) timerBadge.style.display = 'none';
+        showToast('Sleep Timer Off', 'clock');
         return;
     }
     if (timerBadge) {
         timerBadge.style.display = 'block';
         timerBadge.textContent = `${minutes}m`;
     }
+    showToast(`Sleep Timer set to ${minutes} min`, 'clock');
 
     sleepTimerId = setTimeout(() => {
         stopRadioStream();
         if (timerBadge) timerBadge.style.display = 'none';
         if (sleepTimerSelect) sleepTimerSelect.value = 0;
+        showToast('Radio stream stopped by Sleep Timer', 'moon');
     }, minutes * 60 * 1000);
 }
 
@@ -6638,6 +5837,312 @@ function releaseWakeLock() {
 }
 
 // Dynamic Station Audio Background Equalizer Light Glow Render Loop
+function traceRoundedRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+}
+
+function getBandAverage(data, startBin, endBin) {
+    let sum = 0;
+    const end = Math.min(endBin, data.length - 1);
+    const count = Math.max(1, end - startBin + 1);
+    for (let i = startBin; i <= end; i++) {
+        sum += data[i];
+    }
+    return sum / (count * 255);
+}
+
+function setupStationAudioAura() {
+    const stationAudioAura = document.getElementById('station-audio-aura');
+    const eqCanvas = document.getElementById('station-eq-canvas');
+    if (!stationAudioAura && !eqCanvas) return;
+
+    const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
+    const BAR_COUNT = 24;
+    const smoothedBars = new Float32Array(BAR_COUNT);
+    let smoothBass = 0;
+    let smoothMid = 0;
+    let smoothTreble = 0;
+    let zeroSignalFrames = 0;
+    let canvasClearedIdle = false;
+    let canvasW = 0;
+    let canvasH = 0;
+
+    function syncCanvasSize() {
+        if (!eqCanvas || !eqCtx) return;
+        const rect = eqCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (eqCanvas.width !== targetW || eqCanvas.height !== targetH) {
+            eqCanvas.width = targetW;
+            eqCanvas.height = targetH;
+        }
+        canvasW = rect.width;
+        canvasH = rect.height;
+        eqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    syncCanvasSize();
+    if (eqCanvas && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(syncCanvasSize);
+        ro.observe(eqCanvas);
+    } else {
+        window.addEventListener('resize', syncCanvasSize);
+    }
+
+    function drawEqualizerGlow(isLight, volFactor, time) {
+        if (!eqCanvas || !eqCtx || !canvasW || !canvasH) return;
+
+        eqCtx.clearRect(0, 0, canvasW, canvasH);
+
+        const parentVisual = eqCanvas.parentElement;
+        const visualW = parentVisual ? parentVisual.clientWidth : canvasW;
+        const padX = Math.max(8, (canvasW - visualW) * 0.5);
+        const padY = Math.max(8, (canvasH - (parentVisual ? parentVisual.clientHeight : canvasH)) * 0.5);
+        const innerX = padX;
+        const innerY = padY;
+        const innerW = Math.max(20, canvasW - padX * 2);
+        const innerH = Math.max(20, canvasH - padY * 2);
+        const boxRadius = Math.min(20, innerW * 0.12);
+
+        // 1. Translucent Equalizer Light Glow Columns in front of radio icon
+        eqCtx.save();
+        traceRoundedRectPath(eqCtx, innerX + 6, innerY + 6, innerW - 12, innerH - 12, Math.max(8, boxRadius - 4));
+        eqCtx.clip();
+        if (!isLight) {
+            eqCtx.globalCompositeOperation = 'screen';
+        }
+
+        const colGap = (innerW - 12) / BAR_COUNT;
+        const barWidth = Math.max(2, colGap * 0.56);
+        for (let i = 0; i < BAR_COUNT; i++) {
+            const amp = smoothedBars[i];
+            if (amp <= 0.01) continue;
+
+            const x = innerX + 6 + i * colGap + (colGap - barWidth) * 0.5;
+            const barH = Math.max(6, amp * (innerH - 12) * 0.78);
+            const y = innerY + innerH - 6 - barH;
+            const hue = (190 + (i / BAR_COUNT) * 140 + smoothBass * 40 + time * 14) % 360;
+            const alphaMid = isLight ? Math.min(0.28, 0.06 + amp * 0.22) : Math.min(0.38, 0.08 + amp * 0.3);
+            const alphaTip = isLight ? Math.min(0.55, 0.14 + amp * 0.4) : Math.min(0.68, 0.18 + amp * 0.5);
+
+            const grad = eqCtx.createLinearGradient(x, innerY + innerH - 6, x, y);
+            grad.addColorStop(0, `hsla(${hue}, 95%, ${isLight ? 52 : 55}%, 0.04)`);
+            grad.addColorStop(0.7, `hsla(${(hue + 25) % 360}, 100%, ${isLight ? 54 : 62}%, ${alphaMid})`);
+            grad.addColorStop(1, `hsla(${(hue + 50) % 360}, 100%, ${isLight ? 60 : 72}%, ${alphaTip})`);
+
+            eqCtx.fillStyle = grad;
+            eqCtx.shadowColor = `hsla(${hue}, 100%, 60%, ${isLight ? 0.35 : 0.65})`;
+            eqCtx.shadowBlur = 8 + amp * 10;
+            traceRoundedRectPath(eqCtx, x, y, barWidth, barH, barWidth * 0.5);
+            eqCtx.fill();
+        }
+        eqCtx.restore();
+
+        // 2. Outer Perimeter Frequency Rays radiating out from station-visual frame
+        eqCtx.save();
+        const sideBars = 12;
+        const maxRayOut = Math.max(6, Math.min(padX, padY) - 2);
+        const rayThickness = Math.max(2.5, innerW * 0.022);
+
+        const drawEdgeRays = (edgeIndex) => {
+            const isHorizontal = edgeIndex === 0 || edgeIndex === 2;
+            const edgeLen = isHorizontal ? innerW * 0.82 : innerH * 0.82;
+            const step = edgeLen / sideBars;
+
+            for (let j = 0; j < sideBars; j++) {
+                // Mirror from center outward for balanced symmetry
+                const distFromCenter = Math.abs(j - (sideBars - 1) / 2) / ((sideBars - 1) / 2);
+                const bandOffset = edgeIndex === 2 ? 0 : (edgeIndex === 0 ? 10 : 4);
+                const barIdx = Math.min(BAR_COUNT - 1, Math.round(distFromCenter * 13) + bandOffset);
+                const amp = smoothedBars[barIdx];
+                if (amp <= 0.015) continue;
+
+                const rayLen = (0.18 + amp * 0.82) * maxRayOut;
+                const hue = (185 + distFromCenter * 125 + edgeIndex * 35 + time * 18) % 360;
+                const alpha = isLight
+                    ? Math.min(0.82, 0.22 + amp * 0.62) * volFactor
+                    : Math.min(0.95, 0.28 + amp * 0.7) * volFactor;
+
+                eqCtx.fillStyle = `hsla(${hue}, 100%, ${isLight ? 52 : 64}%, ${alpha})`;
+                eqCtx.shadowColor = `hsla(${hue}, 100%, ${isLight ? 50 : 60}%, ${Math.min(0.9, alpha)})`;
+                eqCtx.shadowBlur = 6 + amp * 12;
+
+                let rx, ry, rw, rh;
+                if (edgeIndex === 0) { // Top edge radiating upward
+                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
+                    ry = innerY - rayLen + 1;
+                    rw = rayThickness;
+                    rh = rayLen;
+                } else if (edgeIndex === 2) { // Bottom edge radiating downward (bass-focused)
+                    rx = innerX + (innerW - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
+                    ry = innerY + innerH - 1;
+                    rw = rayThickness;
+                    rh = rayLen;
+                } else if (edgeIndex === 1) { // Right edge radiating right
+                    rx = innerX + innerW - 1;
+                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
+                    rw = rayLen;
+                    rh = rayThickness;
+                } else { // Left edge radiating left
+                    rx = innerX - rayLen + 1;
+                    ry = innerY + (innerH - edgeLen) * 0.5 + j * step + (step - rayThickness) * 0.5;
+                    rw = rayLen;
+                    rh = rayThickness;
+                }
+
+                traceRoundedRectPath(eqCtx, rx, ry, rw, rh, rayThickness * 0.5);
+                eqCtx.fill();
+            }
+        };
+
+        for (let edge = 0; edge < 4; edge++) {
+            drawEdgeRays(edge);
+        }
+        eqCtx.restore();
+    }
+
+    function animateAura() {
+        requestAnimationFrame(animateAura);
+        if (document.hidden) return;
+
+        const isLight = document.body.getAttribute('data-theme') === 'light';
+        if (isLight) {
+            if (stationAudioAura) stationAudioAura.style.display = 'none';
+            if (eqCanvas) eqCanvas.style.display = 'none';
+            if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
+                eqCtx.clearRect(0, 0, canvasW, canvasH);
+                canvasClearedIdle = true;
+            }
+            return;
+        }
+        if (stationAudioAura) stationAudioAura.style.display = 'block';
+        if (eqCanvas) {
+            eqCanvas.style.display = 'block';
+            if (!canvasW || !canvasH) syncCanvasSize();
+        }
+
+        const isPlaying = !audioPlayer.paused && !audioPlayer.ended && audioPlayer.readyState >= 2;
+        const volFactor = currentVolumeLevel <= 0 ? 0 : Math.min(1.2, 0.5 + (currentVolumeLevel / 100) * 0.7);
+        const time = Date.now() * 0.004;
+
+        let targetBass = 0;
+        let targetMid = 0;
+        let targetTreble = 0;
+        let usedRealFft = false;
+
+        if (isPlaying && volFactor > 0) {
+            if (analyserNode && audioCtx && audioCtx.state === 'running' && freqDataArray) {
+                analyserNode.getByteFrequencyData(freqDataArray);
+                let peak = 0;
+                for (let k = 0; k < 96; k++) {
+                    if (freqDataArray[k] > peak) peak = freqDataArray[k];
+                }
+
+                if (peak > 2) {
+                    zeroSignalFrames = 0;
+                    usedRealFft = true;
+                    const maxBin = Math.min(112, freqDataArray.length - 1);
+                    for (let i = 0; i < BAR_COUNT; i++) {
+                        // Perceptual logarithmic bin mapping from bass to high treble
+                        const normStart = Math.pow(i / BAR_COUNT, 1.55);
+                        const normEnd = Math.pow((i + 1) / BAR_COUNT, 1.55);
+                        const binStart = Math.floor(normStart * maxBin);
+                        const binEnd = Math.max(binStart, Math.floor(normEnd * maxBin));
+                        const rawVal = getBandAverage(freqDataArray, binStart, binEnd);
+                        const shaped = Math.min(1, Math.pow(rawVal, 0.85) * 1.15 * volFactor);
+                        const rate = shaped > smoothedBars[i] ? 0.48 : 0.16;
+                        smoothedBars[i] += (shaped - smoothedBars[i]) * rate;
+                    }
+                    targetBass = Math.min(1, getBandAverage(freqDataArray, 0, 5) * 1.25 * volFactor);
+                    targetMid = Math.min(1, getBandAverage(freqDataArray, 6, 26) * 1.3 * volFactor);
+                    targetTreble = Math.min(1, getBandAverage(freqDataArray, 27, 88) * 1.45 * volFactor);
+                } else {
+                    zeroSignalFrames++;
+                }
+            } else {
+                zeroSignalFrames = 999;
+            }
+
+            // Fallback organic spectrum only if Web Audio is unavailable or stream lacks CORS audio frames
+            if (!usedRealFft && zeroSignalFrames > 45) {
+                for (let i = 0; i < BAR_COUNT; i++) {
+                    const wave = 0.28
+                        + 0.24 * Math.abs(Math.sin(time * 2.1 + i * 0.42))
+                        + 0.18 * Math.abs(Math.cos(time * 3.4 - i * 0.27));
+                    const shaped = Math.min(0.85, wave * volFactor);
+                    smoothedBars[i] += (shaped - smoothedBars[i]) * 0.2;
+                }
+                targetBass = (smoothedBars[1] + smoothedBars[2]) * 0.5;
+                targetMid = (smoothedBars[8] + smoothedBars[10]) * 0.5;
+                targetTreble = (smoothedBars[16] + smoothedBars[19]) * 0.5;
+            } else if (!usedRealFft) {
+                for (let i = 0; i < BAR_COUNT; i++) {
+                    smoothedBars[i] *= 0.86;
+                }
+            }
+        } else {
+            zeroSignalFrames = 0;
+            for (let i = 0; i < BAR_COUNT; i++) {
+                smoothedBars[i] *= 0.84;
+            }
+        }
+
+        smoothBass += (targetBass - smoothBass) * (targetBass > smoothBass ? 0.42 : 0.14);
+        smoothMid += (targetMid - smoothMid) * (targetMid > smoothMid ? 0.4 : 0.15);
+        smoothTreble += (targetTreble - smoothTreble) * (targetTreble > smoothTreble ? 0.4 : 0.15);
+
+        let maxBar = 0;
+        for (let i = 0; i < BAR_COUNT; i++) {
+            if (smoothedBars[i] > maxBar) maxBar = smoothedBars[i];
+        }
+
+        if (stationAudioAura) {
+            stationAudioAura.style.display = 'block';
+            if (isPlaying || maxBar > 0.015) {
+                const energy = smoothBass * 0.5 + smoothMid * 0.32 + smoothTreble * 0.18;
+                const scale = 0.96 + smoothBass * 0.22 + smoothMid * 0.08;
+                const blur = (isLight ? 14 : 16) + energy * 18;
+                const opacity = isLight
+                    ? Math.min(0.68, 0.18 + energy * 0.52)
+                    : Math.min(0.95, 0.34 + energy * 0.62);
+                const hueShift = (190 + smoothBass * 120 + smoothTreble * 90 + time * 24) % 360;
+
+                stationAudioAura.style.transform = `scale(${scale.toFixed(3)})`;
+                stationAudioAura.style.filter = `blur(${blur.toFixed(1)}px)`;
+                stationAudioAura.style.opacity = opacity.toFixed(3);
+                stationAudioAura.style.background = `radial-gradient(circle, hsla(${hueShift}, 100%, ${isLight ? 58 : 62}%, 0.95) 0%, hsla(${(hueShift + 55) % 360}, 100%, ${isLight ? 54 : 55}%, 0.8) 50%, hsla(${(hueShift + 115) % 360}, 95%, 50%, 0.65) 100%)`;
+            } else {
+                stationAudioAura.style.transform = 'scale(0.95)';
+                stationAudioAura.style.filter = 'blur(12px)';
+                stationAudioAura.style.opacity = isLight ? '0.12' : '0.18';
+            }
+        }
+
+        if (maxBar > 0.01) {
+            canvasClearedIdle = false;
+            drawEqualizerGlow(isLight, volFactor || 0.7, time);
+        } else if (!canvasClearedIdle && eqCtx && canvasW && canvasH) {
+            eqCtx.clearRect(0, 0, canvasW, canvasH);
+            canvasClearedIdle = true;
+        }
+    }
+
+    animateAura();
+}
+
 // Toggle discovery grid & playlist sections
 function toggleBothSections(btn) {
     const stations = document.getElementById('stations-grid');
@@ -6674,6 +6179,10 @@ function toggleBlockRadioMode() {
     updateBlockRadioUI();
     renderStations();
     renderPlaylist();
+    showToast(
+        isBlockRadioModeActive ? 'Block Radio Mode Active - Checkboxes shown on stations' : 'Block Radio Mode Off - Checkboxes hidden',
+        isBlockRadioModeActive ? 'shield-alert' : 'shield-off'
+    );
 }
 window.toggleBlockRadioMode = toggleBlockRadioMode;
 
@@ -6745,15 +6254,18 @@ function updateBlockedBadge() {
 
 function addBlockedName(name) {
     if (!name || !name.trim()) {
+        showToast('Please enter a station name to block', 'error');
         return false;
     }
     const cleanName = name.trim();
     const lower = cleanName.toLowerCase();
     if (blockedStationNames.some(b => b.toLowerCase() === lower)) {
+        showToast(`"${cleanName}" is already in block list`, 'info');
         return false;
     }
     blockedStationNames.push(cleanName);
     saveBlockedNames();
+    showToast(`Blocked station: "${cleanName}"`, 'success');
     renderBlockedNamesList();
     refreshStationsAfterBlockChange();
     return true;
@@ -6761,8 +6273,9 @@ function addBlockedName(name) {
 
 function removeBlockedName(index) {
     if (index >= 0 && index < blockedStationNames.length) {
-        blockedStationNames.splice(index, 1);
+        const removed = blockedStationNames.splice(index, 1)[0];
         saveBlockedNames();
+        showToast(`Unblocked: "${removed}"`, 'info');
         renderBlockedNamesList();
         refreshStationsAfterBlockChange();
     }
@@ -6771,10 +6284,12 @@ window.removeBlockedName = removeBlockedName;
 
 function unblockAllNames() {
     if (blockedStationNames.length === 0) {
+        showToast('No blocked stations to clear', 'info');
         return;
     }
     blockedStationNames = [];
     saveBlockedNames();
+    showToast('All blocked station names cleared', 'success');
     renderBlockedNamesList();
     refreshStationsAfterBlockChange();
 }
@@ -6788,7 +6303,7 @@ function refreshStationsAfterBlockChange() {
     const prevActiveStation = getActiveStation();
 
     const baseList = rawFetchedStations.length > 0 ? rawFetchedStations : currentStations;
-    currentStations = filterStationsList(baseList, lastCountry || '', lastTag || '');
+    currentStations = filterStationsList(baseList, lastCountry || '');
     if (resultsCount) {
         resultsCount.textContent = `${currentStations.length} stations found`;
     }
@@ -6809,6 +6324,7 @@ function refreshStationsAfterBlockChange() {
                 if (playerStatus) playerStatus.textContent = 'Stopped';
             }
         }
+        showToast('Currently playing station was blocked', 'warning');
     } else if (prevSource === 'search' && prevActiveStation) {
         const updatedIndex = currentStations.findIndex(s => isSameStation(s, prevActiveStation));
         if (updatedIndex > -1) {
@@ -6872,11 +6388,6 @@ function setupBlockRadioModal() {
         modal.onclick = (e) => {
             if (e.target === modal) closeModal();
         };
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
     }
 
     const handleAdd = () => {

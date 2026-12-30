@@ -15,7 +15,7 @@
         content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src * blob: data:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
     <title>RKD FM | Next-Gen Internet Radio Discovery</title>
     <meta name="description"
-        content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite radio stations.">
+        content="Discover and stream world FM internet stations with RKD FM. Rapidly scan, play, and save your favorite stations with futuristic audio visualizers.">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,18 +53,6 @@
             else if (savedFontSize === 'minext') document.documentElement.style.fontSize = '55%';
         })();
     </script>
-    <!-- Welcome Logo Window (Click to Play First FM Station of List) -->
-    <div id="intro-splash-overlay" class="intro-splash-overlay" role="button" tabindex="0"
-        aria-label="Click logo window to play first FM station">
-        <div class="intro-splash-content">
-            <img src="rkd_intro_logo.jpg" alt="RKD Radio Network - The Beat of the City" class="intro-splash-img">
-            <div class="intro-splash-hint">
-                <i data-lucide="play"></i>
-                <span>Click Logo to Play FM Radio</span>
-            </div>
-        </div>
-    </div>
-
     <div class="app-container">
         <!-- Dynamic Background Lights -->
         <div class="blob blob-1"></div>
@@ -245,9 +233,6 @@
         </div>
 
         <main id="app-main">
-            <!-- Height placeholder while hero-section docks below categories-nav in mobile portrait -->
-            <div id="hero-dock-placeholder" class="hero-dock-placeholder" style="display: none;" aria-hidden="true"></div>
-
             <!-- Main Cyber Deck / Now Playing Deck -->
             <section class="hero-section" id="hero-section">
                 <!-- Hero Drag Volume Percentage Orange Circle HUD -->
@@ -263,6 +248,7 @@
 
                 <div class="now-playing-card glass">
                     <div class="station-visual">
+                        <div class="station-audio-aura" id="station-audio-aura"></div>
                         <div class="vinyl-wrapper" id="vinyl-wrapper">
                             <div class="vinyl-groove"></div>
                             <img id="current-station-info-img" src="logo.png" alt="Station Logo"
@@ -270,6 +256,7 @@
                                 referrerpolicy="no-referrer">
                             <div class="center-spindle"></div>
                         </div>
+                        <canvas id="station-eq-canvas" class="station-eq-canvas" aria-hidden="true"></canvas>
                         <button id="add-to-playlist-btn" class="fav-heart-btn" title="Save to Playlist">
                             <i data-lucide="heart" id="fav-heart-icon"></i>
                         </button>
@@ -286,7 +273,7 @@
                             </button>
                         </div>
 
-                        <h1 id="current-station-name"><span class="station-name-marquee-track"><span class="station-name-copy">Choose a Station</span><span class="station-name-copy station-name-dup" aria-hidden="true">Choose a Station</span></span></h1>
+                        <h1 id="current-station-name">Choose a Station</h1>
                         <p id="current-station-meta">Select a station to start broadcasting</p>
 
                         <div id="queue-text-info">
@@ -389,6 +376,7 @@
                         <div class="cat-scroll" id="global-cats" style="display: none;">
                             <button class="cat-btn active" data-tag="">ALL</button>
                             <button class="cat-btn" data-tag="hindi">HINDI</button>
+                            <button class="cat-btn" data-tag="bollywood">BOLLYWOOD</button>
                             <button class="cat-btn" data-tag="australia news">AUSTRALIA NEWS</button>
                             <button class="cat-btn" data-tag="euro news">EURO NEWS</button>
                             <button class="cat-btn" data-tag="bbc news">BBC NEWS</button>
@@ -529,15 +517,15 @@
         <!-- Fixed Bottom Floating Deck Controls -->
         <footer class="player-controls glass">
             <div class="main-controls">
-                <button type="button" id="prev-btn" class="control-btn nav-ctrl-btn" title="Previous Station" aria-label="Previous Station">
+                <button id="prev-btn" class="control-btn nav-ctrl-btn" title="Previous Station">
                     <i data-lucide="skip-back"></i>
                 </button>
 
-                <button type="button" id="play-pause-btn" class="control-btn play-btn" title="Play/Pause" aria-label="Play or Pause">
+                <button id="play-pause-btn" class="control-btn play-btn" title="Play/Pause">
                     <i data-lucide="play" id="play-icon"></i>
                 </button>
 
-                <button type="button" id="next-btn" class="control-btn nav-ctrl-btn" title="Next Station" aria-label="Next Station">
+                <button id="next-btn" class="control-btn nav-ctrl-btn" title="Next Station">
                     <i data-lucide="skip-forward"></i>
                 </button>
             </div>
@@ -545,6 +533,9 @@
 
         <!-- Hidden Audio Element -->
         <audio id="audio-player" autoplay preload="auto" crossorigin="anonymous" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
+        <!-- Keep-Alive Audio for Background Playback -->
+        <audio id="keep-alive-audio" loop preload="auto" playsinline webkit-playsinline
+            src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA"></audio>
     </div>
 
     <!-- Block Radio Modal -->
@@ -642,7 +633,7 @@
                             <strong>5. Auto Scan, Sleep Timer &amp; Fullscreen</strong>
                             <span>Use <b>Auto Scan</b> to preview stations automatically, configure scan speed, <b>Sleep
                                     Timer</b>, or <b>Block Radio</b> in <b>Deck Settings</b>, and <b>double-click</b>
-                                the <b>Now Playing (hero)</b> section for fullscreen mode.</span>
+                                the deck for fullscreen mode.</span>
                         </div>
                     </div>
                 </div>
@@ -664,23 +655,29 @@
         // Initialize Lucide icons
         lucide.createIcons();
 
-        // Mouse-following Parallax Glowing Blobs (cached references)
-        const parallaxBlob1 = document.querySelector('.blob-1');
-        const parallaxBlob2 = document.querySelector('.blob-2');
-        const parallaxBlob3 = document.querySelector('.blob-3');
-        if (parallaxBlob1 && parallaxBlob2 && parallaxBlob3) {
-            document.addEventListener('mousemove', (e) => {
-                if (document.hidden) return;
-                const halfW = window.innerWidth / 2;
-                const halfH = window.innerHeight / 2;
-                const dx = e.clientX - halfW;
-                const dy = e.clientY - halfH;
+        // Mouse-following Parallax Glowing Blobs
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
 
-                parallaxBlob1.style.transform = `translate(${dx * 0.04}px, ${dy * 0.04}px)`;
-                parallaxBlob2.style.transform = `translate(${dx * -0.04}px, ${dy * -0.04}px)`;
-                parallaxBlob3.style.transform = `translate(${dx * 0.02}px, ${dy * 0.02}px)`;
-            }, { passive: true });
-        }
+            const blob1 = document.querySelector('.blob-1');
+            const blob2 = document.querySelector('.blob-2');
+            const blob3 = document.querySelector('.blob-3');
+
+            if (blob1 && blob2 && blob3) {
+                const moveX1 = (x - window.innerWidth / 2) * 0.04;
+                const moveY1 = (y - window.innerHeight / 2) * 0.04;
+                blob1.style.transform = `translate(${moveX1}px, ${moveY1}px)`;
+
+                const moveX2 = (x - window.innerWidth / 2) * -0.04;
+                const moveY2 = (y - window.innerHeight / 2) * -0.04;
+                blob2.style.transform = `translate(${moveX2}px, ${moveY2}px)`;
+
+                const moveX3 = (x - window.innerWidth / 2) * 0.02;
+                const moveY3 = (y - window.innerHeight / 2) * 0.02;
+                blob3.style.transform = `translate(${moveX3}px, ${moveY3}px)`;
+            }
+        });
     </script>
 </body>
 
