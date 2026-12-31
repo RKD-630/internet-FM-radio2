@@ -2847,13 +2847,14 @@ function ensureStationNameTrackNodes(h1) {
         const copy1 = document.createElement('span');
         copy1.className = 'station-name-copy';
         copy1.textContent = text;
-        const copy2 = document.createElement('span');
-        copy2.className = 'station-name-copy station-name-dup';
-        copy2.setAttribute('aria-hidden', 'true');
-        copy2.textContent = text;
         track.appendChild(copy1);
-        track.appendChild(copy2);
         h1.appendChild(track);
+    } else {
+        track.querySelectorAll('.station-name-dup').forEach(el => el.remove());
+        const copies = track.querySelectorAll('.station-name-copy');
+        for (let i = 1; i < copies.length; i++) {
+            copies[i].remove();
+        }
     }
     return track;
 }
@@ -2862,10 +2863,10 @@ function setStationNameDisplay(name) {
     if (!currentStationName) return;
     const track = ensureStationNameTrackNodes(currentStationName);
     if (!track) return;
-    const copies = track.querySelectorAll('.station-name-copy');
-    copies.forEach(c => {
-        c.textContent = name;
-    });
+    const copy = track.querySelector('.station-name-copy');
+    if (copy) {
+        copy.textContent = name;
+    }
     lastMarqueeStateKey = '';
     scheduleStationNameMarqueeCheck();
 }
@@ -2879,11 +2880,12 @@ function updateStationNameMarquee() {
         lastMarqueeStateKey = '';
         currentStationName.classList.remove('is-marquee');
         currentStationName.style.removeProperty('--station-marquee-duration');
+        currentStationName.style.removeProperty('--station-marquee-shift');
         return;
     }
 
     const track = ensureStationNameTrackNodes(currentStationName);
-    const primaryCopy = track ? track.querySelector('.station-name-copy:not(.station-name-dup)') : null;
+    const primaryCopy = track ? track.querySelector('.station-name-copy') : null;
     if (!track || !primaryCopy) return;
 
     const availableWidth = currentStationName.clientWidth || (currentStationName.parentElement ? currentStationName.parentElement.clientWidth : 0);
@@ -2913,15 +2915,16 @@ function updateStationNameMarquee() {
     primaryCopy.style.whiteSpace = prevCopyWhiteSpace;
     primaryCopy.style.paddingRight = prevCopyPadding;
 
-    if (Math.ceil(textWidth) > Math.floor(availableWidth) + 2) {
-        const pxPerSecond = 52;
-        const loopDistance = textWidth + 48;
-        const durationSec = Math.max(6, Math.min(24, loopDistance / pxPerSecond));
+    const overflowPx = Math.ceil(textWidth) - Math.floor(availableWidth);
+    if (overflowPx > 2) {
+        const durationSec = Math.max(5, Math.min(18, (overflowPx / 42) + 3));
+        currentStationName.style.setProperty('--station-marquee-shift', `-${overflowPx}px`);
         currentStationName.style.setProperty('--station-marquee-duration', `${durationSec.toFixed(2)}s`);
         currentStationName.classList.add('is-marquee');
     } else {
         currentStationName.classList.remove('is-marquee');
         currentStationName.style.removeProperty('--station-marquee-duration');
+        currentStationName.style.removeProperty('--station-marquee-shift');
     }
 }
 
@@ -4119,7 +4122,7 @@ function updateMediaSessionMetadata(station) {
     try {
         const artworkUrl = getResolvedMediaSessionArtworkUrl(station);
         const artworkType = getArtworkMimeType(artworkUrl);
-        const subtitle = [station.country || 'India', station.tags ? station.tags.split(',')[0].trim() : 'FM Radio']
+        const subtitle = [station.country || 'India', getCleanStationTags(station, 1, 'FM Radio')]
             .filter(Boolean)
             .join(' • ');
         const artworkList = artworkUrl ? ['96x96', '128x128', '192x192', '256x256', '512x512'].map(sizes => {
@@ -5486,7 +5489,7 @@ function renderStations() {
         const safeUuid = escapeHtml(station.stationuuid || '');
         const safeStreamUrl = escapeHtml(sanitizeUrl(station.url_resolved || station.url || ''));
         const safeCountry = escapeHtml(station.country || 'Global');
-        const safeTag = escapeHtml(station.tags ? station.tags.split(',')[0].trim() : 'FM');
+        const safeTag = escapeHtml(getCleanStationTags(station, 1, 'FM'));
         const isActive = isStationActive(station, index, 'search');
         return `
             <div class="station-item ${isActive ? 'active' : ''} ${isBlockRadioModeActive ? 'block-mode-active' : ''}" data-source="search" data-index="${index}" data-uuid="${safeUuid}" data-url="${safeStreamUrl}" data-name="${safeNameAttr}" onclick="playStation(${index}, 'search', this)">
@@ -6040,10 +6043,31 @@ function syncHeroFavButton(station) {
     }
 }
 
+function getCleanStationTags(station, maxCount = 2, fallback = 'FM Radio') {
+    if (!station || !station.tags) return fallback;
+    const normStationName = normalizeStationNameForDedup(station.name || '');
+    const seen = new Set();
+    const cleaned = [];
+    for (const rawTag of String(station.tags).split(',')) {
+        const trimmed = rawTag.trim();
+        if (!trimmed) continue;
+        const normTag = normalizeStationNameForDedup(trimmed);
+        if (!normTag) continue;
+        if (normStationName && (normTag === normStationName || (normStationName.length > 4 && normTag.includes(normStationName)))) {
+            continue;
+        }
+        if (seen.has(normTag)) continue;
+        seen.add(normTag);
+        cleaned.push(trimmed);
+        if (cleaned.length >= maxCount) break;
+    }
+    return cleaned.length > 0 ? cleaned.join(', ') : fallback;
+}
+
 function updatePlayerUI(station) {
     const name = (station.name || 'Unknown Station').toUpperCase();
     const country = station.country || 'Global';
-    const tags = station.tags ? station.tags.split(',').slice(0, 2).join(', ') : 'FM Radio';
+    const tags = getCleanStationTags(station, 2, 'FM Radio');
 
     if (currentStationName) setStationNameDisplay(name);
     if (currentStationMeta) currentStationMeta.textContent = `${country} • ${tags}`;
