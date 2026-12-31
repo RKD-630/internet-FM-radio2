@@ -893,8 +893,6 @@ const CUSTOM_BOLLYWOOD_STATIONS = [
     }
 ];
 
-const CUSTOM_AUSTRALIAN_NEWS_STATIONS = [];
-
 const CUSTOM_EURO_NEWS_STATIONS = [
     {
         stationuuid: 'custom-france-info-fm',
@@ -1918,8 +1916,6 @@ const CUSTOM_OTHER_LANGUAGES_STATIONS = [
     }
 ];
 
-const CUSTOM_RUSSIAN_NEWS_STATIONS = [];
-
 // Application State
 let currentStations = [];
 let rawFetchedStations = [];
@@ -2249,7 +2245,6 @@ function repairPlaylistLogos(playlist) {
         ...CUSTOM_BHAKTI_STATIONS,
         ...CUSTOM_HINDI_STATIONS,
         ...CUSTOM_BOLLYWOOD_STATIONS,
-        ...CUSTOM_AUSTRALIAN_NEWS_STATIONS,
         ...CUSTOM_EURO_NEWS_STATIONS,
         ...CUSTOM_BBC_UK_NEWS_STATIONS,
         ...CUSTOM_US_NEWS_STATIONS,
@@ -2263,7 +2258,6 @@ function repairPlaylistLogos(playlist) {
         ...CUSTOM_TAMIL_STATIONS,
         ...CUSTOM_TELUGU_STATIONS,
         ...CUSTOM_OTHER_LANGUAGES_STATIONS,
-        ...CUSTOM_RUSSIAN_NEWS_STATIONS,
         ...DEFAULT_PLAYLIST
     ];
 
@@ -2643,7 +2637,6 @@ const playlistCountBadge = document.getElementById('playlist-count-badge');
 const quickFavCount = document.getElementById('quick-fav-count');
 
 const sleepTimerSelect = document.getElementById('sleep-timer-select');
-const fontSizeSelect = document.getElementById('font-size-select');
 const timerBadge = document.getElementById('timer-badge');
 const gridViewBtn = document.getElementById('grid-view-btn');
 const listViewBtn = document.getElementById('list-view-btn');
@@ -2850,7 +2843,6 @@ function ensureStationNameTrackNodes(h1) {
         track.appendChild(copy1);
         h1.appendChild(track);
     } else {
-        track.querySelectorAll('.station-name-dup').forEach(el => el.remove());
         const copies = track.querySelectorAll('.station-name-copy');
         for (let i = 1; i < copies.length; i++) {
             copies[i].remove();
@@ -4035,7 +4027,7 @@ function renderStationLogoHTML(station) {
     if (candidates.length === 0) {
         return `
             <div class="station-logo-slot">
-                <img src="${DEFAULT_STATION_LOGO}" class="list-img" alt="${escapeHtml(rawName)}" loading="lazy" decoding="async">
+                <img src="${DEFAULT_STATION_LOGO}" class="list-img" alt="${escapeHtml(rawName)}" width="52" height="52" loading="lazy" decoding="async">
             </div>
         `;
     }
@@ -4043,7 +4035,7 @@ function renderStationLogoHTML(station) {
     const remainingAttr = candidates.length > 1 ? escapeHtml(JSON.stringify(candidates.slice(1))) : '';
     return `
         <div class="station-logo-slot">
-            <img src="${primarySrc}" ${remainingAttr ? `data-logo-candidates="${remainingAttr}"` : ''} class="list-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if (this.naturalWidth === 0) handleStationLogoError(this);" onerror="handleStationLogoError(this)">
+            <img src="${primarySrc}" ${remainingAttr ? `data-logo-candidates="${remainingAttr}"` : ''} class="list-img" alt="" width="52" height="52" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if (this.naturalWidth === 0) handleStationLogoError(this);" onerror="handleStationLogoError(this)">
         </div>
     `;
 }
@@ -5051,7 +5043,7 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
         const bhaktiKeywords = ['bhakti', 'devotional', 'bhajan', 'aarti', 'kirtan', 'mantra', 'gita', 'shiva', 'krishna', 'hanuman', 'ganesh', 'sai', 'ram', 'durga', 'spiritual', 'vedic', 'satsang', 'temple'];
         const filteredApi = apiRes.filter(s => stationMatchesKeywords(s, bhaktiKeywords));
         return [...CUSTOM_BHAKTI_STATIONS, ...filteredApi];
-    } else if (lowerTag.includes('news') || lowerQuery.includes('news')) {
+    } else if (lowerTag === 'news' || (isIndiaContext && (lowerTag.includes('news') || lowerQuery.includes('news')))) {
         if (isIndiaContext) {
             const apiRes = await fetchMergedApiPaths([
                 `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=India&tag=news`,
@@ -5067,7 +5059,7 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
             return [...customIndiaNews, ...airNews, ...filteredApi];
         }
         const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
+        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_NEWS_STATIONS, ...resp];
     } else if (lowerTag === 'bangla' || lowerTag === 'bengali' || lowerQuery.includes('bangla') || lowerQuery.includes('bengali')) {
         const apiRes = await fetchMergedApiPaths([
             queryPath,
@@ -5289,23 +5281,47 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
         const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
         return [...CUSTOM_GLOBAL_POP_STATIONS, ...resp];
     } else if (lowerTag === 'world news' || lowerQuery.includes('world news')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&tag=news`
+        ], signal);
+        if (apiRes === null) return null;
+        return [...CUSTOM_WORLD_NEWS_STATIONS, ...CUSTOM_BBC_UK_NEWS_STATIONS, ...CUSTOM_EURO_NEWS_STATIONS, ...CUSTOM_US_NEWS_STATIONS, ...apiRes];
     } else if (lowerTag === 'usa' || lowerTag === 'us news' || lowerTag.includes('us ') || lowerQuery.includes('us news') || lowerTag.includes('usa') || lowerQuery.includes('usa')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_US_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=The%20United%20States%20Of%20America&tag=news`
+        ], signal);
+        if (apiRes === null) return null;
+        return [...CUSTOM_US_NEWS_STATIONS, ...apiRes];
     } else if (lowerTag.includes('bbc') || lowerTag.includes('uk') || lowerTag.includes('british') || lowerQuery.includes('bbc')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_BBC_UK_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=news&name=bbc`
+        ], signal);
+        if (apiRes === null) return null;
+        return [...CUSTOM_BBC_UK_NEWS_STATIONS, ...apiRes];
     } else if (lowerTag.includes('australia') || lowerQuery.includes('australia')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_AUSTRALIAN_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=Australia&tag=news`
+        ], signal);
+        if (apiRes === null) return null;
+        return apiRes;
     } else if (lowerTag.includes('euro') || lowerQuery.includes('euro')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_EURO_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=100&order=clickcount&reverse=true&hidebroken=true&tag=news`
+        ], signal);
+        if (apiRes === null) return null;
+        return [...CUSTOM_EURO_NEWS_STATIONS, ...apiRes];
     } else if (lowerTag === 'russian news' || lowerTag.includes('russian') || lowerQuery.includes('russian')) {
-        const resp = (await fetchRadioBrowserJson(queryPath, signal)) || [];
-        return [...CUSTOM_RUSSIAN_NEWS_STATIONS, ...resp];
+        const apiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=150&order=clickcount&reverse=true&hidebroken=true&country=Russia&tag=news`
+        ], signal);
+        if (apiRes === null) return null;
+        return apiRes;
     }
 
     const rawApiRes = await fetchRadioBrowserJson(queryPath, signal);
@@ -5808,12 +5824,6 @@ function playStation(index, source = 'search', element = null, options = {}) {
     function handleAllCandidatesFailed(reason) {
         if (attemptToken !== activePlaybackToken) return;
         cleanupActiveAttemptMedia();
-
-        if (reason === 'cors_or_network' && station.corsRestricted && !autoAdvanceOnFail) {
-            consecutiveErrors = 0;
-            resetMediaElementForErrorState('Akashvani CORS Blocked (akashvani.gov.in only)');
-            return;
-        }
 
         consecutiveErrors++;
         if (consecutiveErrors < 8) {
