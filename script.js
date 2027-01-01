@@ -182,6 +182,15 @@ const CUSTOM_SINGER_STATIONS = [
         country: 'India',
         tags: 'singer, shreya ghoshal, shreyaghosal, hindi, romantic, bollywood, melodies',
         lastcheckok: 1
+    },
+    {
+        stationuuid: '9ac56793-3587-4777-848f-6d16cc94ae20',
+        name: 'Humm 80s Jukebox',
+        url_resolved: 'https://playerservices.streamtheworld.com/api/livestream-redirect/HUMMJUKEBOX_S01AAC.aac',
+        favicon: 'https://images.ctfassets.net/r65x6q43xsmv/6eNJjfz7sWcEYvbiOC60Ss/a4c2bf884843341f1a0e593564a0044a/jukebox_sqaure.png?w=600&fm=jpg&q=85',
+        country: 'New Zealand',
+        tags: 'singer, 1980s, 80s, hindi, bollywood, retro, jukebox',
+        lastcheckok: 1
     }
 ];
 
@@ -835,15 +844,6 @@ const CUSTOM_BOLLYWOOD_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
         country: 'India',
         tags: 'bollywood, desi, hindi, hits',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: 'a754b1cb-4a13-47ab-9215-10473d5a13c8',
-        name: 'Hum FM 106.2',
-        url_resolved: 'https://server.mediacast4u.stream/8002/stream',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bollywood-hits.jpg',
-        country: 'UAE',
-        tags: 'bollywood, hindi, hits, dubai',
         lastcheckok: 1
     },
     {
@@ -1649,15 +1649,6 @@ const CUSTOM_DJ_REMIX_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: '9a60d09a-a363-4764-90d9-52e7608cc7f9',
-        name: 'MY Radio DJ',
-        url_resolved: 'https://stream.zeno.fm/84h97t3ewg0uv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/07/my-radio-dj.jpg',
-        country: 'India',
-        tags: 'dj remix, remix, my radio dj, bollywood, hindi, dance, party',
-        lastcheckok: 1
-    },
-    {
         stationuuid: 'custom-bombaybeats',
         name: 'Bombaybeats',
         url_resolved: 'https://strmreg.1.fm/bombaybeats_mobile_mp3',
@@ -1993,12 +1984,12 @@ const DEFAULT_PLAYLIST = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-classic-radio-bhakti-sangeet',
-        name: 'CLASSIC RADIO BHAKTI SANGEET',
-        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        stationuuid: 'custom-bombaybeats',
+        name: 'Bombaybeats',
+        url_resolved: 'https://strmreg.1.fm/bombaybeats_mobile_mp3',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/1.FM_Logo.svg/512px-1.FM_Logo.svg.png',
         country: 'India',
-        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
+        tags: 'dj remix, remix, bombaybeats, 1.fm, dance, hits',
         lastcheckok: 1
     },
     {
@@ -2008,6 +1999,15 @@ const DEFAULT_PLAYLIST = [
         favicon: 'https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg',
         country: 'India',
         tags: 'retro, oldies, bollywood gaane purane, hindi',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-classic-radio-bhakti-sangeet',
+        name: 'CLASSIC RADIO BHAKTI SANGEET',
+        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
         lastcheckok: 1
     },
     {
@@ -2350,10 +2350,20 @@ function isPermanentlyExcludedStation(station) {
     if (!station) return true;
     const name = (station.name || '').toLowerCase();
     const tags = (station.tags || '').toLowerCase();
+    const country = (station.country || '').toLowerCase();
     const uuid = (station.stationuuid || '').toLowerCase();
+    const streamUrl = (station.url_resolved || station.url || '').toLowerCase();
     if (name.includes('jesus') || tags.includes('jesus')) return true;
     if (name.includes('dd news') || name.includes('dd national')) return true;
     if (uuid === 'custom-air-news-247' || /air\s*news\s*24\s*[/x]?\s*7/i.test(name)) return true;
+    if (
+        uuid === '9a60d09a-a363-4764-90d9-52e7608cc7f9'
+        || streamUrl.includes('84h97t3ewg0uv')
+        || /my\s*radio\s*dj/i.test(name)
+        || /my\s*radio\s*dj/i.test(tags)
+    ) return true;
+    if (/pakistan/i.test(name) || /pakistan/i.test(tags) || /pakistan/i.test(country)) return true;
+    if (/briti+sh\s*india/i.test(name) || /briti+sh\s*india/i.test(tags)) return true;
     if (
         uuid === 'custom-air-delhi-indraprastha'
         || uuid === 'custom-air-gold-mumbai'
@@ -4620,12 +4630,12 @@ const TOP_INDIA_FEATURED_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-classic-radio-bhakti-sangeet',
-        name: 'CLASSIC RADIO BHAKTI SANGEET',
-        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        stationuuid: 'custom-bombaybeats',
+        name: 'Bombaybeats',
+        url_resolved: 'https://strmreg.1.fm/bombaybeats_mobile_mp3',
+        favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/1.FM_Logo.svg/512px-1.FM_Logo.svg.png',
         country: 'India',
-        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
+        tags: 'dj remix, remix, bombaybeats, 1.fm, dance, hits',
         lastcheckok: 1
     },
     {
@@ -4635,6 +4645,15 @@ const TOP_INDIA_FEATURED_STATIONS = [
         favicon: 'https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg',
         country: 'India',
         tags: 'retro, oldies, bollywood gaane purane, hindi',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-classic-radio-bhakti-sangeet',
+        name: 'CLASSIC RADIO BHAKTI SANGEET',
+        url_resolved: 'http://ibadat.out.airtime.pro:8000/ibadat_a',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'classic radio bhakti sangeet, bhakti, sangeet, devotional, bhajan, classic',
         lastcheckok: 1
     },
     {
@@ -4732,22 +4751,46 @@ function getIndiaTopPriorityRank(station) {
     return -1;
 }
 
+const GAZAL_RADIO_LONDON_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
+    s => (s.name || '').trim().toLowerCase() === 'gazal radio london'
+);
+const CUSTOM_BOLLYWOOD_UUID_SET = new Set(CUSTOM_BOLLYWOOD_STATIONS.map(s => s.stationuuid));
+
+function isBollywoodStation(station) {
+    if (!station) return false;
+    if (station.stationuuid && CUSTOM_BOLLYWOOD_UUID_SET.has(station.stationuuid)) return true;
+    const name = (station.name || '').toLowerCase();
+    const tags = (station.tags || '').toLowerCase();
+    return name.includes('bollywood') || tags.includes('bollywood');
+}
+
 // Language series helper for India category:
-// Top: User-specified 12 stations, followed by 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
+// Top featured before Gazal Radio London -> All Bollywood stations -> Gazal Radio London & remaining featured -> 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
 function getIndiaSeriesRank(station) {
     if (!station) return 99;
 
-    // Explicit top priority for the 12 featured India stations requested by user
     const topIdx = getIndiaTopPriorityRank(station);
+    const bollywood = isBollywoodStation(station);
+
     if (topIdx !== -1) {
-        return -100 + topIdx; // -100 to -89 ensures they are strictly in positions 0..11
+        if (GAZAL_RADIO_LONDON_INDEX === -1 || topIdx < GAZAL_RADIO_LONDON_INDEX) {
+            return -200 + topIdx;
+        }
+        if (topIdx > GAZAL_RADIO_LONDON_INDEX && bollywood) {
+            return -150 + topIdx;
+        }
+        return -100 + topIdx;
+    }
+
+    if (bollywood) {
+        return (station.stationuuid && CUSTOM_BOLLYWOOD_UUID_SET.has(station.stationuuid)) ? -130 : -120;
     }
 
     const name = (station.name || '').toLowerCase();
     const tags = (station.tags || '').toLowerCase();
 
     // 1: Hindi
-    if (tags.includes('hindi') || name.includes('hindi') || tags.includes('bollywood') || name.includes('bollywood') || tags.includes('vividh bharati') || name.includes('vividh bharati')) {
+    if (tags.includes('hindi') || name.includes('hindi') || tags.includes('vividh bharati') || name.includes('vividh bharati')) {
         if (tags.includes('bhakti') || name.includes('bhakti') || tags.includes('bhajan') || tags.includes('devotional')) {
             return 2;
         }
@@ -4897,6 +4940,44 @@ try {
     localStorage.removeItem('fm_unplayable_stream_urls_v1');
 } catch (e) {}
 
+const INDIAN_LANGUAGE_PATTERN = /\b(hindi|tamil|telugu|telgu|bengali|bangla|marathi|gujarati|kannada|malayalam|punjabi|panjabi|bhojpuri|bhojburi|odia|oriya|assamese|urdu|sanskrit|kashmiri|konkani|manipuri|nepali|sindhi|maithili|dogri|santali|tulu|rajasthani|haryanvi|chhattisgarhi|marwari|bodo|indian|bhangra)\b/i;
+const OUTSIDE_INDIA_LANGUAGE_PATTERN = /\b(spanish|español|espanol|french|français|francais|german|deutsch|arabic|russian|chinese|mandarin|cantonese|japanese|korean|portuguese|português|italian|italiano|dutch|nederlands|turkish|polish|indonesian|thai|vietnamese|persian|farsi|sinhala|sinhalese|malay|swedish|norwegian|danish|finnish|greek|hebrew|ukrainian|czech|hungarian|romanian|swahili|tagalog|afrikaans|creole|caribbean|fijian|latin|latinoamerica)\b/i;
+
+function isOutsideIndiaLanguageStation(station) {
+    if (!station) return true;
+    const uuid = (station.stationuuid || '').toLowerCase();
+    if (uuid === 'custom-wion-live-tv') return false;
+
+    const lang = (station.language || '').trim();
+    const tags = (station.tags || '').trim();
+    const name = (station.name || '').trim();
+
+    if (OUTSIDE_INDIA_LANGUAGE_PATTERN.test(lang) || OUTSIDE_INDIA_LANGUAGE_PATTERN.test(tags) || OUTSIDE_INDIA_LANGUAGE_PATTERN.test(name)) {
+        return true;
+    }
+    if (lang && !INDIAN_LANGUAGE_PATTERN.test(lang)) {
+        if (!INDIAN_LANGUAGE_PATTERN.test(tags) && !INDIAN_LANGUAGE_PATTERN.test(name)) {
+            return true;
+        }
+    }
+    if (!lang && /\benglish\b/i.test(tags)) {
+        const combined = `${tags} ${name}`;
+        if (!INDIAN_LANGUAGE_PATTERN.test(combined) && !/\b(bollywood|bhakti|ghazal|gazal|akashvani|air|vividh\s*bharati)\b/i.test(combined)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+const ISLAMIC_STATION_PATTERN = /\b(islam|islamic|islamia|islámica|islamico|quran|qur'an|quraan|koran|coran|naat|nasheed|muslim|masjid|mosque|hadith|sunnah|salafi|makkah|mecca|madina|madani|ramadan|ramazan|ramzan|shia|sunni|dawah|darul\s*uloom|ahl-?e-?hadith|madrasa|tafsir|tilawat|adhan)\b/i;
+
+function isIslamicStation(station) {
+    if (!station) return false;
+    const name = (station.name || '').trim();
+    const tags = (station.tags || '').trim();
+    return ISLAMIC_STATION_PATTERN.test(name) || ISLAMIC_STATION_PATTERN.test(tags);
+}
+
 function filterStationsList(stationsList, country = '', tag = '') {
     if (!Array.isArray(stationsList)) return [];
     const seenUuids = new Set();
@@ -4919,9 +5000,11 @@ function filterStationsList(stationsList, country = '', tag = '') {
             return false;
         }
 
-        // Exclude London, Bangladesh, and China radio stations in India mode
-        // For the Bollywood subcategory (moved from Global into India), keep Global Bollywood stations while still excluding Bangladesh/China
+        // Exclude out-of-India language, Islamic, London, Bangladesh, and China radio stations in India mode
         if (currentMode === 'India' || country === 'India') {
+            if (isOutsideIndiaLanguageStation(station) || isIslamicStation(station)) {
+                return false;
+            }
             const sCountry = (station.country || '').toLowerCase();
             const sName = (station.name || '').toLowerCase();
             const sTags = (station.tags || '').toLowerCase();
@@ -4937,7 +5020,7 @@ function filterStationsList(stationsList, country = '', tag = '') {
                 if (sTags.includes('bangladesh') || sTags.includes('china')) {
                     return false;
                 }
-                if (lowerTag !== 'bollywood' && lowerTag !== 'punjabi' && lowerTag !== 'panjabi') {
+                if (lowerTag !== 'bollywood' && lowerTag !== 'punjabi' && lowerTag !== 'panjabi' && !isBollywoodStation(station)) {
                     if (sCountry.includes('uk') || sCountry.includes('united kingdom')) {
                         return false;
                     }
@@ -5324,7 +5407,15 @@ async function resolveStationsForQuery(queryPath, indiaFallbackPath, query, coun
         return apiRes;
     }
 
-    const rawApiRes = await fetchRadioBrowserJson(queryPath, signal);
+    let rawApiRes;
+    if (!query && !tag && (country === 'India' || currentMode === 'India')) {
+        rawApiRes = await fetchMergedApiPaths([
+            queryPath,
+            `/stations/search?limit=${DEFAULT_LIMIT}&order=clickcount&reverse=true&hidebroken=true&tag=bollywood`
+        ], signal);
+    } else {
+        rawApiRes = await fetchRadioBrowserJson(queryPath, signal);
+    }
     if (signal && signal.aborted) return null;
     if (rawApiRes === null && !(country === 'India' || currentMode === 'India')) {
         throw new Error('All Radio Browser API endpoints unreachable');

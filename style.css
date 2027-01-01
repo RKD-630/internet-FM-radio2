@@ -2994,7 +2994,17 @@ body.mobile-landscape .play-btn svg {
     }
 
     body.mobile-landscape .player-controls {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: calc(100% - 2.5rem) !important;
+        max-width: calc(1600px - 2.5rem) !important;
         height: 62px !important;
+        box-sizing: border-box !important;
+        border-radius: 1rem 1rem 0 0 !important;
+        border-left: 1px solid var(--glass-border) !important;
+        border-right: 1px solid var(--glass-border) !important;
+        border-bottom: none !important;
+        overflow: hidden !important;
     }
 
     body.mobile-landscape .nav-ctrl-btn i,
