@@ -4640,21 +4640,12 @@ const TOP_INDIA_FEATURED_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: 'custom-air-rainbow-lucknow',
-        name: 'AIR FM Rainbow Lucknow',
-        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
-        favicon: 'fm_rainbow_logo.jpg',
+        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
+        name: 'MY CLUB REMIX',
+        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
+        favicon: 'http://zeno.fm/favicon.ico',
         country: 'India',
-        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
-        lastcheckok: 1
-    },
-    {
-        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
-        name: 'Radio Mirchi Lucknow',
-        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
-        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
-        country: 'India',
-        tags: 'hindi, mirchi, lucknow, bollywood',
+        tags: 'dj remix, club remix, dance, party',
         lastcheckok: 1
     },
     {
@@ -4704,12 +4695,21 @@ const TOP_INDIA_FEATURED_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
+        stationuuid: 'custom-air-rainbow-lucknow',
+        name: 'AIR FM Rainbow Lucknow',
+        url_resolved: 'https://radio.wavespb.com/live/81c465a355a1ea65/81c465a355a1ea65.m3u8',
+        favicon: 'fm_rainbow_logo.jpg',
         country: 'India',
-        tags: 'dj remix, club remix, dance, party',
+        tags: 'air, rainbow fm, lucknow, hindi, entertainment',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '6dea9436-96bd-480a-adf6-ec44038f7235',
+        name: 'Radio Mirchi Lucknow',
+        url_resolved: 'https://stream.zeno.fm/wgaznsmt92quv',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/05/radio-mirchi-hindi-fm.jpg',
+        country: 'India',
+        tags: 'hindi, mirchi, lucknow, bollywood',
         lastcheckok: 1
     },
     {
@@ -4852,8 +4852,11 @@ function getIndiaTopPriorityRank(station) {
     return -1;
 }
 
-const MY_CLUB_REMIX_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
-    s => (s.name || '').trim().toLowerCase() === 'my club remix'
+const RAINBOW_LUCKNOW_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
+    s => (s.name || '').trim().toLowerCase() === 'air fm rainbow lucknow'
+);
+const MIRCHI_LUCKNOW_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
+    s => (s.name || '').trim().toLowerCase() === 'radio mirchi lucknow'
 );
 const SANGAM_SHIVA_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
     s => (s.name || '').trim().toLowerCase() === '2b! radio sangam shiva'
@@ -4862,14 +4865,17 @@ const GAZAL_RADIO_LONDON_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
     s => (s.name || '').trim().toLowerCase() === 'gazal radio london'
 );
 const CUSTOM_BOLLYWOOD_UUID_SET = new Set(CUSTOM_BOLLYWOOD_STATIONS.map(s => s.stationuuid));
-const STATIONS_BEFORE_MY_CLUB_REMIX = [
+const STATIONS_BEFORE_RAINBOW_LUCKNOW = [
+    'chakdeindia',
+    'myclubremix',
     'anbufmhindi',
     'radiomanpasand',
     'bollywoodbeyond',
     'bollywoodworkout',
-    'bombaybeats',
+    'bombaybeats'
+];
+const STATIONS_BEFORE_BOLLYWOOD_GAANE_PURANE = [
     'bollywooddance',
-    'chakdeindia',
     'harmandj'
 ];
 const STATIONS_AFTER_SANGAM_SHIVA = [
@@ -4889,14 +4895,19 @@ function isBollywoodStation(station) {
 }
 
 // Language series helper for India category:
-// Top featured before MY CLUB REMIX (including prioritized pre-MY CLUB REMIX list) -> MY CLUB REMIX .. 2B! RADIO SANGAM SHIVA -> prioritized post-Shiva Bhakti stations -> remaining featured before Gazal Radio London -> All Bollywood stations -> Gazal Radio London & remaining featured -> 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
+// Top featured before AIR FM Rainbow Lucknow (including prioritized pre-Rainbow Lucknow list) -> AIR FM Rainbow Lucknow & Radio Mirchi Lucknow -> BOLLYWOOD_DANCE & HARMAN DJ -> BOLLYWOOD GAANE PURANE .. 2B! RADIO SANGAM SHIVA -> prioritized post-Shiva Bhakti stations -> remaining featured before Gazal Radio London -> All Bollywood stations -> Gazal Radio London & remaining featured -> 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
 function getIndiaSeriesRank(station) {
     if (!station) return 99;
 
     const normName = normalizeStationNameForDedup(station.name);
-    const beforeMyClubIdx = STATIONS_BEFORE_MY_CLUB_REMIX.indexOf(normName);
-    if (beforeMyClubIdx !== -1) {
-        return -1950 + beforeMyClubIdx;
+    const beforeRainbowIdx = STATIONS_BEFORE_RAINBOW_LUCKNOW.indexOf(normName);
+    if (beforeRainbowIdx !== -1) {
+        return -1950 + beforeRainbowIdx;
+    }
+
+    const beforeGaaneIdx = STATIONS_BEFORE_BOLLYWOOD_GAANE_PURANE.indexOf(normName);
+    if (beforeGaaneIdx !== -1) {
+        return -1905 + beforeGaaneIdx;
     }
 
     const afterSangamIdx = normName === 'bhakthisudha'
@@ -4910,8 +4921,11 @@ function getIndiaSeriesRank(station) {
     const bollywood = isBollywoodStation(station);
 
     if (topIdx !== -1) {
-        if (MY_CLUB_REMIX_INDEX !== -1 && topIdx < MY_CLUB_REMIX_INDEX) {
+        if (RAINBOW_LUCKNOW_INDEX !== -1 && topIdx < RAINBOW_LUCKNOW_INDEX) {
             return -2000 + topIdx;
+        }
+        if (MIRCHI_LUCKNOW_INDEX !== -1 && topIdx <= MIRCHI_LUCKNOW_INDEX) {
+            return -1920 + topIdx;
         }
         if (SANGAM_SHIVA_INDEX !== -1 && topIdx <= SANGAM_SHIVA_INDEX) {
             return -1900 + topIdx;
