@@ -1975,12 +1975,40 @@ const DEFAULT_PLAYLIST = [
         lastcheckok: 1
     },
     {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
+        stationuuid: 'custom-anbu-fm-hindi',
+        name: 'Anbu FM Hindi',
+        url_resolved: 'https://stream.zeno.fm/u7yaqq493v8uv',
+        fallbackUrls: ['https://stream.zeno.fm/dfeeuq493v8uv'],
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/anbu-fm-hindi.jpg',
         country: 'India',
-        tags: 'dj remix, club remix, dance, party',
+        tags: 'dj remix, remix, anbu fm hindi, hindi, dance, bollywood, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-manpasand',
+        name: 'Radio Manpasand',
+        url_resolved: 'https://c5.radioboss.fm:18125/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/08/radio-manpasand-hindi.jpg',
+        country: 'India',
+        tags: 'dj remix, remix, radio manpasand, hindi, bollywood, dance, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bollywood-beyond',
+        name: 'Bollywood Beyond',
+        url_resolved: 'https://s6.yesstreaming.net/proxy/john1237?mp=/live',
+        favicon: 'https://cdn.onlineradiobox.com/img/fblogo/8/24708.v7.png',
+        country: 'India',
+        tags: 'dj remix, remix, bollywood beyond, dance, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bollywood-workout',
+        name: 'Bollywood Workout',
+        url_resolved: 'https://drive.uber.radio/uber/bollywoodworkout/icecast.audio',
+        favicon: 'https://manager.uber.radio/static/uploads/station/fa07c5f2-f53d-450c-93ac-db31e477db92.png',
+        country: 'India',
+        tags: 'dj remix, remix, workout, fitness, high energy, bollywood',
         lastcheckok: 1
     },
     {
@@ -1990,6 +2018,15 @@ const DEFAULT_PLAYLIST = [
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/1.FM_Logo.svg/512px-1.FM_Logo.svg.png',
         country: 'India',
         tags: 'dj remix, remix, bombaybeats, 1.fm, dance, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
+        name: 'MY CLUB REMIX',
+        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
+        favicon: 'http://zeno.fm/favicon.ico',
+        country: 'India',
+        tags: 'dj remix, club remix, dance, party',
         lastcheckok: 1
     },
     {
@@ -4621,12 +4658,40 @@ const TOP_INDIA_FEATURED_STATIONS = [
         lastcheckok: 1
     },
     {
-        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
-        name: 'MY CLUB REMIX',
-        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
-        favicon: 'http://zeno.fm/favicon.ico',
+        stationuuid: 'custom-anbu-fm-hindi',
+        name: 'Anbu FM Hindi',
+        url_resolved: 'https://stream.zeno.fm/u7yaqq493v8uv',
+        fallbackUrls: ['https://stream.zeno.fm/dfeeuq493v8uv'],
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/10/anbu-fm-hindi.jpg',
         country: 'India',
-        tags: 'dj remix, club remix, dance, party',
+        tags: 'dj remix, remix, anbu fm hindi, hindi, dance, bollywood, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-radio-manpasand',
+        name: 'Radio Manpasand',
+        url_resolved: 'https://c5.radioboss.fm:18125/stream',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/08/radio-manpasand-hindi.jpg',
+        country: 'India',
+        tags: 'dj remix, remix, radio manpasand, hindi, bollywood, dance, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bollywood-beyond',
+        name: 'Bollywood Beyond',
+        url_resolved: 'https://s6.yesstreaming.net/proxy/john1237?mp=/live',
+        favicon: 'https://cdn.onlineradiobox.com/img/fblogo/8/24708.v7.png',
+        country: 'India',
+        tags: 'dj remix, remix, bollywood beyond, dance, party',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bollywood-workout',
+        name: 'Bollywood Workout',
+        url_resolved: 'https://drive.uber.radio/uber/bollywoodworkout/icecast.audio',
+        favicon: 'https://manager.uber.radio/static/uploads/station/fa07c5f2-f53d-450c-93ac-db31e477db92.png',
+        country: 'India',
+        tags: 'dj remix, remix, workout, fitness, high energy, bollywood',
         lastcheckok: 1
     },
     {
@@ -4636,6 +4701,15 @@ const TOP_INDIA_FEATURED_STATIONS = [
         favicon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/1.FM_Logo.svg/512px-1.FM_Logo.svg.png',
         country: 'India',
         tags: 'dj remix, remix, bombaybeats, 1.fm, dance, hits',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: '8a76a0d5-8d10-400a-b6eb-a7725646d314',
+        name: 'MY CLUB REMIX',
+        url_resolved: 'http://stream.zeno.fm/u7eee0hyzp8uv',
+        favicon: 'http://zeno.fm/favicon.ico',
+        country: 'India',
+        tags: 'dj remix, club remix, dance, party',
         lastcheckok: 1
     },
     {
@@ -4681,6 +4755,33 @@ const TOP_INDIA_FEATURED_STATIONS = [
         favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
         country: 'India',
         tags: 'bhakti, shiva, sangam, spiritual',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bhaktiworld-bhagavad-gita',
+        name: 'Bhaktiworld Media Bhagavad Gita',
+        url_resolved: 'http://radio2bindia.out.airtime.pro:8000/radio2bindia_a',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'bhaktiworld media bhagavad gita, bhagavad gita, gita, bhakti, devotional',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-bhagavad-gita-radio',
+        name: 'Bhagavad Gita Radio',
+        url_resolved: 'https://radio.shaivam.org/listen/shiva-tattvam/radio.mp3',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'bhagavad gita radio, bhagavad gita, gita, devotional, mantra',
+        lastcheckok: 1
+    },
+    {
+        stationuuid: 'custom-2b-radio-sangam-meditation',
+        name: '2B! Radio Sangam Meditation',
+        url_resolved: 'https://streaming.positivity.radio/pr/posimeditation/icecast.audio',
+        favicon: 'https://onlineradiohub.com/wp-content/uploads/2023/06/bhakthisudha-hindi.jpg',
+        country: 'India',
+        tags: 'bhakti, meditation, sangam, spiritual, peace',
         lastcheckok: 1
     },
     {
@@ -4751,10 +4852,33 @@ function getIndiaTopPriorityRank(station) {
     return -1;
 }
 
+const MY_CLUB_REMIX_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
+    s => (s.name || '').trim().toLowerCase() === 'my club remix'
+);
+const SANGAM_SHIVA_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
+    s => (s.name || '').trim().toLowerCase() === '2b! radio sangam shiva'
+);
 const GAZAL_RADIO_LONDON_INDEX = TOP_INDIA_FEATURED_STATIONS.findIndex(
     s => (s.name || '').trim().toLowerCase() === 'gazal radio london'
 );
 const CUSTOM_BOLLYWOOD_UUID_SET = new Set(CUSTOM_BOLLYWOOD_STATIONS.map(s => s.stationuuid));
+const STATIONS_BEFORE_MY_CLUB_REMIX = [
+    'anbufmhindi',
+    'radiomanpasand',
+    'bollywoodbeyond',
+    'bollywoodworkout',
+    'bombaybeats',
+    'bollywooddance',
+    'chakdeindia',
+    'harmandj'
+];
+const STATIONS_AFTER_SANGAM_SHIVA = [
+    'bhaktiworldmediabhagavadgita',
+    'bhagavadgitaradio',
+    '2bradiosangammeditation',
+    'bhaktisudha',
+    'bhaktisagardurgamaa'
+];
 
 function isBollywoodStation(station) {
     if (!station) return false;
@@ -4765,25 +4889,44 @@ function isBollywoodStation(station) {
 }
 
 // Language series helper for India category:
-// Top featured before Gazal Radio London -> All Bollywood stations -> Gazal Radio London & remaining featured -> 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
+// Top featured before MY CLUB REMIX (including prioritized pre-MY CLUB REMIX list) -> MY CLUB REMIX .. 2B! RADIO SANGAM SHIVA -> prioritized post-Shiva Bhakti stations -> remaining featured before Gazal Radio London -> All Bollywood stations -> Gazal Radio London & remaining featured -> 1. Hindi, 2. Bhakti, 3. News, 4. Bangla, 5. Bhojpuri, 6. Punjabi, 7. Tamil, 8. Telugu, 9. Other Languages
 function getIndiaSeriesRank(station) {
     if (!station) return 99;
+
+    const normName = normalizeStationNameForDedup(station.name);
+    const beforeMyClubIdx = STATIONS_BEFORE_MY_CLUB_REMIX.indexOf(normName);
+    if (beforeMyClubIdx !== -1) {
+        return -1950 + beforeMyClubIdx;
+    }
+
+    const afterSangamIdx = normName === 'bhakthisudha'
+        ? STATIONS_AFTER_SANGAM_SHIVA.indexOf('bhaktisudha')
+        : STATIONS_AFTER_SANGAM_SHIVA.indexOf(normName);
+    if (afterSangamIdx !== -1) {
+        return -1850 + afterSangamIdx;
+    }
 
     const topIdx = getIndiaTopPriorityRank(station);
     const bollywood = isBollywoodStation(station);
 
     if (topIdx !== -1) {
+        if (MY_CLUB_REMIX_INDEX !== -1 && topIdx < MY_CLUB_REMIX_INDEX) {
+            return -2000 + topIdx;
+        }
+        if (SANGAM_SHIVA_INDEX !== -1 && topIdx <= SANGAM_SHIVA_INDEX) {
+            return -1900 + topIdx;
+        }
         if (GAZAL_RADIO_LONDON_INDEX === -1 || topIdx < GAZAL_RADIO_LONDON_INDEX) {
-            return -200 + topIdx;
+            return -1800 + topIdx;
         }
         if (topIdx > GAZAL_RADIO_LONDON_INDEX && bollywood) {
-            return -150 + topIdx;
+            return -1500 + topIdx;
         }
-        return -100 + topIdx;
+        return -1000 + topIdx;
     }
 
     if (bollywood) {
-        return (station.stationuuid && CUSTOM_BOLLYWOOD_UUID_SET.has(station.stationuuid)) ? -130 : -120;
+        return (station.stationuuid && CUSTOM_BOLLYWOOD_UUID_SET.has(station.stationuuid)) ? -1300 : -1200;
     }
 
     const name = (station.name || '').toLowerCase();
